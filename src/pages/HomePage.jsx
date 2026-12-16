@@ -25,27 +25,23 @@ const HomePage = () => {
         image="https://we-engineering.net/hero-plant.jpg"
       />
 
-      {/* Hero — what WE does + Services / Contact CTAs + real plant photo
-          Asset: /hero-plant.jpg (~114 KB) + /hero-plant.webp (~67 KB); source PNG kept for guides. */}
-      <section className="relative overflow-hidden">
+      {/* Hero — full-bleed plant room + CTAs. Asset: /hero-plant.jpg + .webp */}
+      <section className="relative min-h-[72vh] overflow-hidden md:min-h-[78vh]">
         <div className="absolute inset-0">
           <picture>
             <source srcSet="/hero-plant.webp" type="image/webp" />
             <img
               src="/hero-plant.jpg"
               alt=""
-              className="h-full w-full object-cover object-center"
+              className="we-hero-media h-full w-full object-cover object-[72%_center]"
               fetchPriority="high"
             />
           </picture>
         </div>
-        <div
-          className="we-hero-overlay absolute inset-0"
-          aria-hidden="true"
-        />
-        <span className="sr-only">Chilled water plant piping and equipment</span>
-        <div className="we-container relative py-16 md:py-24">
-          <div className="max-w-2xl text-white">
+        <div className="we-hero-overlay absolute inset-0" aria-hidden="true" />
+        <span className="sr-only">Chilled water plant room with chillers and piping</span>
+        <div className="we-container relative flex min-h-[72vh] items-center py-20 md:min-h-[78vh] md:py-28">
+          <div className="we-hero-copy max-w-2xl text-white">
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-white/85">
               Singapore
             </p>
@@ -153,7 +149,7 @@ const HomePage = () => {
               <Link
                 key={service.key}
                 to="/services"
-                className="we-card block p-5 transition hover:border-accent"
+                className="we-card we-card-interactive block p-5"
               >
                 <h3 className="text-card font-semibold text-ink">{service.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-muted">{service.description}</p>
@@ -185,7 +181,7 @@ const HomePage = () => {
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {previewProjects.map((project) => (
-              <article key={project.key} className="we-card overflow-hidden">
+              <article key={project.key} className="we-card we-card-interactive overflow-hidden">
                 <img
                   src={`/projects/${encodeURIComponent(project.folder)}/${encodeURIComponent(project.photoFiles[0])}`}
                   alt={`${project.name} site works`}

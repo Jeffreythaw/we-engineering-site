@@ -187,11 +187,78 @@ h6 {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-/* Solid rgba — Tailwind opacity modifiers cannot alpha CSS-variable colours */
+.we-card-interactive:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 8px 24px rgba(16, 42, 67, 0.12);
+  transform: translateY(-2px);
+}
+
+html.dark .we-card-interactive:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Left-weighted gradient so headline stays readable; plant stays visible on right */
 .we-hero-overlay {
-  background-color: rgba(22, 58, 92, 0.7);
+  background: linear-gradient(
+    105deg,
+    rgba(11, 24, 40, 0.88) 0%,
+    rgba(22, 58, 92, 0.72) 42%,
+    rgba(22, 58, 92, 0.45) 68%,
+    rgba(22, 58, 92, 0.28) 100%
+  );
+}
+
+.we-hero-media {
+  transform: scale(1.04);
+  animation: we-hero-ken 18s ease-out forwards;
+}
+
+@keyframes we-hero-ken {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+
+.we-hero-copy {
+  animation: we-fade-up 0.7s ease-out both;
+}
+
+.we-hero-copy > *:nth-child(2) {
+  animation: we-fade-up 0.75s ease-out 0.08s both;
+}
+
+.we-hero-copy > *:nth-child(3) {
+  animation: we-fade-up 0.75s ease-out 0.16s both;
+}
+
+.we-hero-copy > *:nth-child(4) {
+  animation: we-fade-up 0.75s ease-out 0.24s both;
+}
+
+@keyframes we-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .we-hero-media,
+  .we-hero-copy,
+  .we-hero-copy > * {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 .open-timein-row {

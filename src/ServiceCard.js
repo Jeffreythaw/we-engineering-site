@@ -6,7 +6,7 @@ function ServiceCard({ icon, title, description, tagColor = "#1F4E79", index = 0
 
   return (
     <article
-      className="group relative overflow-hidden rounded-card border border-border bg-surface p-6 shadow-card"
+      className="we-card we-card-interactive group relative overflow-hidden p-6"
       style={{ animationDelay: `${index * 0.05}s` }}
     >
       <div
