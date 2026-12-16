@@ -22,18 +22,28 @@ const HomePage = () => {
         title="WE Engineering Pte Ltd"
         description="WE Engineering Pte Ltd provides ACMV maintenance and installation for commercial and industrial facilities in Singapore."
         path="/"
-        image="https://we-engineering.net/chilledwater.png"
+        image="https://we-engineering.net/hero-plant.jpg"
       />
 
-      {/* Hero — what WE does + Services / Contact CTAs + real plant photo */}
+      {/* Hero — what WE does + Services / Contact CTAs + real plant photo
+          Asset: /hero-plant.jpg (~114 KB) + /hero-plant.webp (~67 KB); source PNG kept for guides. */}
       <section className="relative overflow-hidden">
+        <div className="absolute inset-0">
+          <picture>
+            <source srcSet="/hero-plant.webp" type="image/webp" />
+            <img
+              src="/hero-plant.jpg"
+              alt=""
+              className="h-full w-full object-cover object-center"
+              fetchPriority="high"
+            />
+          </picture>
+        </div>
         <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/chilledwater.png')" }}
-          role="img"
-          aria-label="Chilled water plant piping and equipment"
+          className="absolute inset-0 bg-primary-dark/60"
+          aria-hidden="true"
         />
-        <div className="absolute inset-0 bg-primary-dark/60" />
+        <span className="sr-only">Chilled water plant piping and equipment</span>
         <div className="we-container relative py-16 md:py-24">
           <div className="max-w-2xl text-on-primary">
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-white/80">

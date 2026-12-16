@@ -98,7 +98,7 @@ const ContactPage = () => {
         title="Contact"
         description="Contact WE Engineering Pte Ltd for ACMV maintenance and installation enquiries in Singapore."
         path="/contact"
-        image="https://we-engineering.net/chilledwater.png"
+        image="https://we-engineering.net/hero-plant.jpg"
       />
 
       <section className="we-section bg-bg-alt">

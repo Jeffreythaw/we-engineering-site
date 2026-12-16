@@ -11,7 +11,7 @@ const ServicesPage = () => (
       title="Services"
       description="WE Engineering ACMV maintenance, installation, chiller plant, chilled water, and BMS-related works in Singapore."
       path="/services"
-      image="https://we-engineering.net/chilledwater.png"
+      image="https://we-engineering.net/hero-plant.jpg"
     />
 
     <section className="we-section bg-bg-alt">

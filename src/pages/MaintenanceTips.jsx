@@ -40,63 +40,67 @@ const maintenanceItems = [
 ];
 
 const MaintenanceTips = () => (
-  <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  <div className="w-full bg-bg">
     <SEO
       title="Preventive maintenance"
       description="Practical maintenance guidance for HVAC and ACMV systems that helps improve reliability and reduce downtime."
       path="/services/maintenance-tips"
-      image="https://we-engineering.net/banner.png"
+      image="https://we-engineering.net/hero-plant.jpg"
     />
-    <section className="rounded-[2rem] border border-slate-200/80 bg-white/85 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] backdrop-blur dark:border-white/10 dark:bg-slate-900/60 sm:p-8">
-      <div className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-400">
-          Preventive maintenance
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white sm:text-4xl">
-          Keep HVAC and ACMV systems dependable
-        </h1>
-        <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base">
-          Small routine checks protect cooling performance, extend equipment life, and reduce downtime.
-        </p>
-      </div>
+    <section className="we-section">
+      <div className="we-container">
+        <div className="we-card p-6 sm:p-8">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+              Preventive maintenance
+            </p>
+            <h1 className="mt-2 text-hero-sm font-semibold text-ink md:text-hero">
+              Keep HVAC and ACMV systems dependable
+            </h1>
+            <p className="mt-3 text-sm leading-7 text-muted md:text-base">
+              Small routine checks protect cooling performance, extend equipment life, and reduce downtime.
+            </p>
+          </div>
 
-      <div className="mt-8 grid gap-6">
-        {maintenanceItems.map((item, index) => (
-          <MaintenanceCard key={item.title} {...item} index={index} />
-        ))}
+          <div className="mt-8 grid gap-6">
+            {maintenanceItems.map((item, index) => (
+              <MaintenanceCard key={item.title} {...item} index={index} />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   </div>
 );
 
 const MaintenanceCard = ({ title, image, summary, warning, practice, index }) => (
-  <div className="grid gap-5 rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-    <div className={`overflow-hidden rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-slate-950/40 ${index % 2 === 1 ? "lg:order-2" : ""}`}>
+  <div className="grid gap-5 rounded-card border border-border bg-bg-alt p-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+    <div
+      className={`overflow-hidden rounded-card border border-border bg-white p-4 ${
+        index % 2 === 1 ? "lg:order-2" : ""
+      }`}
+    >
       <img src={image} alt={title} className="block aspect-[4/3] w-full object-contain" />
     </div>
 
-    <div className={`${index % 2 === 1 ? "lg:order-1" : ""}`}>
-      <p className="text-xs font-semibold uppercase tracking-[0.28em] text-sky-600 dark:text-sky-400">
+    <div className={index % 2 === 1 ? "lg:order-1" : ""}>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
         Maintenance step
       </p>
-      <h2 className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">
+      <h2 className="mt-2 text-section-sm font-semibold text-ink md:text-section">
         {title}
       </h2>
-      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-        {summary}
-      </p>
+      <p className="mt-3 text-sm leading-7 text-muted">{summary}</p>
 
-      <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
+      <div className="mt-4 rounded-card border border-border bg-white p-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
           Watch for
         </p>
-        <p className="mt-2 text-sm leading-7 text-slate-700 dark:text-slate-200">
-          {warning}
-        </p>
+        <p className="mt-2 text-sm leading-7 text-ink">{warning}</p>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm leading-7 text-slate-700 dark:bg-emerald-500/10 dark:text-slate-100">
-        <p className="font-semibold text-emerald-700 dark:text-emerald-300">Best practice</p>
+      <div className="mt-4 rounded-card border border-border bg-info-bg p-4 text-sm leading-7 text-ink">
+        <p className="font-semibold text-success">Best practice</p>
         <p className="mt-2">{practice}</p>
       </div>
     </div>
