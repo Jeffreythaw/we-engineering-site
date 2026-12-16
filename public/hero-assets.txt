@@ -1,7 +1,8 @@
 Hero plant photo budget (WE_Website_DESIGN §6: hero under 300 KB)
 
-- hero-plant.jpg  ~114 KB  (JPEG, used for hero + Open Graph)
-- hero-plant.webp  ~67 KB  (WebP source for supporting browsers)
-- chilledwater.png ~1.4 MB (original source; retained for guide content only)
+- hero-plant.jpg   JPEG, Open Graph + fallback
+- hero-plant.webp  WebP for supporting browsers
+- chilledwater.png retained for guide content only (not used as hero)
 
-Compressed 16 Dec 2026 from chilledwater.png with ImageMagick/cwebp.
+Replaced schematic hero with photorealistic chilled-water plant room
+composition (16 Dec 2026 SGT). No company/project data changed.

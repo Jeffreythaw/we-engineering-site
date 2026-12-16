@@ -48,7 +48,9 @@ const NavBar = ({ isDark, setIsDark }) => {
 
   const navLinkClass = (path) =>
     `inline-flex min-h-touch items-center text-sm font-medium transition-colors ${
-      isActive(path) ? "text-primary" : "text-muted hover:text-primary"
+      isActive(path)
+        ? "text-accent dark:text-white"
+        : "text-muted hover:text-primary dark:hover:text-white"
     }`;
 
   const menuItemClass =
