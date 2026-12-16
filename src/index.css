@@ -189,6 +189,11 @@ h6 {
   box-shadow: var(--shadow-card);
 }
 
+/* Solid rgba — Tailwind opacity modifiers cannot alpha CSS-variable colours */
+.we-hero-overlay {
+  background-color: rgba(22, 58, 92, 0.7);
+}
+
 .open-timein-row {
   background-color: rgba(179, 38, 30, 0.08);
 }

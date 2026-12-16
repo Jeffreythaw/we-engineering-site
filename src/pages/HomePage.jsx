@@ -40,7 +40,7 @@ const HomePage = () => {
           </picture>
         </div>
         <div
-          className="absolute inset-0 bg-primary-dark/70"
+          className="we-hero-overlay absolute inset-0"
           aria-hidden="true"
         />
         <span className="sr-only">Chilled water plant piping and equipment</span>
