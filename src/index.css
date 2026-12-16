@@ -49,6 +49,20 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Dark palette — same WE primary/accent; surfaces invert for readability */
+html.dark {
+  color-scheme: dark;
+  --color-bg: #0b1220;
+  --color-bg-alt: #111827;
+  --color-surface: #152033;
+  --color-text: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --color-border: #334155;
+  --color-info-bg: #1a2740;
+  --color-row-hover: #1c2a40;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
 * {
   box-sizing: border-box;
 }

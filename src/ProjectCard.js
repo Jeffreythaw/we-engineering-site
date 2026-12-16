@@ -7,7 +7,7 @@ import { CheckCircle2 } from "lucide-react";
  */
 function ProjectCard({ title, projects }) {
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-white shadow-card">
+    <div className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
       <div className="bg-primary px-6 py-5 text-on-primary">
         <div className="flex items-center justify-between gap-4">
           <h4 className="text-lg font-semibold">{title}</h4>

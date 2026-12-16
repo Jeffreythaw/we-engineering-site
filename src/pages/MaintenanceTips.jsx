@@ -76,7 +76,7 @@ const MaintenanceTips = () => (
 const MaintenanceCard = ({ title, image, summary, warning, practice, index }) => (
   <div className="grid gap-5 rounded-card border border-border bg-bg-alt p-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
     <div
-      className={`overflow-hidden rounded-card border border-border bg-white p-4 ${
+      className={`overflow-hidden rounded-card border border-border bg-surface p-4 ${
         index % 2 === 1 ? "lg:order-2" : ""
       }`}
     >
@@ -92,7 +92,7 @@ const MaintenanceCard = ({ title, image, summary, warning, practice, index }) =>
       </h2>
       <p className="mt-3 text-sm leading-7 text-muted">{summary}</p>
 
-      <div className="mt-4 rounded-card border border-border bg-white p-4">
+      <div className="mt-4 rounded-card border border-border bg-surface p-4">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
           Watch for
         </p>

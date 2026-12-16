@@ -21,7 +21,7 @@ const BrandLogo = ({
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <div
-        className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-card border border-border bg-white shadow-card ${iconSize}`}
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-card border border-border bg-surface shadow-card ${iconSize}`}
       >
         <img
           src="/welogo.png"

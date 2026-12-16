@@ -42,7 +42,7 @@ const HeatLoadList = () => {
   }, []);
 
   return (
-    <section className="mt-10 bg-white dark:bg-gray-800 p-6 rounded shadow text-sm">
+    <section className="mt-10 rounded bg-surface p-6 text-sm text-ink shadow-card">
       <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Heat Load Records</h2>
 
       {loading ? (

@@ -20,7 +20,7 @@ const buildingPresets = {
 };
 
 const fieldClass =
-  "mt-2 w-full rounded-button border-border bg-white px-4 py-3 text-sm text-ink shadow-card outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "mt-2 w-full rounded-button border-border bg-surface px-4 py-3 text-sm text-ink shadow-card outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 const labelClass = "text-sm font-medium text-ink";
 
@@ -209,7 +209,7 @@ const HeatLoadCalculator = ({ onCalculate }) => {
                       return (
                         <div
                           key={field.id}
-                          className="rounded-card border border-border bg-white p-4"
+                          className="rounded-card border border-border bg-surface p-4"
                         >
                           <div className="flex items-center justify-between gap-3">
                             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-muted">
@@ -333,7 +333,7 @@ const HeatLoadCalculator = ({ onCalculate }) => {
                     ].map((item) => (
                       <div
                         key={item}
-                        className="rounded-card border border-border bg-white p-4 text-sm font-medium text-ink"
+                        className="rounded-card border border-border bg-surface p-4 text-sm font-medium text-ink"
                       >
                         {item}
                       </div>
@@ -346,7 +346,7 @@ const HeatLoadCalculator = ({ onCalculate }) => {
                     <h2 className="text-card font-semibold text-primary">Results</h2>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-card border border-border bg-white p-4">
+                      <div className="rounded-card border border-border bg-surface p-4">
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                           Total heat load
                         </p>
@@ -354,7 +354,7 @@ const HeatLoadCalculator = ({ onCalculate }) => {
                           {result.totalHeatLoadKw.toFixed(2)} kW
                         </p>
                       </div>
-                      <div className="rounded-card border border-border bg-white p-4">
+                      <div className="rounded-card border border-border bg-surface p-4">
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                           Total capacity
                         </p>
@@ -364,7 +364,7 @@ const HeatLoadCalculator = ({ onCalculate }) => {
                       </div>
                     </div>
 
-                    <div className="mt-4 rounded-card border border-border bg-white p-4">
+                    <div className="mt-4 rounded-card border border-border bg-surface p-4">
                       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                         Zone breakdown
                       </p>
@@ -379,7 +379,7 @@ const HeatLoadCalculator = ({ onCalculate }) => {
                       </ul>
                     </div>
 
-                    <div className="mt-4 rounded-card border border-border bg-white p-4">
+                    <div className="mt-4 rounded-card border border-border bg-surface p-4">
                       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                         Recommendations
                       </p>

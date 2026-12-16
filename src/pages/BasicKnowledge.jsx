@@ -101,7 +101,7 @@ const BasicKnowledge = () => (
 const BasicCard = ({ title, image, summary, points, index }) => (
   <div className="grid gap-5 rounded-card border border-border bg-bg-alt p-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
     <div
-      className={`overflow-hidden rounded-card border border-border bg-white p-4 ${
+      className={`overflow-hidden rounded-card border border-border bg-surface p-4 ${
         index % 2 === 1 ? "lg:order-2" : ""
       }`}
     >

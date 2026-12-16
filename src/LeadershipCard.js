@@ -1,7 +1,7 @@
 import React from "react";
 
 const LeadershipCard = ({ photo, name, title, bio1, bio2 }) => (
-  <article className="overflow-hidden rounded-card border border-border bg-white shadow-card">
+  <article className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
     <div className="relative flex aspect-[4/3] items-center justify-center bg-bg-alt p-5">
       <img
         src={photo}
