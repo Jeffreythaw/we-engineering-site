@@ -40,19 +40,19 @@ const HomePage = () => {
           </picture>
         </div>
         <div
-          className="absolute inset-0 bg-primary-dark/60"
+          className="we-hero-overlay absolute inset-0"
           aria-hidden="true"
         />
         <span className="sr-only">Chilled water plant piping and equipment</span>
         <div className="we-container relative py-16 md:py-24">
-          <div className="max-w-2xl text-on-primary">
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-white/80">
+          <div className="max-w-2xl text-white">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-white/85">
               Singapore
             </p>
-            <h1 className="mt-4 text-hero-sm font-semibold leading-tight md:text-hero">
+            <h1 className="mt-4 text-hero-sm font-semibold leading-tight text-white md:text-hero">
               ACMV maintenance and installation in Singapore.
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-white/85 md:text-lg">
+            <p className="mt-4 max-w-xl text-base leading-7 text-white/90 md:text-lg">
               WE Engineering maintains and installs ACMV systems for commercial
               and industrial facilities — from site survey to commissioning.
             </p>

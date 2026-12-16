@@ -49,6 +49,20 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Dark palette — same WE primary/accent; surfaces invert for readability */
+html.dark {
+  color-scheme: dark;
+  --color-bg: #0b1220;
+  --color-bg-alt: #111827;
+  --color-surface: #152033;
+  --color-text: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --color-border: #334155;
+  --color-info-bg: #1a2740;
+  --color-row-hover: #1c2a40;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -86,7 +100,7 @@ h5,
 h6 {
   font-family: var(--font-sans);
   letter-spacing: -0.01em;
-  color: var(--color-text);
+  /* Inherit from parent so hero-on-photo can stay white in both themes */
 }
 
 ::selection {
@@ -173,6 +187,11 @@ h6 {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+}
+
+/* Solid rgba — Tailwind opacity modifiers cannot alpha CSS-variable colours */
+.we-hero-overlay {
+  background-color: rgba(22, 58, 92, 0.7);
 }
 
 .open-timein-row {

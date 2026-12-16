@@ -96,7 +96,7 @@ const ProjectsViewer = () => {
             className={`min-h-touch rounded-button border px-4 py-2 text-sm font-medium transition ${
               activeProject.key === project.key
                 ? "border-primary bg-primary text-on-primary"
-                : "border-border bg-white text-muted hover:border-accent hover:text-primary"
+                : "border-border bg-surface text-muted hover:border-accent hover:text-primary"
             }`}
           >
             {project.name}
@@ -174,7 +174,7 @@ const ProjectsViewer = () => {
             </div>
           </div>
 
-          <div className="rounded-card border border-border bg-white p-4">
+          <div className="rounded-card border border-border bg-surface p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
                 Thumbnails

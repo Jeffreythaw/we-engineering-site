@@ -55,7 +55,7 @@ const NavBar = ({ isDark, setIsDark }) => {
     "flex min-h-touch items-start gap-3 rounded-card px-4 py-3 transition hover:bg-bg-alt";
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-white/95 text-ink backdrop-blur">
+    <nav className="sticky top-0 z-50 border-b border-border bg-surface/95 text-ink backdrop-blur">
       <div className="we-container flex items-center justify-between py-3">
         <Link
           to="/"
@@ -94,7 +94,7 @@ const NavBar = ({ isDark, setIsDark }) => {
               Guides <ChevronDown size={16} />
             </button>
             <div
-              className={`absolute left-0 top-full mt-2 w-80 origin-top-left rounded-card border border-border bg-white p-2 text-ink shadow-card transition duration-150 ${
+              className={`absolute left-0 top-full mt-2 w-80 origin-top-left rounded-card border border-border bg-surface p-2 text-ink shadow-card transition duration-150 ${
                 dropdownOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
               }`}
             >
@@ -205,7 +205,7 @@ const NavBar = ({ isDark, setIsDark }) => {
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t border-border bg-white px-4 py-4 md:hidden">
+        <div className="border-t border-border bg-surface px-4 py-4 md:hidden">
           <div className="space-y-1">
             {[
               ["/", "Home"],
@@ -231,28 +231,28 @@ const NavBar = ({ isDark, setIsDark }) => {
               </div>
               <Link
                 to="/services/basic-knowledge"
-                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-white"
+                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-bg-alt"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Air Conditioning Basics
               </Link>
               <Link
                 to="/services/heatload-calculation"
-                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-white"
+                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-bg-alt"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Heat Load Calculation
               </Link>
               <Link
                 to="/services/common-issues"
-                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-white"
+                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-bg-alt"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Common Issues
               </Link>
               <Link
                 to="/services/maintenance-tips"
-                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-white"
+                className="block min-h-touch rounded-card px-3 py-2 transition hover:bg-bg-alt"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Preventive Maintenance
