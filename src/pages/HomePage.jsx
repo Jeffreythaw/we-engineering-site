@@ -1,184 +1,113 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { AirVent, ArrowRight, ArrowUpRight, Building2, Compass, PaintRoller, ShieldCheck, Zap } from "lucide-react";
+import { AirVent, ArrowRight, ArrowUpRight, PaintRoller, Zap } from "lucide-react";
 import SEO from "../components/SEO";
 import Footer from "../components/Footer";
+import { COMPANY } from "../data/company";
+import { SERVICES } from "../data/services";
+import { publishableProjects } from "../data/projects";
 
-const aboutHighlights = [
-  {
-    icon: <Building2 size={18} />,
-    title: "Singapore-based",
-    body: "Local support for industrial, commercial, and specialist facilities.",
-  },
-  {
-    icon: <Compass size={18} />,
-    title: "Practical delivery",
-    body: "Clear coordination, disciplined execution, and clean handover.",
-  },
-  {
-    icon: <ShieldCheck size={18} />,
-    title: "Trusted scopes",
-    body: "ACMV, HVAC, cleanroom, maintenance, and project management.",
-  },
-];
-
-const mvvCards = [
-  {
-    label: "Mission",
-    title: "Site-ready execution",
-    body: "Deliver work that stays practical, coordinated, and usable from start to handover.",
-  },
-  {
-    label: "Vision",
-    title: "A partner clients trust",
-    body: "Be the team clients call when quality, cleanliness, and coordination really matter.",
-  },
-  {
-    label: "Values",
-    title: "Precision with accountability",
-    body: "Keep precision, ownership, and clear communication at the center of every stage.",
-  },
-];
-
-// Verified against the BCA directory for UEN 202447757M on 16 September 2026.
-const bcaWorkheads = [
-  { code: "ME01", description: "Air-Conditioning, Refrigeration & Ventilation Works", icon: AirVent },
-  { code: "CR06", description: "Interior Decoration & Finishing Works", icon: PaintRoller },
-  { code: "ME05", description: "Electrical Engineering", icon: Zap },
-];
+const workheadIcons = {
+  ME01: AirVent,
+  CR06: PaintRoller,
+  ME05: Zap,
+};
 
 const HomePage = () => {
+  const previewProjects = publishableProjects().slice(0, 3);
+
   return (
-    <div className="w-full">
+    <div className="w-full bg-bg">
       <SEO
         title="WE Engineering Pte Ltd"
-        description="WE Engineering Pte Ltd delivers ACMV, HVAC, M&E, cleanroom, maintenance, and project management services in Singapore."
+        description="WE Engineering Pte Ltd provides ACMV maintenance and installation for commercial and industrial facilities in Singapore."
         path="/"
-        image="https://we-engineering.net/banner.png"
+        image="https://we-engineering.net/chilledwater.png"
       />
 
-      <section id="home" className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(37,99,235,0.12),transparent_24%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(37,99,235,0.14),transparent_24%)]" />
-
-        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8 lg:pb-16 lg:pt-12">
-          <div className="overflow-hidden rounded-[2.4rem] border border-slate-200/80 bg-slate-950 text-white shadow-[0_30px_100px_rgba(15,23,42,0.2)] dark:border-white/10">
-            <div className="grid gap-8 p-5 sm:p-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:p-8 xl:p-10">
-              <div className="flex flex-col justify-center">
-                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-sky-400/20 bg-sky-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-sky-300">
-                  <span className="h-2 w-2 rounded-full bg-sky-400" />
-                  About us
-                </div>
-
-                <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.04] text-white sm:text-5xl lg:text-[4.1rem]">
-                  Engineering support for complex sites.
-                </h1>
-                <p className="mt-5 max-w-2xl text-base leading-8 text-white/72 sm:text-lg">
-                  WE Engineering delivers ACMV, HVAC, M&E, cleanroom, and maintenance work with practical execution and steady follow-through.
-                </p>
-
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Link
-                    to="/services"
-                    className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:-translate-y-0.5 hover:bg-sky-400"
-                  >
-                    View services
-                    <ArrowRight size={16} />
-                  </Link>
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/6 px-5 py-3 text-sm font-semibold text-white/88 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/10"
-                  >
-                    Contact
-                  </Link>
-                  <Link
-                    to="/leadership"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/6 px-5 py-3 text-sm font-semibold text-white/88 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/10"
-                  >
-                    View leadership
-                  </Link>
-                </div>
-
-                <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                  {aboutHighlights.map((item) => (
-                    <div
-                      key={item.title}
-                      className="rounded-2xl border border-white/10 bg-white/6 p-4 backdrop-blur"
-                    >
-                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-300">
-                        {item.icon}
-                      </div>
-                      <h2 className="mt-3 text-sm font-semibold text-white">
-                        {item.title}
-                      </h2>
-                      <p className="mt-2 text-sm leading-6 text-white/72">
-                        {item.body}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="relative hidden lg:block">
-                <div className="rounded-[2rem] border border-white/10 bg-white/6 p-5 text-white/75 backdrop-blur">
-                  <p className="text-sm font-semibold uppercase tracking-[0.28em] text-sky-300">
-                    Company profile
-                  </p>
-                  <p className="mt-3 text-sm leading-7">
-                    A focused engineering team for ACMV, HVAC, M&E, cleanroom, and maintenance delivery.
-                  </p>
-                  <div className="mt-5 overflow-hidden rounded-[1.65rem] border border-white/10 bg-white/6">
-                    <img
-                      src="/company-profile.png"
-                      alt="WE Engineering company profile"
-                      className="block aspect-[16/10] w-full object-cover object-center"
-                    />
-                  </div>
-                </div>
-              </div>
+      {/* Hero — what WE does + Services / Contact CTAs + real plant photo */}
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url('/chilledwater.png')" }}
+          role="img"
+          aria-label="Chilled water plant piping and equipment"
+        />
+        <div className="absolute inset-0 bg-primary-dark/60" />
+        <div className="we-container relative py-16 md:py-24">
+          <div className="max-w-2xl text-on-primary">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-white/80">
+              Singapore
+            </p>
+            <h1 className="mt-4 text-hero-sm font-semibold leading-tight md:text-hero">
+              ACMV maintenance and installation in Singapore.
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-white/85 md:text-lg">
+              WE Engineering maintains and installs ACMV systems for commercial
+              and industrial facilities — from site survey to commissioning.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/services" className="we-btn we-btn-primary bg-accent border-accent">
+                Our Services
+                <ArrowRight size={16} />
+              </Link>
+              <Link to="/contact" className="we-btn we-btn-outline-on-dark">
+                Contact Us
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="bca-heading" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-slate-200/80 bg-white px-5 py-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-slate-900/60 sm:px-6 lg:px-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-400">
-            Our credentials
+      {/* Trust strip — BCA only; bizSAFE omitted (unknown) */}
+      <section aria-labelledby="bca-heading" className="we-section bg-bg-alt">
+        <div className="we-container">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+            Credentials
           </p>
-          <h2 id="bca-heading" className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
+          <h2 id="bca-heading" className="mt-2 text-section-sm font-semibold md:text-section">
             BCA Registered Contractor
           </h2>
-          <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-            Registered with Singapore’s Building and Construction Authority under the following workheads.
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">
+            Registered with Singapore’s Building and Construction Authority under
+            the following workheads. Grades and expiry as shown on the BCA Directory.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-slate-200 py-4 text-sm dark:border-white/10">
-            <span className="font-semibold text-slate-900 dark:text-white">WE ENGINEERING PTE. LTD.</span>
-            <span className="text-slate-600 dark:text-slate-300">UEN 202447757M</span>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-border py-4 text-sm">
+            <span className="font-semibold text-ink">{COMPANY.legalName.toUpperCase()}</span>
+            <span className="text-muted">UEN {COMPANY.uen}</span>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {bcaWorkheads.map(({ code, description, icon: Icon }) => (
-              <article key={code} className="flex flex-col rounded-3xl border border-slate-200 bg-slate-50/80 p-5 dark:border-white/10 dark:bg-white/5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">Grade L1</span>
-                </div>
-                <p className="mt-5 text-sm font-semibold tracking-wider text-sky-700 dark:text-sky-300">{code}</p>
-                <h3 className="mb-5 mt-2 text-xl font-semibold text-slate-900 dark:text-white">{description}</h3>
-                <div className="mt-auto border-t border-slate-200 pt-4 text-sm dark:border-white/10">
-                  <p className="text-slate-600 dark:text-slate-300">Registration expiry</p>
-                  <time dateTime="2028-05-01" className="mt-1 block font-semibold text-slate-900 dark:text-white">1 May 2028</time>
-                </div>
-              </article>
-            ))}
+            {COMPANY.bcaWorkheads.map(({ code, description, grade, expiry, expiryDisplay }) => {
+              const Icon = workheadIcons[code] || AirVent;
+              return (
+                <article key={code} className="we-card flex flex-col p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-card bg-info-bg text-primary">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <span className="rounded-button bg-info-bg px-3 py-1 text-xs font-semibold text-primary">
+                      Grade {grade}
+                    </span>
+                  </div>
+                  <p className="mt-5 text-sm font-semibold tracking-wider text-accent">{code}</p>
+                  <h3 className="mb-5 mt-2 text-card font-semibold text-ink">{description}</h3>
+                  <div className="mt-auto border-t border-border pt-4 text-sm">
+                    <p className="text-muted">Registration expiry</p>
+                    <time dateTime={expiry} className="mt-1 block font-semibold text-ink">
+                      {expiryDisplay}
+                    </time>
+                  </div>
+                </article>
+              );
+            })}
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
-            <p className="text-slate-600 dark:text-slate-300">Reference: BCA Directory</p>
+            <p className="text-muted">Reference: BCA Directory</p>
             <a
-              href="https://www.bca.gov.sg/eBACS/BCA_DIRECTORY/Company/CompanyDetails?uenNo=202447757M"
+              href={COMPANY.bcaDirectoryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-md font-semibold text-sky-700 underline underline-offset-4 hover:text-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-500 dark:text-sky-300 dark:hover:text-sky-200"
+              className="inline-flex min-h-touch items-center gap-2 font-semibold text-accent underline underline-offset-4 hover:text-primary"
             >
               View BCA registration
               <ArrowUpRight size={16} aria-hidden="true" />
@@ -188,37 +117,120 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-slate-200/80 bg-white px-5 py-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-slate-900/60 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-400">
-              Mission, vision, values
-            </p>
-            <h2 className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
-              Three principles that guide every project.
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-              Clear, direct, and built for real project conditions.
-            </p>
+      {/* Services preview */}
+      <section className="we-section bg-bg">
+        <div className="we-container">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+                Services
+              </p>
+              <h2 className="mt-2 text-section-sm font-semibold md:text-section">
+                What we deliver
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-muted">
+                ACMV maintenance, installation, chiller plant, chilled water, and
+                BMS-related works. Engagement starts with a site survey and quotation.
+              </p>
+            </div>
+            <Link to="/services" className="we-btn we-btn-primary">
+              All services
+              <ArrowRight size={16} />
+            </Link>
           </div>
-
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {mvvCards.map((item) => (
-              <div
-                key={item.label}
-                className="rounded-3xl border border-slate-200 bg-slate-50/80 p-5 dark:border-white/10 dark:bg-white/5"
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {SERVICES.slice(0, 3).map((service) => (
+              <Link
+                key={service.key}
+                to="/services"
+                className="we-card block p-5 transition hover:border-accent"
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-sky-600 dark:text-sky-400">
-                  {item.label}
+                <h3 className="text-card font-semibold text-ink">{service.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-muted">{service.description}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Selected projects preview — verified WE contracts only */}
+      <section className="we-section bg-bg-alt">
+        <div className="we-container">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+                Projects
+              </p>
+              <h2 className="mt-2 text-section-sm font-semibold md:text-section">
+                Selected WE contracts
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-muted">
+                Published projects are confirmed WE Engineering contracts only.
+              </p>
+            </div>
+            <Link to="/projects" className="we-btn we-btn-primary">
+              View projects
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {previewProjects.map((project) => (
+              <article key={project.key} className="we-card overflow-hidden">
+                <img
+                  src={`/projects/${encodeURIComponent(project.folder)}/${encodeURIComponent(project.photoFiles[0])}`}
+                  alt={`${project.name} site works`}
+                  className="aspect-[16/10] w-full object-cover"
+                  loading="lazy"
+                />
+                <div className="p-5">
+                  <h3 className="text-card font-semibold text-ink">{project.name}</h3>
+                  <p className="mt-1 text-sm text-muted">{project.location}</p>
+                  <p className="mt-3 text-sm leading-7 text-muted">{project.scope}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact block */}
+      <section className="we-section bg-bg">
+        <div className="we-container">
+          <div className="we-card grid gap-6 p-6 md:grid-cols-[1.2fr_0.8fr] md:p-8">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+                Contact
+              </p>
+              <h2 className="mt-2 text-section-sm font-semibold md:text-section">
+                Reach WE Engineering
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-muted">
+                Call for maintenance, installation, or a site survey. Office hours:{" "}
+                {COMPANY.hoursDisplay}.
+              </p>
+              <div className="mt-6 space-y-2 text-sm text-ink">
+                <p>
+                  <span className="font-semibold">Phone:</span>{" "}
+                  <a className="text-accent hover:text-primary" href={`tel:${COMPANY.phoneTel}`}>
+                    {COMPANY.phoneDisplay}
+                  </a>
                 </p>
-                <h3 className="mt-3 text-xl font-semibold text-slate-900 dark:text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  {item.body}
+                <p>
+                  <span className="font-semibold">Address:</span> {COMPANY.addressDisplay}
+                </p>
+                <p>
+                  <span className="font-semibold">UEN:</span> {COMPANY.uen}
                 </p>
               </div>
-            ))}
+            </div>
+            <div className="flex flex-col justify-center gap-3">
+              <a href={`tel:${COMPANY.phoneTel}`} className="we-btn we-btn-primary">
+                Call {COMPANY.phoneDisplay}
+              </a>
+              <Link to="/contact" className="we-btn we-btn-outline">
+                Enquiry form
+              </Link>
+            </div>
           </div>
         </div>
       </section>

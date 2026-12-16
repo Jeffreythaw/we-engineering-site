@@ -1,46 +1,28 @@
-// src/components/Services.jsx
-import React from 'react';
-import ServiceCard from '../ServiceCard';
-
-const services = [
-  {
-    icon: '/ACMV.png',
-    title: 'ACMV & HVAC Systems',
-    tagColor: '#003366',
-    description: 'Design and installation of ductwork, piping, VRF systems, chilled water systems, and cleanroom air handling.',
-  },
-  {
-    icon: '/Work.png',
-    title: 'M&E Works',
-    tagColor: '#2e7d32',
-    description: 'Turnkey mechanical and electrical engineering, utilities installation, and infrastructure upgrades.',
-  },
-  {
-    icon: '/Cleanroom.png',
-    title: 'Cleanroom Construction',
-    tagColor: '#1565c0',
-    description: 'Design, construction, and validation of Class 10k and 100k cleanrooms.',
-  },
-  {
-    icon: '/Maintenance.png',
-    title: 'Preventive Maintenance',
-    tagColor: '#ef6c00',
-    description: 'Comprehensive maintenance for ACMV, chiller plants, and utilities systems.',
-  },
-  {
-    icon: '/ProjectManagement.png',
-    title: 'Consultancy & Project Management',
-    tagColor: '#6a1b9a',
-    description: 'System assessments, retrofit consultations, and full project lifecycle management.',
-  },
-];
+import React from "react";
+import { Link } from "react-router-dom";
+import { SERVICES } from "../data/services";
 
 const Services = () => (
-  <section id="services" className="my-10 bg-white dark:bg-gray-800 p-6 rounded shadow">
-    <h2 className="text-xl font-bold mb-6">Our Services</h2>
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-      {services.map((service, index) => (
-        <ServiceCard key={index} {...service} />
+  <section id="services" className="we-card p-6">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 className="text-section-sm font-semibold text-ink md:text-section">
+          Our services
+        </h2>
+        <p className="mt-2 text-sm text-muted">
+          ACMV maintenance and installation lines WE delivers in Singapore.
+        </p>
+      </div>
+      <Link to="/services" className="we-btn we-btn-outline">
+        Full service list
+      </Link>
+    </div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {SERVICES.map((service) => (
+        <article key={service.key} className="rounded-card border border-border bg-bg-alt p-5">
+          <h3 className="text-card font-semibold text-ink">{service.title}</h3>
+          <p className="mt-2 text-sm leading-7 text-muted">{service.description}</p>
+        </article>
       ))}
     </div>
   </section>

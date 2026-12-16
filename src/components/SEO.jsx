@@ -2,8 +2,8 @@ import { useEffect } from "react";
 
 const SITE_NAME = "WE Engineering Pte Ltd";
 const DEFAULT_DESCRIPTION =
-  "WE Engineering Pte Ltd delivers ACMV, HVAC, M&E, cleanroom, maintenance, and project management services in Singapore.";
-const DEFAULT_IMAGE = "https://we-engineering.net/banner.png";
+  "WE Engineering Pte Ltd provides ACMV maintenance and installation for commercial and industrial facilities in Singapore.";
+const DEFAULT_IMAGE = "https://we-engineering.net/chilledwater.png";
 const DEFAULT_URL = "https://we-engineering.net";
 
 const upsertMeta = (selector, attributes) => {

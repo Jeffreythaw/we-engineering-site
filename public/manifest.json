@@ -2,7 +2,7 @@
   "id": "/we-engineering",
   "short_name": "WE Eng",
   "name": "WE Engineering Pte Ltd",
-  "description": "WE Engineering Pte Ltd — Specialists in ACMV, HVAC, M&E, and Cleanrooms",
+  "description": "WE Engineering Pte Ltd — ACMV maintenance and installation in Singapore",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -25,6 +25,6 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#003366",
+  "theme_color": "#1F4E79",
   "background_color": "#ffffff"
 }

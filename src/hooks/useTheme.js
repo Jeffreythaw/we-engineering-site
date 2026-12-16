@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 
 const useTheme = () => {
   const [isDark, setIsDark] = useState(() => {
-    return localStorage.getItem("theme") === "dark" || window.matchMedia("(prefers-color-scheme: dark)").matches;
+    // Public site is light-first (WE_Website_DESIGN). Honour an explicit user choice only.
+    return localStorage.getItem("theme") === "dark";
   });
 
   useEffect(() => {

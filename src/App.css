@@ -2,17 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Global Theme Overrides */
+/* Token aliases kept for older class references — values from WE_Design_Tokens */
 :root {
-  --color-primary: #003366;
-  --color-accent: #1e6fba;
-  --color-light: #f9f9f9;
+  --color-primary: #1f4e79;
+  --color-primary-dark: #163a5c;
+  --color-accent: #2e75b6;
+  --color-light: #f5f7fa;
   --color-bg: #ffffff;
   --radius: 0.5rem;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 3px rgba(16, 42, 67, 0.08);
 }
 
-/* Optional utility class examples */
 .animate-fade-in {
   @apply opacity-0 animate-[fade-in_0.6s_ease-out_forwards];
 }
@@ -23,15 +23,18 @@
   }
 }
 
-/* Responsive Utilities */
 .responsive-container {
-  @apply px-4 sm:px-6 md:px-8 max-w-screen-lg mx-auto;
+  @apply mx-auto w-full max-w-[1200px] px-4 md:px-6;
 }
 
 .section-spacing {
-  @apply my-10 px-4 sm:px-6;
+  @apply px-4 py-10 md:px-6 md:py-16;
 }
 
 .card {
-  @apply bg-white rounded-lg p-5 shadow-md hover:shadow-lg transition duration-300;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card, 12px);
+  background: var(--color-surface, #fff);
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(16, 42, 67, 0.08));
+  padding: 1.25rem;
 }
