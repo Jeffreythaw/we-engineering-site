@@ -1,52 +1,48 @@
 import React from "react";
 import LeadershipCard from "../LeadershipCard";
 
+// Titles per WE_Website_DESIGN §5 Leadership (confirm before further title changes).
 const leaders = [
   {
     photo: "/Eric.png",
     name: "Eric Auiyong",
     title: "Managing Director",
     bio1:
-      "With over three decades of experience in HVAC, M&E, and cleanroom project management, Mr. Eric Auiyong has led high-compliance projects for semiconductor, pharmaceutical, research, and data center facilities.",
+      "Eric Auiyong has more than three decades of experience in HVAC, M&E, and cleanroom project management across semiconductor, pharmaceutical, research, and data centre facilities.",
     bio2:
-      "Formerly Project Director at Takasago Singapore Pte Ltd, he brings technical depth, hands-on leadership, and a clear commitment to client value.",
+      "Previously Project Director at Takasago Singapore Pte Ltd. Past-employer experience is labelled as such and is not presented as WE Engineering project history.",
   },
   {
     photo: "/weiren.png",
-    name: "Walter Wu Weiren",
-    title: "Operations Director",
+    name: "Walter Wu",
+    title: "Director / Commercial Lead",
     bio1:
-      "Walter Wu Weiren leads operational execution across M&E projects, keeping schedules, safety, and regulatory compliance aligned from start to finish.",
+      "Walter Wu leads commercial and operational coordination for WE Engineering project and service work.",
     bio2:
-      "He is recognized for meticulous planning, strategic coordination, and the ability to drive cross-functional collaboration with attention to detail.",
+      "His focus is schedule alignment, site coordination, and clear commercial follow-through from enquiry to delivery.",
   },
   {
     photo: "/Jeffrey.jpeg",
-    name: "Pye Hein Thaw @ Jeffrey",
+    name: "Jeffrey Thaw",
     title: "Service Manager",
     bio1:
-      "Jeffrey focuses on service support, maintenance coordination, and day-to-day follow-through so site operations stay steady and responsive.",
+      "Jeffrey Thaw coordinates service support and maintenance follow-through so plant work stays practical after handover.",
     bio2:
-      "His role strengthens the handoff between project delivery and ongoing support, with a practical mindset and close attention to client needs.",
+      "He connects project delivery with ongoing ACMV maintenance and day-to-day client support.",
   },
 ];
 
 const LeadershipSection = () => (
-  <section
-    id="leadership"
-    className="relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-gradient-to-br from-white to-slate-50 px-5 py-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] dark:border-white/10 dark:from-slate-900/70 dark:to-slate-900/50 sm:px-6 lg:px-8"
-  >
-    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/70 to-transparent" />
-
+  <section id="leadership" className="we-card px-5 py-6 sm:px-6 lg:px-8">
     <div className="mb-6 max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-400">
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
         Leadership
       </p>
-      <h2 className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
-        Leadership that keeps delivery practical and dependable.
+      <h2 className="mt-2 text-section-sm font-semibold text-ink md:text-section">
+        Leadership team
       </h2>
-      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-        Technical depth, site discipline, and follow-through keep complex work organized, safe, and on schedule.
+      <p className="mt-3 text-sm leading-7 text-muted">
+        Short factual profiles. Previous employer roles are labelled where relevant.
       </p>
     </div>
 

@@ -4,6 +4,24 @@
     <loc>https://we-engineering.net/</loc>
   </url>
   <url>
+    <loc>https://we-engineering.net/services</loc>
+  </url>
+  <url>
+    <loc>https://we-engineering.net/projects</loc>
+  </url>
+  <url>
+    <loc>https://we-engineering.net/leadership</loc>
+  </url>
+  <url>
+    <loc>https://we-engineering.net/contact</loc>
+  </url>
+  <url>
+    <loc>https://we-engineering.net/privacy</loc>
+  </url>
+  <url>
+    <loc>https://we-engineering.net/activities</loc>
+  </url>
+  <url>
     <loc>https://we-engineering.net/services/basic-knowledge</loc>
   </url>
   <url>
@@ -14,8 +32,5 @@
   </url>
   <url>
     <loc>https://we-engineering.net/services/maintenance-tips</loc>
-  </url>
-  <url>
-    <loc>https://we-engineering.net/activities</loc>
   </url>
 </urlset>

@@ -13,63 +13,89 @@ module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx,html}"],
   safelist: [
     'text-primary',
-    'text-secondary',
     'text-accent',
     'text-success',
     'text-warning',
     'text-danger',
     'bg-primary',
+    'bg-primary-dark',
     'bg-accent',
-    'hover:shadow-lg',
-    'hover:-translate-y-1',
-    'transition',
-    'duration-300',
+    'bg-bg-alt',
+    'border-border',
   ],
   theme: {
     extend: {
       colors: {
-        primary: "#0F172A",
-        secondary: "#181E41",
-        accent: "#574AE2",
-        success: "#2F9C95",
-        warning: "#F2CD5D",
-        danger: "#FF1053",
-        light: "#f9f9f9",
-        graybg: "#f4f4f4",
+        primary: "#1F4E79",
+        "primary-dark": "#163A5C",
+        accent: "#2E75B6",
+        "on-primary": "#FFFFFF",
+        bg: "#FFFFFF",
+        "bg-alt": "#F5F7FA",
+        surface: "#FFFFFF",
+        ink: "#1A1A1A",
+        muted: "#5A6B7B",
+        border: "#D9E1E8",
+        "info-bg": "#EAF1F8",
+        success: "#1E7B34",
+        warning: "#B26A00",
+        danger: "#B3261E",
+        // legacy aliases used in older pages
+        secondary: "#163A5C",
+        light: "#F5F7FA",
+        graybg: "#F5F7FA",
       },
-      animation: {
-        gradient: "gradient 7s ease infinite",
-        fade: "fade 0.6s ease-out forwards",
-        slideup: "slideup 0.5s ease-out forwards"
-      },
-      keyframes: {
-        gradient: {
-          "0%, 100%": {
-            backgroundSize: "400% 400%",
-            backgroundPosition: "0% 50%",
-          },
-          "50%": {
-            backgroundSize: "200% 200%",
-            backgroundPosition: "100% 50%",
-          },
-        },
-        fade: {
-          "0%": { opacity: 0 },
-          "100%": { opacity: 1 }
-        },
-        slideup: {
-          "0%": { opacity: 0, transform: "translateY(20px)" },
-          "100%": { opacity: 1, transform: "translateY(0)" }
-        }
+      maxWidth: {
+        content: "1200px",
+        "7xl": "1200px",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: [
+          "Segoe UI",
+          "-apple-system",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+      },
+      fontSize: {
+        hero: ["2.25rem", { lineHeight: "1.15" }],
+        "hero-sm": ["1.75rem", { lineHeight: "1.2" }],
+        section: ["1.625rem", { lineHeight: "1.25" }],
+        "section-sm": ["1.375rem", { lineHeight: "1.3" }],
+        card: ["1.125rem", { lineHeight: "1.35" }],
+      },
+      boxShadow: {
+        card: "0 1px 3px rgba(16, 42, 67, 0.08)",
+      },
+      borderRadius: {
+        card: "12px",
+        button: "8px",
+      },
+      spacing: {
+        section: "4rem",
+        "section-sm": "2.5rem",
+      },
+      minHeight: {
+        touch: "44px",
       },
       screens: {
         xs: "480px",
       },
-      spacing: {
-        'section': '2.5rem',
+      animation: {
+        fade: "fade 0.6s ease-out forwards",
+        slideup: "slideup 0.5s ease-out forwards",
+      },
+      keyframes: {
+        fade: {
+          "0%": { opacity: 0 },
+          "100%": { opacity: 1 },
+        },
+        slideup: {
+          "0%": { opacity: 0, transform: "translateY(20px)" },
+          "100%": { opacity: 1, transform: "translateY(0)" },
+        },
       },
     },
   },
