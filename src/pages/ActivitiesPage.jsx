@@ -50,52 +50,44 @@ const activityVideos = [
 ];
 
 const ActivitiesPage = () => (
-  <div className="w-full">
+  <div className="w-full bg-bg">
     <SEO
-      title="Activity Videos - WE Engineering Pte Ltd"
+      title="Activity Videos"
       description="Short activity videos from WE Engineering project and maintenance work."
       path="/activities"
-      image="https://we-engineering.net/banner.png"
+      image="https://we-engineering.net/hero-plant.jpg"
     />
 
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.12),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(37,99,235,0.12),transparent_24%)]" />
-      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-10 lg:px-8">
-        <div className="rounded-[1.5rem] border border-slate-200/80 bg-white/90 px-4 py-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] backdrop-blur dark:border-white/10 dark:bg-slate-900/70 sm:rounded-[2.4rem] sm:px-6 sm:py-8 lg:px-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-600 dark:text-sky-400">
-            Activity videos
-          </p>
-          <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
-              <h1 className="text-3xl font-semibold leading-tight text-slate-900 dark:text-white sm:text-5xl">
-                Short clips from site work.
-              </h1>
-              <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                A compact place for project progress, maintenance activity, and handover videos.
-              </p>
-            </div>
-            <Link
-              to="/contact"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 sm:w-auto"
-            >
-              Discuss a project
-              <ArrowRight size={16} />
-            </Link>
+    <section className="we-section bg-bg-alt">
+      <div className="we-container">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+          Activity videos
+        </p>
+        <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <h1 className="text-hero-sm font-semibold text-ink md:text-hero">
+              Short clips from site work
+            </h1>
+            <p className="mt-4 text-sm leading-7 text-muted">
+              Project progress, maintenance activity, and handover clips from WE
+              Engineering work.
+            </p>
           </div>
+          <Link to="/contact" className="we-btn we-btn-primary">
+            Discuss a project
+            <ArrowRight size={16} />
+          </Link>
         </div>
       </div>
     </section>
 
-    <main className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+    <main className="we-container pb-14">
       {activityVideos.length > 0 ? (
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {activityVideos.map((video) => (
-            <article
-              key={video.src}
-              className="overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-slate-900/60 sm:rounded-[2rem]"
-            >
+            <article key={video.src} className="we-card overflow-hidden">
               <video
-                className="block aspect-[9/16] w-full bg-slate-950 object-cover"
+                className="block aspect-[9/16] w-full bg-primary-dark object-cover"
                 controls
                 playsInline
                 preload="metadata"
@@ -104,10 +96,10 @@ const ActivitiesPage = () => (
                 <source src={video.src} type="video/mp4" />
               </video>
               <div className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-sky-600 dark:text-sky-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
                   {video.project}
                 </p>
-                <h2 className="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
+                <h2 className="mt-2 text-card font-semibold text-ink">
                   {video.title}
                 </h2>
               </div>

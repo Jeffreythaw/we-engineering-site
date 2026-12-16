@@ -202,7 +202,7 @@ const ProjectsViewer = () => {
                     className="block h-20 w-16 shrink-0 object-cover sm:h-24 sm:w-20"
                     loading="lazy"
                     onError={(event) => {
-                      event.currentTarget.src = "/chilledwater.png";
+                      event.currentTarget.src = "/hero-plant.jpg";
                     }}
                   />
                 </button>
@@ -235,7 +235,7 @@ const ProjectsPage = () => {
         title="Projects"
         description="Selected WE Engineering ACMV and plant contracts in Singapore — verified WE work only."
         path="/projects"
-        image="https://we-engineering.net/chilledwater.png"
+        image="https://we-engineering.net/hero-plant.jpg"
       />
 
       <section className="we-section bg-bg-alt">
