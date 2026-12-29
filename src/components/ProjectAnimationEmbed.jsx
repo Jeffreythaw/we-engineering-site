@@ -20,6 +20,8 @@ const ProjectAnimationEmbed = ({ animation, projectName, mode = "embedded" }) =>
 
   useEffect(() => {
     if (!home) return;
+    const connection = navigator.connection;
+    if (connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setNear(true);
@@ -69,7 +71,10 @@ const ProjectAnimationEmbed = ({ animation, projectName, mode = "embedded" }) =>
           type="button"
           className="absolute right-3 top-16 z-20 rounded-button border border-white/30 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-md focus-visible:ring-4 focus-visible:ring-sky-400 md:top-3"
           aria-pressed={exploring}
-          onClick={() => setExploring((value) => !value)}
+          onClick={() => {
+            setNear(true);
+            setExploring((value) => !value);
+          }}
         >
           {exploring ? "Exit 3D and scroll" : "Explore in 3D"}
         </button>
@@ -84,7 +89,16 @@ const ProjectAnimationEmbed = ({ animation, projectName, mode = "embedded" }) =>
           style={{ width: "100%", height: "100%" }}
           loading={mode === "embedded" ? "lazy" : "eager"}
           allowFullScreen
-          onLoad={() => setIsLoaded(true)}
+          onLoad={(event) => {
+            setIsLoaded(true);
+            if (!home) return;
+            // The passive iframe cannot receive a tap on its own reload button.
+            event.currentTarget.contentDocument?.querySelector("canvas")?.addEventListener("webglcontextlost", () => {
+              setExploring(false);
+              setIsLoaded(false);
+              setNear(false);
+            }, { once: true });
+          }}
         />
       )}
     </div>

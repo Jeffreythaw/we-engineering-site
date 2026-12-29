@@ -17,6 +17,7 @@
   #scene { position: fixed; inset: 0; }
   #scene canvas { display: block; touch-action: none; }
 
+  body.low .panel { backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(13,22,30,.94) }
   .panel {
     position: fixed; z-index: 5;
     background: rgba(13, 22, 30, .84);
@@ -235,9 +236,9 @@
   </div>
 </div>
 
-<script src="/animations/vendor/three-bundle.min.js"></script>
+<script defer src="/animations/vendor/three-bundle.min.js"></script>
 <script>
-(function () {
+document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   if (new URLSearchParams(window.location.search).get("embed") === "1") {
     document.body.classList.add("embed");
@@ -326,11 +327,31 @@
 
   /* ---------- renderer / scene / camera ---------- */
   var container = document.getElementById("scene");
-  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var query = new URLSearchParams(location.search);
+  var forced = query.get("quality");
+  var low = forced === "low" || (forced !== "high" && (navigator.deviceMemory <= 4 ||
+    (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820)));
+  var quality = {
+    ratio: Math.min(window.devicePixelRatio || 1, low ? 1.5 : 2),
+    shadowSize: low ? 1024 : 2048, leaves: low ? 240 : 420, freezeShadows: false
+  };
+  document.body.classList.toggle("low", low);
+  var renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: "high-performance" });
+  renderer.setPixelRatio(quality.ratio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = !low;
+  renderer.domElement.addEventListener("webglcontextlost", function (event) {
+    event.preventDefault();
+    lost = true;
+    cancelAnimationFrame(raf);
+    showErr("Graphics interrupted. ");
+    var reload = document.createElement("button");
+    reload.textContent = "Reload 3D";
+    reload.onclick = function () { location.reload(); };
+    errBox.appendChild(reload);
+  });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -377,6 +398,7 @@
   (function buildSkyDome() {
     var cd = document.createElement("canvas"); cd.width = 1024; cd.height = 512;
     var gd = cd.getContext("2d");
+    if (low) { cd.width /= 2; cd.height /= 2; gd.scale(0.5, 0.5); }
     var grad = gd.createLinearGradient(0, 0, 0, 512);
     grad.addColorStop(0.0, "#3b6fa0");
     grad.addColorStop(0.32, "#7aa9cb");
@@ -402,6 +424,7 @@
 
     var cn = document.createElement("canvas"); cn.width = 1024; cn.height = 512;
     var gn = cn.getContext("2d");
+    if (low) { cn.width /= 2; cn.height /= 2; gn.scale(0.5, 0.5); }
     var ngrad = gn.createLinearGradient(0, 0, 0, 512);
     ngrad.addColorStop(0.0, "#040914");
     ngrad.addColorStop(0.45, "#0b1829");
@@ -443,7 +466,7 @@
   var sun = new THREE.DirectionalLight(0xfff4e2, 2.45);
   sun.position.set(13, 18, 10);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
   sun.shadow.camera.left = -21; sun.shadow.camera.right = 23;
   sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
   sun.shadow.camera.far = 56; sun.shadow.bias = -0.0002;
@@ -453,6 +476,7 @@
   var rim = new THREE.DirectionalLight(0x7ccae0, 0.65);
   rim.position.set(-14, 9, -11);
   scene.add(rim);
+  // Keep light counts stable through welding and night transitions to reuse shaders.
   var weldLight = new THREE.PointLight(0xffc46b, 0, 7, 1.8);
   scene.add(weldLight);
 
@@ -541,6 +565,7 @@
     /* grass */
     var cg = document.createElement("canvas"); cg.width = cg.height = 512;
     var gg = cg.getContext("2d");
+    if (low) { cg.width /= 2; cg.height /= 2; gg.scale(0.5, 0.5); }
     gg.fillStyle = "#4d6736"; gg.fillRect(0, 0, 512, 512);
     for (var i = 0; i < 9000; i++) {
       var r = Math.random();
@@ -555,6 +580,7 @@
     /* weathered building facade stucco with horizontal precast panel lines */
     var cw = document.createElement("canvas"); cw.width = 512; cw.height = 512;
     var gw = cw.getContext("2d");
+    if (low) { cw.width /= 2; cw.height /= 2; gw.scale(0.5, 0.5); }
     gw.fillStyle = "#dad7cf"; gw.fillRect(0, 0, 512, 512);
     for (var j = 0; j < 4500; j++) {
       gw.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.04)" : "rgba(60,55,48,.055)";
@@ -657,29 +683,61 @@
       obj.position.z = baseZ + (1 - ease(p)) * (dist || 2.6);
     });
   }
+  // Only call on rigid assemblies. Keep animated children and transparent
+  // surfaces independent so their transforms and depth sorting still work.
+  function batchRigid(root, exclude) {
+    var buckets = new Map();
+    function collect(obj, parentMatrix) {
+      if (exclude && exclude.includes(obj)) return;
+      obj.updateMatrix();
+      var local = new THREE.Matrix4().multiplyMatrices(parentMatrix, obj.matrix);
+      if (obj.isMesh && !obj.isInstancedMesh && !obj.material.transparent) {
+        var key = [obj.material.id, obj.castShadow, obj.receiveShadow].join("/");
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push({ mesh: obj, local: local });
+      }
+      obj.children.forEach(function (child) { collect(child, local); });
+    }
+    var identity = new THREE.Matrix4();
+    root.children.forEach(function (child) { collect(child, identity); });
+    buckets.forEach(function (parts) {
+      if (parts.length < 2) return;
+      var first = parts[0].mesh;
+      var indexed = parts.every(function (p) { return p.mesh.geometry.index; });
+      var geometries = parts.map(function (p) {
+        var geo = p.mesh.geometry;
+        return (indexed || !geo.index ? geo.clone() : geo.toNonIndexed()).applyMatrix4(p.local);
+      });
+      var merged = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(geometries), first.material);
+      merged.castShadow = first.castShadow;
+      merged.receiveShadow = first.receiveShadow;
+      parts.forEach(function (p) { p.mesh.removeFromParent(); });
+      root.add(merged);
+    });
+  }
   function box(parent, w, h, d, x, y, z, mat) {
     var geo = (THREE.RoundedBoxGeometry && Math.min(w, h, d) > 0.06)
-      ? new THREE.RoundedBoxGeometry(w, h, d, 2, Math.min(0.03, Math.min(w, h, d) * 0.18))
+      ? new THREE.RoundedBoxGeometry(w, h, d, low ? 1 : 2, Math.min(0.03, Math.min(w, h, d) * 0.18))
       : new THREE.BoxGeometry(w, h, d);
     var m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
-    m.castShadow = Math.max(w, h, d) > 0.16; m.receiveShadow = true;
+    m.castShadow = low ? w * h + h * d + w * d > 0.32 : Math.max(w, h, d) > 0.16; m.receiveShadow = true;
     parent.add(m);
     return m;
   }
   function cyl(parent, r, len, x, y, z, mat, axis, r2) {
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r2 !== undefined ? r2 : r, len, 24), mat);
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r2 !== undefined ? r2 : r, len, low ? 16 : 24), mat);
     m.position.set(x, y, z);
     if (axis === "x") m.rotation.z = Math.PI / 2;
     if (axis === "z") m.rotation.x = Math.PI / 2;
-    m.castShadow = r > 0.055 && len > 0.25; m.receiveShadow = true;
+    m.castShadow = r > (low ? 0.1 : 0.055) && len > 0.25; m.receiveShadow = true;
     parent.add(m);
     return m;
   }
   function tube(parent, points, radius, mat) {
     var curve = new THREE.CatmullRomCurve3(points.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }), false, 'centripetal');
-    var m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, radius, 14, false), mat);
-    m.castShadow = true; m.receiveShadow = true;
+    var m = new THREE.Mesh(new THREE.TubeGeometry(curve, low ? 44 : 64, radius, low ? 10 : 14, false), mat);
+    m.castShadow = !low || radius >= 0.09; m.receiveShadow = true;
     parent.add(m);
     return { mesh: m, curve: curve };
   }
@@ -712,7 +770,7 @@
     /* neck + head + brimmed safety helmet */
     cyl(torso, 0.055, 0.1, 0, 0.68, 0, M.skin, "y");
     var head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 18, 14), M.skin);
-    head.position.y = 0.79; head.castShadow = true; torso.add(head);
+    head.position.y = 0.79; head.castShadow = !low; torso.add(head);
     var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.148, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), helmetMat || M.yellow);
     helmet.position.y = 0.83; helmet.castShadow = true; torso.add(helmet);
     var brim = cyl(torso, 0.165, 0.018, 0, 0.82, 0.03, helmetMat || M.yellow, "y");
@@ -728,6 +786,7 @@
       else arm.rotation.z = s * 0.15;
       arms.push(arm);
     });
+    batchRigid(torso, arms);
     g.userData = { legs: legs, torso: torso, arms: arms, pose: armPose, phase: allWorkers.length * 1.7 + x * 0.4 };
     allWorkers.push(g);
     return g;
@@ -805,46 +864,47 @@
      building wall (east, z = -1.75) and fence/grass (west, z > 1.9).
      Scene +x runs north -> south along the wall: CH-2, CHWP-3,4, fence
      door, CH-1, CHWP-1,2 + DCP-1,2, then the 4-riser cluster up the wall. */
+  var site = new THREE.Group(); scene.add(site);
   var ground = new THREE.Mesh(new THREE.CircleGeometry(85, 64), M.grass);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true;
-  scene.add(ground);
+  site.add(ground);
   /* Concrete path meets the parking apron at x=21. */
-  box(scene, 35, 0.05, 3.2, 3.5, -0.015, 7.4, M.concrete);
-  box(scene, 21, 0.05, 13, 31.5, -0.015, 9.5, std(0x393e42, 0.93, 0));
+  box(site, 35, 0.05, 3.2, 3.5, -0.015, 7.4, M.concrete);
+  box(site, 21, 0.05, 13, 31.5, -0.015, 9.5, std(0x393e42, 0.93, 0));
   var white = std(0xf1f1e9, 0.75, 0);
   for (var bay = 22; bay <= 42; bay += 2.5)
-    box(scene, 0.09, 0.008, 4.7, bay, 0.015, 13.5, white);
-  box(scene, 21, 0.16, 0.2, 31.5, 0.06, 15.95, M.concrete);
-  box(scene, 21, 0.16, 0.2, 31.5, 0.06, 3, M.concrete);
-  box(scene, 19, 0.14, 3.1, 32, 3.2, 1.3, M.steel);
-  box(scene, 19, 0.35, 0.12, 32, 3.15, 2.85, M.yellow);
+    box(site, 0.09, 0.008, 4.7, bay, 0.015, 13.5, white);
+  box(site, 21, 0.16, 0.2, 31.5, 0.06, 15.95, M.concrete);
+  box(site, 21, 0.16, 0.2, 31.5, 0.06, 3, M.concrete);
+  box(site, 19, 0.14, 3.1, 32, 3.2, 1.3, M.steel);
+  box(site, 19, 0.35, 0.12, 32, 3.15, 2.85, M.yellow);
   for (var sx = 23; sx <= 41; sx += 4.5)
-    box(scene, 0.13, 3.2, 0.13, sx, 1.6, 1.6, M.galv);
+    box(site, 0.13, 3.2, 0.13, sx, 1.6, 1.6, M.galv);
   [22, 40].forEach(function (x) {
-    cyl(scene, 0.075, 6, x, 3, 16.2, M.galv, "y");
-    box(scene, 0.12, 0.1, 1.5, x, 6, 15.5, M.galv);
-    box(scene, 0.45, 0.12, 0.85, x, 5.9, 14.9, new THREE.MeshBasicMaterial({color: 0xfff2ce}));
+    cyl(site, 0.075, 6, x, 3, 16.2, M.galv, "y");
+    box(site, 0.12, 0.1, 1.5, x, 6, 15.5, M.galv);
+    box(site, 0.45, 0.12, 0.85, x, 5.9, 14.9, new THREE.MeshBasicMaterial({color: 0xfff2ce}));
   });
   var soil = std(0x72533b, 1, 0);
   for (var patch = 0; patch < 22; patch++) {
     var spot = new THREE.Mesh(new THREE.CircleGeometry(1, 12), soil);
     spot.rotation.x = -Math.PI / 2;
     spot.position.set(-5 + patch * 0.49, -0.024, 2.3 + Math.sin(patch * 4) * 0.65);
-    spot.scale.set(0.67, 0.28 + 0.16 * Math.cos(patch), 1); scene.add(spot);
+    spot.scale.set(0.67, 0.28 + 0.16 * Math.cos(patch), 1); site.add(spot);
   }
   /* concrete perimeter walkway + slotted drain along building wall (per site photos) */
-  var drainWalk = box(scene, 36, 0.04, 0.72, 4.0, 0.002, -1.42, M.concrete); drainWalk.castShadow = false;
+  var drainWalk = box(site, 36, 0.04, 0.72, 4.0, 0.002, -1.42, M.concrete); drainWalk.castShadow = false;
   for (var ds = -10; ds <= 18; ds += 1.2) {
-    box(scene, 0.28, 0.015, 0.07, ds, 0.025, -1.42, M.concreteDark).castShadow = false;
+    box(site, 0.28, 0.015, 0.07, ds, 0.025, -1.42, M.concreteDark).castShadow = false;
   }
-  box(scene, 13.5, 0.035, 3.2, 12, -0.008, 0.25, soil);
-  var dig = box(scene, 10.5, 0.04, 3.4, 0, -0.012, 0.18, soil);
+  box(site, 13.5, 0.035, 3.2, 12, -0.008, 0.25, soil);
+  var dig = box(site, 10.5, 0.04, 3.4, 0, -0.012, 0.18, soil);
   onUpdate(function (t) {
     dig.scale.x = Math.max(0.001, seg(t, 0.02, 0.14));
     dig.position.x = 5.25 * (dig.scale.x - 1);
   });
 
-  var building = new THREE.Group(); scene.add(building);
+  var building = new THREE.Group(); site.add(building);
   box(building, 44, 11.4, 0.7, 2, 5.7, -2.1, M.wall);
   /* architectural cornice ledge & base plinth band */
   box(building, 44, 0.22, 0.24, 2, 3.85, -1.78, M.concrete);
@@ -890,20 +950,20 @@
   var treeSwayers = [];
   var leafMats = [std(0x34542a, 0.92, 0), std(0x416632, 0.9, 0), std(0x4f743b, 0.9, 0)];
   [[-9.5, 4, 1.3], [19, 3, 1.05], [-12.2, 1.4, 0.95], [12, 21, 1]].forEach(function (p, ti) {
-    var g = new THREE.Group(); g.position.set(p[0], 0, p[1]); g.scale.setScalar(p[2]); scene.add(g);
+    var g = new THREE.Group(); g.position.set(p[0], 0, p[1]); g.scale.setScalar(p[2]); site.add(g);
     cyl(g, 0.11, 2.6, 0, 1.3, 0, M.wood, "y", 0.17);
     var canopy = new THREE.Group(); canopy.position.y = 2.6; g.add(canopy);
     [[1.0, 0.75, 0.3], [-0.95, 0.85, 0.35], [0.15, 0.95, -0.95], [-0.2, 1.3, 0.75]].forEach(function (b) {
       tube(g, [[0, 2.0, 0], [b[0] * 0.45, 2.5, b[2] * 0.45], [b[0], 2.6 + b[1], b[2]]], 0.045, M.wood);
     });
-    var leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), leafCardMat, 420);
+    var leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), leafCardMat, quality.leaves);
     var cluster = new THREE.Object3D();
     for (var k = 0; k < leaves.count; k++) {
       var a = k * 2.39996, v = 1 - 2 * ((k * 0.618) % 1), ring = Math.sqrt(1 - v * v);
       var rad = (0.62 + 0.38 * ((k * 0.7548) % 1)) * (1 + 0.16 * Math.sin(a * 3 + v * 5 + ti));
       cluster.position.set(Math.cos(a) * ring * 1.75 * rad, 1.05 + v * 1.25 * rad, Math.sin(a) * ring * 1.75 * rad);
       cluster.rotation.set(k * 1.7, a, k * 0.9);
-      cluster.scale.setScalar(0.72 + (k % 5) * 0.1); cluster.updateMatrix();
+      cluster.scale.setScalar((0.72 + (k % 5) * 0.1) * (low ? 1.28 : 1)); cluster.updateMatrix();
       leaves.setMatrixAt(k, cluster.matrix);
       leaves.setColorAt(k, new THREE.Color().setScalar((0.5 + 0.42 * rad) * (0.8 + 0.2 * v) + (k % 4) * 0.05));
     }
@@ -912,7 +972,7 @@
     treeSwayers.push({ obj: canopy, phase: ti * 1.4, amp: 0.018 });
   });
   (function () {   // arching tropical palm beside the riser cluster
-    var g = new THREE.Group(); g.position.set(17.3, 0, 0.9); scene.add(g);
+    var g = new THREE.Group(); g.position.set(17.3, 0, 0.9); site.add(g);
     var trunkPts = [[0, 0, 0], [-0.08, 1.6, 0.06], [-0.22, 3.3, 0.14], [-0.34, 4.9, 0.2]];
     tube(g, trunkPts, 0.095, M.wood);
     var palmCrown = new THREE.Group(); palmCrown.position.set(-0.34, 4.9, 0.2); g.add(palmCrown);
@@ -938,11 +998,11 @@
       }
     }
     [ [16, 3.65], [17.8, 20.5] ].forEach(function (p) {
-      var palm = g.clone(); palm.position.set(p[0], 0, p[1]); scene.add(palm);
+      var palm = g.clone(); palm.position.set(p[0], 0, p[1]); site.add(palm);
       var shrubs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.38, 0), leafMats[1], 35);
       for (var i = 0; i < 35; i++)
         shrubs.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p[0] - i * 0.11, 0.24 + 0.09 * Math.sin(i), p[1] + Math.cos(i) * 0.33));
-      scene.add(shrubs);
+      site.add(shrubs);
     });
     treeSwayers.push({ obj: palmCrown, phase: 2.3, amp: 0.032 });
   })();
@@ -958,7 +1018,7 @@
      Side by side with the new plant in one row along the building, per the
      as-built plan: CH-2, then CHWP-3,4, then existing CH-1, then CHWP-1,2.
      Same orientation, long axes parallel — not in front of / behind CH-2. */
-  var existing = new THREE.Group(); existing.position.set(8.9, 0, 0); scene.add(existing);
+  var existing = new THREE.Group(); existing.position.set(8.9, 0, 0); site.add(existing);
   var greyMat = std(0xd4dada, 0.85, 0.1), greyDark = std(0x454f57, 0.85, 0.1);
   var hoodShape = new THREE.Shape();   // profile across the unit: wall side is -z
   hoodShape.moveTo(0.92, 2.2); hoodShape.lineTo(0.92, 3.42);
@@ -996,7 +1056,7 @@
      DCP-1,2 dry-coil pumps tight against the wall east of them */
   function existingPump(cx, cz, s2, matBody, matMotor) {
     var g = new THREE.Group(); g.position.set(cx, 0.16, cz); g.rotation.y = -Math.PI / 2;
-    g.scale.setScalar(s2); scene.add(g);
+    g.scale.setScalar(s2); site.add(g);
     box(g, 1.2, 0.15, 0.6, 0, 0.075, 0, greyDark);
     cyl(g, 0.26, 0.34, -0.36, 0.42, 0, matBody, "x");
     cyl(g, 0.15, 0.2, -0.62, 0.42, 0, matBody, "x");
@@ -1015,17 +1075,17 @@
      CHWS / CHWR (larger pair) + DCS / DCR, up to the 2nd storey */
   var riserX = [15.0, 15.42, 15.84, 16.26];
   riserX.forEach(function (x, i) {
-    cyl(scene, i < 2 ? 0.145 : 0.105, 7.4, x, 3.7, -1.58, M.bluePipeOld, "y");
-    box(scene, 0.13, 0.42, 0.03, x, 5.85, -1.42, M.pumpBlue).castShadow = false;  // flow label
-    box(scene, 0.05, 0.2, 0.035, x, 5.85, -1.41, M.frost).castShadow = false;    // arrow stripe
-    cyl(scene, (i < 2 ? 0.145 : 0.105) + 0.018, 0.12, x, 2.78, -1.58, M.steelLight, "y");
-    cyl(scene, (i < 2 ? 0.145 : 0.105) + 0.018, 0.12, x, 5.2, -1.58, M.steelLight, "y");
+    cyl(site, i < 2 ? 0.145 : 0.105, 7.4, x, 3.7, -1.58, M.bluePipeOld, "y");
+    box(site, 0.13, 0.42, 0.03, x, 5.85, -1.42, M.pumpBlue).castShadow = false;  // flow label
+    box(site, 0.05, 0.2, 0.035, x, 5.85, -1.41, M.frost).castShadow = false;    // arrow stripe
+    cyl(site, (i < 2 ? 0.145 : 0.105) + 0.018, 0.12, x, 2.78, -1.58, M.steelLight, "y");
+    cyl(site, (i < 2 ? 0.145 : 0.105) + 0.018, 0.12, x, 5.2, -1.58, M.steelLight, "y");
   });
   /* existing headers along the wall from CH-1 / pumps to the risers */
-  tube(scene, [[12.3, 1.05, -0.55], [12.55, 2.5, -1.15], [13.2, 2.78, -1.42], [15.0, 2.78, -1.5]], 0.145, M.bluePipeOld);
-  tube(scene, [[12.3, 0.66, -0.1], [12.7, 2.3, -0.95], [13.4, 2.78, -1.3], [15.42, 2.78, -1.5]], 0.145, M.bluePipeOld);
-  tube(scene, [[13.15, 0.55, -1.18], [13.3, 2.2, -1.3], [14.2, 2.44, -1.32], [15.84, 2.44, -1.5]], 0.095, M.bluePipeOld);
-  tube(scene, [[14.2, 0.55, -1.18], [14.45, 2.2, -1.22], [15.0, 2.44, -1.24], [16.26, 2.44, -1.5]], 0.095, M.bluePipeOld);
+  tube(site, [[12.3, 1.05, -0.55], [12.55, 2.5, -1.15], [13.2, 2.78, -1.42], [15.0, 2.78, -1.5]], 0.145, M.bluePipeOld);
+  tube(site, [[12.3, 0.66, -0.1], [12.7, 2.3, -0.95], [13.4, 2.78, -1.3], [15.42, 2.78, -1.5]], 0.145, M.bluePipeOld);
+  tube(site, [[13.15, 0.55, -1.18], [13.3, 2.2, -1.3], [14.2, 2.44, -1.32], [15.84, 2.44, -1.5]], 0.095, M.bluePipeOld);
+  tube(site, [[14.2, 0.55, -1.18], [14.45, 2.2, -1.22], [15.0, 2.44, -1.24], [16.26, 2.44, -1.5]], 0.095, M.bluePipeOld);
   /* existing 1.8 m fence around CH-1 + CHWP-1,2 (already there from stage 1) */
   (function () {
     var c = document.createElement("canvas"); c.width = c.height = 64;
@@ -1043,7 +1103,7 @@
       var grp = new THREE.Group();
       grp.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
       grp.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
-      scene.add(grp);
+      site.add(grp);
       var m = tex.clone(); m.needsUpdate = true; m.repeat.set(len * 2.2, 3.96);
       var mesh = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.8),
         new THREE.MeshStandardMaterial({ map: m, transparent: true, side: THREE.DoubleSide,
@@ -1062,7 +1122,7 @@
   /* existing isolation valves on the risers (closed during tie-in) */
   var riserWheels = [];
   [15.0, 15.42].forEach(function (x) {
-    var g = new THREE.Group(); g.position.set(x, 3.45, -1.42); scene.add(g);
+    var g = new THREE.Group(); g.position.set(x, 3.45, -1.42); site.add(g);
     cyl(g, 0.17, 0.34, 0, 0, 0, M.steelLight, "y");
     cyl(g, 0.04, 0.3, 0, 0, 0.22, M.steel, "z");
     var wheel = new THREE.Group(); wheel.position.set(0, 0, 0.4); g.add(wheel);
@@ -1075,6 +1135,11 @@
     var close = seg(t, 6.08, 6.3) - seg(t, 6.78, 6.95);
     riserWheels.forEach(function (w) { w.rotation.z = close * Math.PI * 4; });
   });
+
+  existingRotors.concat(riserWheels).forEach(function (rotor) { batchRigid(rotor); });
+  var swaying = treeSwayers.map(function (s) { return s.obj; });
+  swaying.forEach(function (crown) { batchRigid(crown); });
+  batchRigid(site, [dig].concat(swaying, existingRotors, riserWheels));
 
   /* ---------- STAGE 1: formwork, plinth in two halves, curing ---------- */
   var PLINTH_TOP = 0.15;
@@ -1205,6 +1270,7 @@
     for (var j = 0; j <= 3; j++) cyl(g, 0.032, 1.9, length * j / 3, 0.95, 0, M.galv, "y");
     for (var k = 0; k < 10; k++)
       box(g, length, 0.174, 0.028, length / 2, 0.16 + k * 0.174, 0, k % 2 ? white : M.bluePipeOld);
+    batchRigid(g);
     onUpdate(function (t) {
       g.scale.x = Math.max(0.001, seg(t, 1, 1.15) * (1 - seg(t, 9.85, 10)));
       if (angle === 0) {
@@ -1232,6 +1298,7 @@
     box(g, 0.18, 0.18, 1.05, 0, RACK_Y + 0.02, 0, M.galv);            // crossbeam
     box(g, 0.14, 0.14, 0.37, 0, DC_Y - 0.12, -0.21, M.galv);
     box(g, 0.07, 1.5, 0.07, 0, 1.15, -0.21, M.galv).rotation.x = 0.14;    // brace
+    batchRigid(g);
     onUpdate(function (t) {
       var carry = easeIO(seg(t, at, at + 0.14));
       var upright = easeIO(seg(t, at + 0.14, at + 0.27));
@@ -1375,6 +1442,7 @@
     var rimT = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 10, 28), M.valveRed);
     rimT.rotation.x = Math.PI / 2; rimT.castShadow = true; wheel.add(rimT);
     for (var s = 0; s < 3; s++) { var sp = box(wheel, 0.32, 0.025, 0.04, 0, 0, 0, M.valveRed); sp.rotation.y = s * Math.PI / 3; }
+    batchRigid(wheel);
     if (at !== null) register(g, at, 0.4);
     g.userData.wheel = wheel;
     return g;
@@ -1465,6 +1533,7 @@
       var r = cyl(rollers, 0.07, 0.7, rx, -0.07, 0, M.steelLight, "z");
       r.castShadow = false;
     });
+    batchRigid(g, [rollers]);
     pumpUnits.push(g);
     var pusher = worker(scene, cx, 0, 0, M.vestOrange, M.yellow, "forward");
     pusher.rotation.y = Math.PI;
@@ -1566,6 +1635,7 @@
     box(g, len, 0.16, 0.04, 0, 0.08, 0.2, M.orange);
     for (var i = 0; i < Math.floor(len / 0.55); i++)
       box(g, 0.07, 0.03, 0.38, -len / 2 + 0.3 + i * 0.55, 0.035, 0, M.orange);
+    batchRigid(g);
     register(g, at, 0.42);
     return g;
   }
@@ -1597,7 +1667,7 @@
   var cableCoil = new THREE.Group(); cableCoil.position.set(-5.05, 0.32, -0.5); elecGroup.add(cableCoil);
   for (var ci = 0; ci < 3; ci++) {
     var loop = new THREE.Mesh(new THREE.TorusGeometry(0.3 - ci * 0.035, 0.045, 10, 32), M.cableBlack);
-    loop.position.y = ci * 0.09; loop.rotation.x = Math.PI / 2; loop.castShadow = true; cableCoil.add(loop);
+    loop.position.y = ci * 0.09; loop.rotation.x = Math.PI / 2; loop.castShadow = !low; cableCoil.add(loop);
   }
   register(cableCoil, 5.9, 0.35);
   win(cableCoil, 5.9, 6.96);
@@ -1844,6 +1914,8 @@
       box(chiller, 0.1, 0.38, 0.08, x, 0.34, z, M.crane);
     });
   });
+  newRotors.forEach(function (rotor) { batchRigid(rotor); });
+  batchRigid(chiller, newRotors);
   /* transport/guiding base frame 7,251 long — ONLY for transportation:
      shown on lorry / crane / skate, removed once positioned */
   var transportFrame = new THREE.Group(); chiller.add(transportFrame);
@@ -1885,7 +1957,7 @@
   var tarpMat = new THREE.MeshStandardMaterial({ map: creaseTexture(0.25), color: 0x1f9a5c, roughness: 0.7, side: THREE.DoubleSide });
   var filmTex = creaseTexture(0.75);
   var filmMat = new THREE.MeshStandardMaterial({ map: filmTex, bumpMap: filmTex, bumpScale: 1.5, color: 0x1b45d6, roughness: 0.22, metalness: 0.05, transparent: true });
-  var filmGeo = new THREE.BoxGeometry(6.78, 1.84, 2.45, 64, 16, 22);
+  var filmGeo = new THREE.BoxGeometry(6.78, 1.84, 2.45, low ? 32 : 64, low ? 8 : 16, low ? 12 : 22);
   (function () {   // stretch film: rounded edges, shallow wrinkles, uneven lower hem
     var fp = filmGeo.attributes.position, R = 0.16;
     for (var i = 0; i < fp.count; i++) {
@@ -1903,7 +1975,7 @@
   film.position.y = 1.69; film.castShadow = film.receiveShadow = true; chiller.add(film);
 
   /* The green sheet slides over the load, down the near side and piles up. */
-  var TARP_NX = 44, TARP_NS = 72, TARP_L = 7.94;
+  var TARP_NX = low ? 28 : 44, TARP_NS = low ? 48 : 72, TARP_L = 7.94;
   var tarpGeo = new THREE.PlaneGeometry(1, 1, TARP_NX, TARP_NS);
   var tarp = new THREE.Mesh(tarpGeo, tarpMat);
   tarp.castShadow = tarp.receiveShadow = true; tarp.frustumCulled = false; scene.add(tarp);
@@ -1935,6 +2007,8 @@
   function truckX(t) {
     return 30 + 4 * (1 - easeIO(seg(t, 7, 7.06))) + 17 * easeIO(seg(t, 7.37, 7.59));
   }
+  // Callers consume the coordinates immediately.
+  var loadPos = new THREE.Vector3(), hookPos = new THREE.Vector3(), tip = new THREE.Vector3();
   function chillerPosAt(t) {
     var transfer = easeIO(seg(t, 7.23, 7.38));
     var skate = seg(t, 7.48, 7.8);
@@ -1943,7 +2017,7 @@
     var y = 1.29 + 1.75 * easeIO(seg(t, 7.16, 7.23)) - 2.79 * easeIO(seg(t, 7.38, 7.45));
     var z = lerp(9, 7.4, transfer) * (1 - across);
     y += 0.15 * seg(across, 0, 0.68) - 0.19 * easeIO(seg(t, 7.98, 8));
-    return new THREE.Vector3(lerp(x, CHX, skate * skate * (3 - 2 * skate)), y, z);
+    return loadPos.set(lerp(x, CHX, skate * skate * (3 - 2 * skate)), y, z);
   }
   onUpdate(function (t) {
     var pos = chillerPosAt(t);
@@ -1991,6 +2065,7 @@
   box(lorry, 0.08, 0.22, 0.34, -6.42, 0.92, 0.78, headLightMat).castShadow = false;
   box(lorry, 0.1, 0.22, 0.5, 4.42, 0.95, -0.85, M.valveRed);
   box(lorry, 0.1, 0.22, 0.5, 4.42, 0.95, 0.85, M.valveRed);
+  batchRigid(lorry, lorryWheels);
   contactShadow(lorry, 11.2, 3.0, -0.6, 0.015, 0, 0.55);
   onUpdate(function (t) {
     lorry.visible = t >= 7 && t < 7.59;
@@ -2026,6 +2101,7 @@
     cyl(crane, 0.06, 0.55, p[0], 0.3, -2.25, M.steelLight, "y");
     cyl(crane, 0.06, 0.55, p[0], 0.3, 2.25, M.steelLight, "y");
   });
+  batchRigid(crane);
   var craneUpper = new THREE.Group(); craneUpper.position.set(-2.0, 1.35, 0); crane.add(craneUpper);
   cyl(craneUpper, 0.85, 0.4, 0, 0.2, 0, M.bodyDark, "y");
   box(craneUpper, 1.7, 1.15, 1.5, -0.55, 0.95, 0, M.crane);
@@ -2053,7 +2129,7 @@
     craneBeaconMat.emissiveIntensity = 1.8 + Math.sin(performance.now() * 0.008);
     var pos = chillerPosAt(Math.max(7.06, Math.min(t, 7.45)));
     var retract = easeIO(seg(t, 7.46, 7.58));
-    var hookPos = new THREE.Vector3(lerp(pos.x + 0.2, 26, retract),
+    hookPos.set(lerp(pos.x + 0.2, 26, retract),
       pos.y + 4.15 + 1.6 * (1 - seg(t, 7.08, 7.16)) + 2 * seg(t, 7.45, 7.49),
       lerp(pos.z, 5.4, retract));
     rope.visible = hookBlock.visible = crane.visible;
@@ -2070,7 +2146,7 @@
     jib.scale.x = Math.hypot(reach - elbow, 0.65);
     jib.position.set((reach + elbow) / 2, height - 0.325, 0);
     jib.rotation.z = Math.atan2(-0.65, reach - elbow);
-    var tip = new THREE.Vector3(hookPos.x, height + 1.85, hookPos.z);
+    tip.set(hookPos.x, height + 1.85, hookPos.z);
     rope.position.lerpVectors(tip, hookPos, 0.5);
     rope.scale.y = tip.y - hookPos.y;
     slings.visible = t >= 7.15 && t < 7.46;
@@ -2137,6 +2213,7 @@
   var supervisor = worker(scene, 0, 0, 0, M.vestRed, std(0xf2f2f2, 0.6, 0), "forward");
   var wand = cyl(supervisor, 0.028, 0.42, 0.3, 1.32, 0.42, new THREE.MeshStandardMaterial({
     color: 0xff5a2e, emissive: 0xff3c14, emissiveIntensity: 2.2, roughness: 0.4 }), "y");
+  var hand = new THREE.Vector3(), lug = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   wand.rotation.x = 0.7; wand.castShadow = false;
   onUpdate(function (t, dt, elapsed) {
     var pos = chillerPosAt(t);
@@ -2158,11 +2235,11 @@
       c.w.position.set(pos.x + x, 0, pos.z + z + 5 * seg(t, 8, 8.08));
       c.w.rotation.y = i < 2 ? -Math.PI / 2 * (1 + turn) : Math.PI;
       if (c.tag.visible) {
-        var hand = c.w.position.clone().add(new THREE.Vector3(0, 1.15, -0.45));
-        var lug = pos.clone().add(new THREE.Vector3(i === 2 ? 2.3 : -1.9, 0.5, 1.19));
+        hand.set(0, 1.15, -0.45).add(c.w.position);
+        lug.set(i === 2 ? 2.3 : -1.9, 0.5, 1.19).add(pos);
         c.tag.position.lerpVectors(hand, lug, 0.5);
         c.tag.scale.y = hand.distanceTo(lug);
-        c.tag.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lug.sub(hand).normalize());
+        c.tag.quaternion.setFromUnitVectors(up, lug.sub(hand).normalize());
       }
     });
     supervisor.visible = t >= 7 && t < 8.1;
@@ -2382,7 +2459,7 @@
       if (on) {
         var u = (pu.off + elapsed * 0.055 * pu.dir) % 1;
         if (u < 0) u += 1;
-        pu.mesh.position.copy(pu.curve.getPointAt(u));
+        pu.curve.getPointAt(u, pu.mesh.position);
       }
     });
   });
@@ -2426,6 +2503,7 @@
       cyl(g, 0.035, FH, -len / 2 + len * i / (posts - 1), FH / 2, 0, M.steelLight, "y");
     box(g, len, 0.045, 0.045, 0, FH - 0.03, 0, M.steelLight);
     box(g, len, 0.04, 0.04, 0, 0.06, 0, M.steelLight);
+    batchRigid(g);
     register(g, at, 0.38);
     return g;
   }
@@ -2517,7 +2595,6 @@
   });
 
   /* ---------- timeline state + UI ---------- */
-  var query = new URLSearchParams(location.search);
   var _qsStage = parseFloat(query.get("t") || query.get("stage"));
   var home = query.get("home") === "1", autoplay = query.get("autoplay") === "1";
   document.body.classList.toggle("home", home);
@@ -2663,7 +2740,10 @@
       camAnimating = false;
     }
   });
+  var dragging = false;
+  controls.addEventListener("end", function () { dragging = false; });
   controls.addEventListener("start", function () {
+    dragging = true;
     camAnimating = false;
     if (camFollow) {
       camFollow = false;
@@ -2727,11 +2807,29 @@
       .multiplyScalar(distance).add(camDesiredTarget);
     camAnimating = true;
   }
-  var inView = false, raf = 0;
+  var inView = false, lost = false, raf = 0, nextFrame = 0, nextShadow = 0;
+  var sampleMs = 0, sampleFrames = 0;
+  function adapt(ms) {
+    sampleMs += ms;
+    sampleFrames++;
+    if (sampleMs < 2000) return;
+    // Allow for the 33.3 ms frame cap and normal display scheduling jitter.
+    if (sampleMs / sampleFrames > 36) {
+      if (quality.ratio > 1) {
+        quality.ratio = Math.max(1, quality.ratio - 0.25);
+        renderer.setPixelRatio(quality.ratio);
+      } else {
+        quality.freezeShadows = true;
+        sun.shadow.intensity = 0; // A stale map would leave shadows behind moving equipment.
+      }
+    }
+    sampleMs = sampleFrames = 0;
+  }
   function resume() {
     cancelAnimationFrame(raf);
     lastNow = performance.now();
-    if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+    sampleMs = sampleFrames = nextFrame = 0;
+    if (!lost && inView && !document.hidden) raf = requestAnimationFrame(frame);
   }
   document.addEventListener("visibilitychange", resume);
   new IntersectionObserver(function (entries) {
@@ -2742,7 +2840,20 @@
     raf = requestAnimationFrame(frame);
     try {
       var nowMs = performance.now();
-      var dt = Math.min((nowMs - lastNow) / 1000, 0.05);
+      if (low) {
+        var active = playing || dragging || camAnimating || targetT !== null;
+        var interval = 1000 / (active ? 30 : 12);
+        if (nowMs + 1 < nextFrame) return;
+        nextFrame = Math.max(nextFrame + interval, nowMs + interval * 0.5);
+        if (playing && !quality.freezeShadows) adapt(nowMs - lastNow);
+        else sampleMs = sampleFrames = 0;
+        if (!quality.freezeShadows && nowMs >= nextShadow) {
+          renderer.shadowMap.needsUpdate = true;
+          nextShadow = nowMs + (active ? 100 : 300);
+        }
+      }
+      var dt = (nowMs - lastNow) / 1000;
+      if (!low) dt = Math.min(dt, 0.05);
       lastNow = nowMs;
       elapsed += dt;
 
@@ -2818,7 +2929,7 @@
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
-})();
+});
 </script>
 </body>
 </html>
