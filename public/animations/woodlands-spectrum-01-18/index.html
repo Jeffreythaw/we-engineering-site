@@ -1,0 +1,2576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>SMARDT Chiller — 3D Construction Animation</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0d141b; color: #e8eef2;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; touch-action: none; }
+
+  .panel {
+    position: fixed; z-index: 5;
+    background: rgba(13, 22, 30, .84);
+    border: 1px solid rgba(125, 211, 222, .22);
+    border-radius: 14px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  }
+
+  /* ---- header ---- */
+  #head { top: 14px; left: 14px; max-width: 430px; padding: 16px 18px 14px; }
+  #head .brand { font-size: 11px; font-weight: 700; letter-spacing: .18em; color: #57c7d4; }
+  #head h1 { margin: 5px 0 4px; font-size: clamp(21px, 3.4vw, 30px); line-height: 1.12; font-weight: 700; }
+  #head p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #b9c8d2; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+  .chip {
+    font-size: 11.5px; font-weight: 600; color: #dce8ee;
+    border: 1px solid rgba(125,211,222,.35); border-radius: 999px; padding: 3px 9px;
+    background: rgba(14,124,134,.16); white-space: nowrap;
+  }
+  #head .note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: #8fa6b3; }
+
+  /* ---- stage card ---- */
+  #stageCard { right: 14px; top: 14px; width: 312px; padding: 15px 17px 13px; }
+  #stageCard .kicker { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: #57c7d4; }
+  #stageTitle { margin: 4px 0 5px; font-size: 19px; font-weight: 700; line-height: 1.2; }
+  #stageDesc { margin: 0; font-size: 13px; line-height: 1.5; color: #b9c8d2; }
+  #stageList { margin: 11px 0 2px; padding: 0 2px 0 0; list-style: none; max-height: 196px; overflow-y: auto; scrollbar-width: thin; }
+  #stageList li {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12.5px; color: #7e95a4; padding: 2.5px 0; cursor: pointer; min-height: 27px;
+  }
+  #stageList li .n {
+    flex: 0 0 21px; width: 21px; height: 21px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    border: 1px solid rgba(125,211,222,.4); color: #9fc3cd;
+  }
+  #stageList li .d { margin-left: auto; font-size: 11px; color: #637b89; white-space: nowrap; }
+  #stageList li.done { color: #c6d6de; }
+  #stageList li.done .n { background: rgba(14,124,134,.45); color: #eaf6f8; }
+  #stageList li.now { color: #fff; font-weight: 700; }
+  #stageList li.now .n { background: #0e7c86; border-color: #57c7d4; color: #fff; }
+
+  /* ---- stage photos ---- */
+  #photoBox { margin-top: 11px; border-top: 1px solid rgba(125,211,222,.18); padding-top: 10px; }
+  #photoBox .ph-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  #photoBox .ph-title { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #57c7d4; }
+  #photoBox .ph-count { font-size: 11px; color: #7e95a4; }
+  #thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #thumbs button {
+    padding: 0; border: 1px solid rgba(125,211,222,.35); border-radius: 8px; overflow: hidden;
+    background: #0a141c; cursor: pointer; aspect-ratio: 4 / 3; min-height: 44px;
+  }
+  #thumbs button:hover, #thumbs button:focus-visible { border-color: #57c7d4; outline: none; }
+  #thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #photoCaption { margin: 7px 0 0; font-size: 12px; line-height: 1.4; color: #b9c8d2; min-height: 17px; }
+
+  /* ---- lightbox ---- */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 30; display: none;
+    background: rgba(5, 10, 15, .92); align-items: center; justify-content: center;
+    padding: 18px 14px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #lightbox.open { display: flex; }
+  #lbInner { max-width: min(880px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; }
+  #lbImg { max-width: 100%; max-height: calc(100dvh - 150px); border-radius: 12px; border: 1px solid rgba(125,211,222,.35); object-fit: contain; }
+  #lbCaption { margin: 11px 0 0; font-size: 14px; line-height: 1.45; color: #e8eef2; text-align: center; }
+  #lbMeta { margin-top: 3px; font-size: 12px; color: #8fa6b3; }
+  .lb-btn {
+    min-height: 44px; min-width: 44px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(125,211,222,.45); background: rgba(13,22,30,.85); color: #e8eef2;
+    font: inherit; font-size: 14px; font-weight: 700;
+  }
+  .lb-btn:hover { border-color: #57c7d4; }
+  #lbClose { position: absolute; top: 14px; right: 14px; }
+  #lbNav { display: flex; gap: 10px; margin-top: 12px; }
+
+  /* ---- controls ---- */
+  #controls {
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: min(880px, calc(100vw - 24px));
+    padding: 12px 16px 13px;
+  }
+  .row { display: flex; align-items: center; gap: 12px; }
+  #playBtn {
+    flex: 0 0 auto; min-height: 44px; padding: 0 20px;
+    border: 0; border-radius: 10px; cursor: pointer;
+    background: #0e7c86; color: #fff; font: inherit; font-size: 14.5px; font-weight: 700;
+  }
+  #playBtn:hover { background: #10909c; }
+  #scrub { flex: 1 1 auto; min-width: 60px; height: 36px; accent-color: #14a3b1; cursor: pointer; }
+  #pct { flex: 0 0 46px; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #bfe3ea; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+  .tgl {
+    min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(125,211,222,.4); background: transparent; color: #c6d6de;
+    font: inherit; font-size: 12.5px; font-weight: 600;
+  }
+  .tgl[aria-pressed="true"] { background: rgba(14,124,134,.5); color: #fff; border-color: #57c7d4; }
+  .hint { margin-left: auto; align-self: center; font-size: 11.5px; color: #7e95a4; }
+
+  #err {
+    position: fixed; z-index: 20; left: 14px; right: 14px; top: 14px; display: none;
+    background: #5b1a1a; color: #ffe1e1; border-radius: 10px; padding: 12px 14px; font-size: 13px;
+  }
+
+  @media (max-width: 760px) {
+    #head { top: 10px; left: 10px; right: 10px; max-width: none; padding: 12px 14px 11px; }
+    #head p, #head .note { display: none; }
+    .chips { margin-top: 8px; }
+    .chip:nth-child(n+4) { display: none; }
+    #stageCard {
+      top: auto; right: 10px; left: 10px; width: auto;
+      bottom: calc(128px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      padding: 11px 14px 9px;
+    }
+    #stageTitle { font-size: 16.5px; }
+    #stageDesc { font-size: 12.5px; }
+    #stageList { display: none; }
+    #photoBox { margin-top: 8px; padding-top: 8px; }
+    #thumbs { grid-template-columns: repeat(5, 1fr); }
+    #thumbs button { aspect-ratio: auto; height: 46px; min-height: 46px; }
+    #photoCaption { font-size: 11.5px; }
+    #controls { bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: 10px 12px 11px; }
+    #playBtn { padding: 0 15px; font-size: 13.5px; }
+    .toggles { gap: 6px; margin-top: 7px; }
+    .tgl { min-height: 32px; padding: 0 10px; font-size: 11.5px; }
+    .hint { display: none; }
+  }
+
+  /* ---- embed mode (?embed=1) ---- */
+  body.embed #head { display: none; }
+  body.embed #stageCard {
+    top: 12px; right: 12px; width: 296px; padding: 13px 15px 11px;
+    max-height: calc(100dvh - 134px); overflow-y: auto; scrollbar-width: thin;
+  }
+  body.embed #stageList { max-height: 140px; }
+  body.embed #controls {
+    bottom: 10px;
+    width: min(820px, calc(100vw - 24px));
+    padding: 10px 14px 11px;
+  }
+  @media (max-width: 760px) {
+    body.embed #stageCard {
+      top: auto; right: 10px; left: 10px; width: auto; max-height: none;
+      bottom: calc(114px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      padding: 10px 12px 9px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="scene" aria-label="3D animation of a SMARDT air-cooled chiller installation, in real construction order"></div>
+<div id="err" role="alert"></div>
+
+<header class="panel" id="head">
+  <div class="brand">WE ENGINEERING · PROJECT SHOWCASE</div>
+  <h1>SMARDT Chiller Installation</h1>
+  <p>A new SMARDT air-cooled chiller (CH-2) beside the existing plant. The pipework, pumps and wiring were built and pressure-tested first — the 5,591 kg chiller arrived last, by lorry at night. Press play, scrub the timeline, or drag to look around.</p>
+  <div class="chips">
+    <span class="chip">CH-2 · AF070.2R.F2AHHA.A010HA.E10</span>
+    <span class="chip">6,591 × 2,310 × 2,525 mm</span>
+    <span class="chip">5,591 kg</span>
+    <span class="chip">10 fans (5 V-coil bays)</span>
+    <span class="chip">R1234ze</span>
+  </div>
+  <p class="note">Real site photos are paired with each stage — click any thumbnail to enlarge. 3D model is approximate and illustrative only; photos are from the actual project.</p>
+</header>
+
+<aside class="panel" id="stageCard">
+  <div class="kicker" id="stageKicker">STAGE 11 OF 11</div>
+  <h2 id="stageTitle">Fencing &amp; handover</h2>
+  <p id="stageDesc"></p>
+  <ul id="stageList"></ul>
+  <div id="photoBox">
+    <div class="ph-head"><span class="ph-title">SITE PHOTOS</span><span class="ph-count" id="photoCount"></span></div>
+    <div id="thumbs"></div>
+    <p id="photoCaption"></p>
+  </div>
+</aside>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Site photo viewer">
+  <button class="lb-btn" id="lbClose" type="button" aria-label="Close photo">✕</button>
+  <div id="lbInner">
+    <img id="lbImg" alt="" />
+    <p id="lbCaption"></p>
+    <div id="lbMeta"></div>
+    <div id="lbNav">
+      <button class="lb-btn" id="lbPrev" type="button">‹ Prev</button>
+      <button class="lb-btn" id="lbNext" type="button">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="controls">
+  <div class="row">
+    <button id="playBtn" type="button">▶&nbsp; Play construction</button>
+    <input id="scrub" type="range" min="0" max="1100" value="1100" step="1" aria-label="Construction timeline" />
+    <div id="pct">100%</div>
+  </div>
+  <div class="toggles">
+    <button class="tgl" id="labelBtn" type="button" aria-pressed="true">Labels</button>
+    <button class="tgl" id="camBtn" type="button" aria-pressed="true">Follow camera</button>
+    <button class="tgl" id="rotateBtn" type="button" aria-pressed="true">Auto-rotate</button>
+    <button class="tgl" id="resetBtn" type="button">Reset view</button>
+    <span class="hint">Drag to orbit · scroll / pinch to zoom</span>
+  </div>
+</div>
+
+<script src="/animations/vendor/three-bundle.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  if (new URLSearchParams(window.location.search).get("embed") === "1") {
+    document.body.classList.add("embed");
+  }
+  var errBox = document.getElementById("err");
+  function showErr(msg) { errBox.style.display = "block"; errBox.textContent = "3D view error: " + msg; }
+  window.addEventListener("error", function (e) { showErr(e.message || "unknown"); });
+  if (typeof THREE === "undefined") { showErr("three.js failed to load."); return; }
+
+  /* Real construction sequence (site records, Jun–Oct 2026): the chiller
+     arrives LAST, onto plant already piped, wired and pressure-tested.
+     To add site photos later: copy the image into assets/ and add a
+     { src, cap } entry to the matching stage's photos list below. */
+  var STAGES = [
+    { title: "Plinth cast in two halves", dates: "29 Jun – 1 Jul",
+      desc: "Grass strip levelled beside the running existing CH-1, formwork set, and the new concrete plinth — 10,000 × 2,550 × 150 mm — cast in two halves, cured, then spray-tested for ponding.",
+      photos: [
+        { src: "./photos/01-plinth-cast.jpg", cap: "New concrete plinth cast beside the building, existing CH-1 fenced beyond the far end of the plinth (1 Jul 2026)" }
+      ] },
+    { title: "Pipe supports & scaffold", dates: "17 – 25 Jul",
+      desc: "Galvanised H-beam pipe support frames erected tight against the building wall, with access scaffold along the wall rack and a tall scaffold tower against the risers.",
+      photos: [
+        { src: "./photos/01b-hbeam-supports-plinth.jpg", cap: "Galvanised H-beam pipe support posts anchored on the concrete plinth with insulated pipe sections staged nearby (17 Jul 2026)" },
+        { src: "./photos/01c-access-scaffold-risers.jpg", cap: "Access scaffold erected alongside the existing plant and building risers (22 Jul 2026)" }
+      ] },
+    { title: "Piping installation", dates: "20 – 28 Jul",
+      desc: "Red-primer pipe spools carried in, lifted onto the wall supports and welded piece by piece — CHWS/CHWR and the smaller dry-coil DCS/DCR headers all hugging the building wall, with flanged joints and the flow-meter spool in the wall header.",
+      photos: [
+        { src: "./photos/01d-piping-spool-welding.jpg", cap: "Welding flanged red-primer chilled-water pipe spools on site (20 Jul 2026)" },
+        { src: "./photos/01e-red-primer-headers-valves.jpg", cap: "Red-primer chilled-water headers, valves, and strainer mounted on the overhead H-beam rack (21 Jul 2026)" },
+        { src: "./photos/01f-overhead-pipes-wall-rack.jpg", cap: "Overhead headers and aluminium-jacketed chilled-water pipes supported along the building wall (25 Jul 2026)" }
+      ] },
+    { title: "Pumps rolled in", dates: "28 Jul",
+      desc: "New chilled-water pumps CHWP-3,4 (332 kg each) delivered, rolled along the plinth and set in line on neoprene pads; suction and discharge pipes dropped and bolted up with gaskets.",
+      photos: [
+        { src: "./photos/02-pump-positioning.jpg", cap: "Chilled-water pump being manhandled into position on the plinth (28 Jul 2026)" },
+        { src: "./photos/03-pump-wrapped.jpg", cap: "Chilled-water pump installation, still wrapped for protection" },
+        { src: "./photos/04-pump-motor-alignment.jpg", cap: "Later pump motor alignment check on its base (7 Sep 2026)" }
+      ] },
+    { title: "Pressure test — 6 bar", dates: "29 – 30 Jul",
+      desc: "The new chilled-water pipework filled and pressure-tested: gauge raised to 6 bar and held — a small leak found and rectified, then held with no drop and no leakage.",
+      photos: [
+        { src: "./photos/05-pipe-pressure-test-6bar.jpg", cap: "Chilled-water pipework pressure test — gauge holding at about 6 bar (29 Jul 2026)" }
+      ] },
+    { title: "Electrical, VSD & BMS", dates: "31 Jul – 18 Aug",
+      desc: "Orange cable tray run along the building wall, cables pulled in and dropped to the pump motors and isolators, main power cables laid to the empty chiller position. The VSD and pump/valve control panels are indoors in the electrical room — shown as a cutaway vignette.",
+      photos: [
+        { src: "./photos/06-electrical-room-vsd-panels.jpg", cap: "Indoor electrical room — chilled-water pump and valve control panels with VSD above" },
+        { src: "./photos/07-distribution-panel-terminations.jpg", cap: "Tightening cable terminations in the distribution panel" },
+        { src: "./photos/08-outgoing-cables-mcbs.jpg", cap: "Outgoing cables terminated — pump MCBs and RCCBs" }
+      ] },
+    { title: "Shutdown tie-in", dates: "9 Aug",
+      desc: "During the chilled-water shutdown the new headers were welded into the existing riser cluster at the far end of the plant, a pipe-freezing collar holding the live side, four motorised valves left normally open at the junction; silver cladding wrapped the long wall runs, blue cladding the risers and drops, with flow labels and arrows.",
+      photos: [
+        { src: "./photos/09-pipework-tie-in-weld.jpg", cap: "New chilled-water pipework welded into the existing lines (9 Aug 2026)" },
+        { src: "./photos/10-pipe-freezing-risers.jpg", cap: "Pipe freezing at the existing risers during the shutdown tie-in (9 Aug 2026)" }
+      ] },
+    { title: "Chiller delivery — night move", dates: "19 – 20 Aug",
+      desc: "Only now does the chiller arrive: by lorry in the evening under a green tarp, offloaded by crane, re-wrapped in blue tarp and skated on rollers over steel plates into its final position at night, under floodlights, onto neoprene pads — 5,591 kg.",
+      photos: [
+        { src: "./photos/11-night-positioning-rollers.jpg", cap: "Night positioning — chiller under blue tarp on rollers and steel plates, lifting supervisor in attendance (19–20 Aug 2026)" }
+      ] },
+    { title: "Connection & water charge", dates: "20 Aug",
+      desc: "Tarp off to reveal the five V-coil bays and ten fans; chilled-water pipes bolted to the evaporator flanges and the system charged with water.",
+      photos: [
+        { src: "./photos/12-chiller-set-on-plinth.jpg", cap: "SMARDT chiller set on its plinth — control cabinets at the far (north) end (22 Aug 2026)" },
+        { src: "./photos/13-chiller-connected-insulated-pipes.jpg", cap: "Chiller connected to the blue insulated pipework beside the building (22 Aug 2026)" }
+      ] },
+    { title: "Testing & commissioning", dates: "21 – 25 Aug",
+      desc: "Nitrogen holding charge checked at 150 kPa, circuit vacuumed to 294 microns and held at 350, R1234ze charged, LEW mega test and power turn-on, then pump/VSD test runs and T&C with the SMARDT team.",
+      photos: [
+        { src: "./photos/14-lew-mega-test.jpg", cap: "LEW carrying out the insulation (mega) test before power turn-on (22 Aug 2026)" },
+        { src: "./photos/15-refrigerant-vacuuming.jpg", cap: "Vacuuming the refrigerant circuit at the chiller" },
+        { src: "./photos/16-vacuum-hold-350-micron.jpg", cap: "Vacuum gauge holding at 350 micron (22 Aug 2026)" },
+        { src: "./photos/17-r1234ze-charging.jpg", cap: "Charging R1234ze refrigerant from 50 kg cylinders" },
+        { src: "./photos/18-electrical-room-power-on.jpg", cap: "Power turn-on in the indoor electrical room — control panels live and checked" }
+      ] },
+    { title: "Fencing & handover", dates: "25 Aug – 13 Oct",
+      desc: "1.8 m mesh fencing and access door erected around the new plant, BMS testing completed, and operator training carried out — CH-2 running beside the existing CH-1.",
+      photos: [
+        { src: "./photos/19-completed-chiller-in-operation.jpg", cap: "Completed SMARDT chiller in operation — V-coil bays along the plant (21 Dec 2026)" }
+      ] }
+  ];
+  var N_STAGES = STAGES.length;              // 11, timeline t = 0..11
+  var STAGE_SPEED = [0.45, 0.45, 0.42, 0.45, 0.45, 0.42, 0.40, 0.23, 0.45, 0.35, 0.42];
+
+  /* ---------- renderer / scene / camera ---------- */
+  var container = document.getElementById("scene");
+  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  container.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  var DAY_BG = new THREE.Color(0xa6c4d8), NIGHT_BG = new THREE.Color(0x07101d);
+  scene.background = new THREE.Color().copy(DAY_BG);
+  scene.fog = new THREE.FogExp2(0xa6c4d8, 0.0095);
+
+  /* Procedural PMREM sky-to-ground IBL for realistic metallic & glass reflections */
+  (function buildEnvIBL() {
+    if (!THREE.PMREMGenerator) return;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var envScene = new THREE.Scene();
+    var c = document.createElement("canvas"); c.width = 512; c.height = 256;
+    var g = c.getContext("2d");
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, "#4c7fb0");
+    grad.addColorStop(0.38, "#a6c8df");
+    grad.addColorStop(0.50, "#dde8ee");
+    grad.addColorStop(0.54, "#7b8278");
+    grad.addColorStop(1.0, "#38413a");
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    var sunGrad = g.createRadialGradient(350, 72, 2, 350, 72, 52);
+    sunGrad.addColorStop(0, "rgba(255,248,230,1)");
+    sunGrad.addColorStop(0.35, "rgba(255,240,210,0.45)");
+    sunGrad.addColorStop(1, "rgba(255,240,210,0)");
+    g.fillStyle = sunGrad; g.fillRect(280, 10, 140, 125);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var dome = new THREE.Mesh(
+      new THREE.SphereGeometry(20, 32, 16),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })
+    );
+    envScene.add(dome);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    if ("environmentIntensity" in scene) scene.environmentIntensity = 0.85;
+    pmrem.dispose();
+  })();
+
+  /* Atmospheric day/night sky dome with subtle clouds and night stars */
+  var skyDayMat, skyNightMat;
+  (function buildSkyDome() {
+    var cd = document.createElement("canvas"); cd.width = 1024; cd.height = 512;
+    var gd = cd.getContext("2d");
+    var grad = gd.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0.0, "#3b6fa0");
+    grad.addColorStop(0.32, "#7aa9cb");
+    grad.addColorStop(0.50, "#c8dde8");
+    grad.addColorStop(0.56, "#a4b8c2");
+    grad.addColorStop(1.0, "#4c5a52");
+    gd.fillStyle = grad; gd.fillRect(0, 0, 1024, 512);
+    /* soft tropical cloud puffs */
+    for (var i = 0; i < 42; i++) {
+      var cx = (i * 97) % 1024, cy = 85 + ((i * 43) % 135);
+      var rx = 45 + (i % 5) * 28, ry = 12 + (i % 3) * 8;
+      var cg = gd.createRadialGradient(cx, cy, 4, cx, cy, rx);
+      cg.addColorStop(0, "rgba(255,255,255,0.22)");
+      cg.addColorStop(1, "rgba(255,255,255,0)");
+      gd.save(); gd.translate(cx, cy); gd.scale(1, ry / rx);
+      gd.fillStyle = cg; gd.beginPath(); gd.arc(0, 0, rx, 0, Math.PI * 2); gd.fill();
+      gd.restore();
+    }
+    var dayTex = new THREE.CanvasTexture(cd); dayTex.colorSpace = THREE.SRGBColorSpace;
+    skyDayMat = new THREE.MeshBasicMaterial({ map: dayTex, side: THREE.BackSide, fog: false, depthWrite: false });
+    var skyDay = new THREE.Mesh(new THREE.SphereGeometry(125, 32, 20), skyDayMat);
+    scene.add(skyDay);
+
+    var cn = document.createElement("canvas"); cn.width = 1024; cn.height = 512;
+    var gn = cn.getContext("2d");
+    var ngrad = gn.createLinearGradient(0, 0, 0, 512);
+    ngrad.addColorStop(0.0, "#040914");
+    ngrad.addColorStop(0.45, "#0b1829");
+    ngrad.addColorStop(0.56, "#142437");
+    ngrad.addColorStop(1.0, "#070c12");
+    gn.fillStyle = ngrad; gn.fillRect(0, 0, 1024, 512);
+    for (var s = 0; s < 160; s++) {
+      var sx = (s * 173 + 31) % 1024, sy = (s * 89 + 17) % 210;
+      gn.fillStyle = "rgba(230,242,255," + (0.25 + (s % 5) * 0.14) + ")";
+      gn.fillRect(sx, sy, (s % 4 === 0 ? 2 : 1), (s % 4 === 0 ? 2 : 1));
+    }
+    var nightTex = new THREE.CanvasTexture(cn); nightTex.colorSpace = THREE.SRGBColorSpace;
+    skyNightMat = new THREE.MeshBasicMaterial({ map: nightTex, side: THREE.BackSide, fog: false, transparent: true, opacity: 0, depthWrite: false });
+    var skyNight = new THREE.Mesh(new THREE.SphereGeometry(122, 32, 20), skyNightMat);
+    scene.add(skyNight);
+  })();
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+  var narrow = window.innerWidth / window.innerHeight < 0.85;
+  var CAM_HOME = narrow ? new THREE.Vector3(15.5, 10, 18.5) : new THREE.Vector3(16.8, 10.2, 19.2);
+  var TARGET_HOME = narrow ? new THREE.Vector3(3.4, 0.7, -0.6) : new THREE.Vector3(2.2, 1.0, -0.7);
+  camera.position.copy(CAM_HOME);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.copy(TARGET_HOME);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.minDistance = 4;
+  controls.maxDistance = 58;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var rotateOn = !reduced;
+  controls.autoRotate = rotateOn;
+  controls.autoRotateSpeed = 0.35;
+
+  /* ---------- lights ---------- */
+  var hemi = new THREE.HemisphereLight(0xd9ecf7, 0x3b453b, 0.85);
+  scene.add(hemi);
+  var sun = new THREE.DirectionalLight(0xfff4e2, 2.45);
+  sun.position.set(13, 18, 10);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -21; sun.shadow.camera.right = 23;
+  sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+  sun.shadow.camera.far = 56; sun.shadow.bias = -0.0002;
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.radius = 2.5;
+  scene.add(sun);
+  var rim = new THREE.DirectionalLight(0x7ccae0, 0.65);
+  rim.position.set(-14, 9, -11);
+  scene.add(rim);
+  var weldLight = new THREE.PointLight(0xffc46b, 0, 7, 1.8);
+  scene.add(weldLight);
+
+  /* ---------- materials ---------- */
+  function std(color, rough, metal) {
+    return new THREE.MeshStandardMaterial({ color: color, roughness: rough, metalness: metal });
+  }
+  var M = {
+    concrete: std(0x9aa1a6, 0.92, 0.0),
+    concreteDark: std(0x6e767d, 0.95, 0.0),
+    ground: std(0x333d45, 0.98, 0.0),
+    grass: std(0x55703c, 0.98, 0.0),
+    dirt: std(0x7a5f3d, 0.98, 0.0),
+    asphalt: std(0x2c3238, 0.95, 0.0),
+    wood: std(0x9a7a4e, 0.9, 0.0),
+    steel: std(0x39434e, 0.38, 0.45),
+    steelLight: std(0x8b98a3, 0.32, 0.45),
+    galv: std(0xb2bcc4, 0.34, 0.68),
+    bodyPaint: std(0xd2d9de, 0.36, 0.28),
+    bodyDark: std(0x2b3640, 0.42, 0.48),
+    teal: std(0x0e7c86, 0.38, 0.32),
+    fanBlack: std(0x1b2229, 0.48, 0.42),
+    redPipe: std(0x9a372a, 0.46, 0.26),
+    bluePipe: std(0x1a82d2, 0.26, 0.24),
+    bluePipeOld: std(0x749cb8, 0.52, 0.22),
+    pipe: std(0x5d6a74, 0.32, 0.55),
+    copper: std(0xb86e42, 0.24, 0.84),
+    valveRed: std(0xb5362c, 0.38, 0.32),
+    pumpBlue: std(0x1d54ab, 0.34, 0.38),
+    motorGrey: std(0x45525c, 0.36, 0.5),
+    yellow: std(0xdfa91f, 0.48, 0.18),
+    orange: std(0xd96a1e, 0.46, 0.34),
+    crane: std(0xc9681b, 0.42, 0.46),
+    wall: std(0xd9d6ce, 0.9, 0.0),
+    silverClad: std(0xcbd4da, 0.26, 0.76),
+    silhouette: std(0x1c2831, 1, 0.0),
+    neoprene: std(0x22262a, 0.9, 0.0),
+    frost: std(0xe8f2f6, 0.85, 0.0),
+    cableBlack: std(0x181c20, 0.6, 0.2),
+    hivis: std(0xc8d62e, 0.8, 0.0),
+    vestOrange: std(0xe06a1e, 0.8, 0.0),
+    vestRed: std(0xb23030, 0.8, 0.0),
+    skin: std(0x9a7355, 0.8, 0.0),
+    trousers: std(0x333a42, 0.9, 0.0)
+  };
+
+  function finTexture() {
+    var c = document.createElement("canvas"); c.width = 128; c.height = 128;
+    var g = c.getContext("2d");
+    g.fillStyle = "#17424e"; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "#0b2831";
+    for (var x = 0; x < 128; x += 4) g.fillRect(x, 0, 2, 128);
+    g.fillStyle = "rgba(255,255,255,.16)";
+    for (var y = 0; y < 128; y += 16) g.fillRect(0, y, 128, 1);
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  M.coil = new THREE.MeshStandardMaterial({ map: finTexture(), roughness: 0.55, metalness: 0.4 });
+
+  function slabTexture() {
+    var c = document.createElement("canvas"); c.width = 512; c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = "#b0b6ba"; g.fillRect(0, 0, 512, 256);
+    for (var i = 0; i < 4200; i++) {
+      var v = Math.random();
+      g.fillStyle = v > 0.55 ? "rgba(255,255,255,.06)" : (v < 0.25 ? "rgba(45,52,58,.08)" : "rgba(90,96,102,.05)");
+      g.fillRect(Math.random() * 512, Math.random() * 256, 2 + Math.random() * 3, 2);
+    }
+    /* subtle trowel streaks */
+    g.strokeStyle = "rgba(255,255,255,.045)"; g.lineWidth = 6;
+    for (var k = 0; k < 24; k++) {
+      g.beginPath(); g.moveTo(0, k * 11); g.bezierCurveTo(170, k * 11 + 8, 340, k * 11 - 6, 512, k * 11 + 2); g.stroke();
+    }
+    g.strokeStyle = "rgba(48,56,64,.42)"; g.lineWidth = 2.5;
+    [128, 256, 384].forEach(function (x) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); });
+    g.beginPath(); g.moveTo(0, 128); g.lineTo(512, 128); g.stroke();
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  /* Organic tropical grass, architectural stucco facade, galvanized steel & ribbed cladding textures */
+  (function applyProceduralTextures() {
+    /* grass */
+    var cg = document.createElement("canvas"); cg.width = cg.height = 512;
+    var gg = cg.getContext("2d");
+    gg.fillStyle = "#4d6736"; gg.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 9000; i++) {
+      var r = Math.random();
+      gg.fillStyle = r < 0.35 ? "#3f572b" : (r < 0.72 ? "#5a753f" : (r < 0.9 ? "#6b7d45" : "#6c5d41"));
+      gg.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 3 + Math.random() * 5);
+    }
+    var gTex = new THREE.CanvasTexture(cg);
+    gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set(22, 22);
+    gTex.colorSpace = THREE.SRGBColorSpace;
+    M.grass.map = gTex; M.grass.color.setHex(0xffffff); M.grass.needsUpdate = true;
+
+    /* weathered building facade stucco with horizontal precast panel lines */
+    var cw = document.createElement("canvas"); cw.width = 512; cw.height = 512;
+    var gw = cw.getContext("2d");
+    gw.fillStyle = "#dad7cf"; gw.fillRect(0, 0, 512, 512);
+    for (var j = 0; j < 4500; j++) {
+      gw.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.04)" : "rgba(60,55,48,.055)";
+      gw.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+    }
+    /* subtle vertical rain-weathering streaks near bottom & joints */
+    gw.strokeStyle = "rgba(85,82,76,.16)"; gw.lineWidth = 2;
+    for (var y = 64; y < 512; y += 64) { gw.beginPath(); gw.moveTo(0, y); gw.lineTo(512, y); gw.stroke(); }
+    for (var x = 128; x < 512; x += 128) { gw.beginPath(); gw.moveTo(x, 0); gw.lineTo(x, 512); gw.stroke(); }
+    var wGrad = gw.createLinearGradient(0, 440, 0, 512);
+    wGrad.addColorStop(0, "rgba(70,65,58,0)");
+    wGrad.addColorStop(1, "rgba(62,58,52,0.28)");
+    gw.fillStyle = wGrad; gw.fillRect(0, 440, 512, 72);
+    var wTex = new THREE.CanvasTexture(cw);
+    wTex.wrapS = wTex.wrapT = THREE.RepeatWrapping; wTex.repeat.set(4, 1);
+    wTex.colorSpace = THREE.SRGBColorSpace;
+    M.wall.map = wTex; M.wall.color.setHex(0xffffff); M.wall.needsUpdate = true;
+
+    /* ribbed aluminium cladding texture */
+    var ca = document.createElement("canvas"); ca.width = 128; ca.height = 128;
+    var ga = ca.getContext("2d");
+    ga.fillStyle = "#cfd7dd"; ga.fillRect(0, 0, 128, 128);
+    for (var rx = 0; rx < 128; rx += 16) {
+      ga.fillStyle = "rgba(255,255,255,.28)"; ga.fillRect(rx, 0, 4, 128);
+      ga.fillStyle = "rgba(60,72,82,.22)"; ga.fillRect(rx + 6, 0, 2, 128);
+    }
+    var aTex = new THREE.CanvasTexture(ca);
+    aTex.wrapS = aTex.wrapT = THREE.RepeatWrapping; aTex.repeat.set(16, 1);
+    aTex.colorSpace = THREE.SRGBColorSpace;
+    M.silverClad.map = aTex; M.silverClad.needsUpdate = true;
+
+    /* galvanized steel spangle */
+    var cz = document.createElement("canvas"); cz.width = cz.height = 128;
+    var gz = cz.getContext("2d");
+    gz.fillStyle = "#b5bfc7"; gz.fillRect(0, 0, 128, 128);
+    for (var zi = 0; zi < 420; zi++) {
+      gz.fillStyle = zi % 2 ? "rgba(255,255,255,.09)" : "rgba(70,80,90,.08)";
+      gz.fillRect((zi * 29) % 128, (zi * 47) % 128, 5, 5);
+    }
+    var zTex = new THREE.CanvasTexture(cz);
+    zTex.wrapS = zTex.wrapT = THREE.RepeatWrapping; zTex.repeat.set(2, 6);
+    zTex.colorSpace = THREE.SRGBColorSpace;
+    M.galv.map = zTex; M.galv.needsUpdate = true;
+  })();
+
+  /* Soft radial contact-shadow helper so heavy plant feels grounded */
+  var shadowBlobTex = (function () {
+    var c = document.createElement("canvas"); c.width = c.height = 128;
+    var g = c.getContext("2d");
+    var gr = g.createRadialGradient(64, 64, 12, 64, 64, 62);
+    gr.addColorStop(0, "rgba(0,0,0,0.42)");
+    gr.addColorStop(0.65, "rgba(0,0,0,0.18)");
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  function contactShadow(parent, w, d, x, y, z, opacity) {
+    var m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshBasicMaterial({ map: shadowBlobTex, transparent: true, opacity: opacity || 0.7, depthWrite: false })
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+
+  /* ---------- build helpers + timeline registry ---------- */
+  var items = [];     // simple entrances: {obj, base, offset, at, dur}
+  var updaters = [];  // fn(t, dt, elapsed) for real movement
+  function register(obj, at, offset, dur) {
+    items.push({ obj: obj, base: obj.position.clone(), offset: offset || new THREE.Vector3(0, 2.2, 0), at: at, dur: dur || 0.55 });
+    return obj;
+  }
+  function onUpdate(fn) { updaters.push(fn); }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function seg(t, a, b) { return clamp01((t - a) / (b - a)); }
+  function ease(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeIO(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function win(obj, a, b) { onUpdate(function (t) { obj.visible = t >= a && t < b; }); return obj; }
+  /* slide a prop in from +z, hold, slide back out */
+  function propMove(obj, baseZ, tIn, tHold, tOut, tGone, dist) {
+    onUpdate(function (t) {
+      var p = seg(t, tIn, tHold) * (1 - seg(t, tOut, tGone));
+      obj.visible = p > 0.001;
+      obj.position.z = baseZ + (1 - ease(p)) * (dist || 2.6);
+    });
+  }
+  function box(parent, w, h, d, x, y, z, mat) {
+    var geo = (THREE.RoundedBoxGeometry && Math.min(w, h, d) > 0.06)
+      ? new THREE.RoundedBoxGeometry(w, h, d, 2, Math.min(0.03, Math.min(w, h, d) * 0.18))
+      : new THREE.BoxGeometry(w, h, d);
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = Math.max(w, h, d) > 0.16; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function cyl(parent, r, len, x, y, z, mat, axis, r2) {
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r2 !== undefined ? r2 : r, len, 24), mat);
+    m.position.set(x, y, z);
+    if (axis === "x") m.rotation.z = Math.PI / 2;
+    if (axis === "z") m.rotation.x = Math.PI / 2;
+    m.castShadow = r > 0.055 && len > 0.25; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function tube(parent, points, radius, mat) {
+    var curve = new THREE.CatmullRomCurve3(points.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }), false, 'centripetal');
+    var m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, radius, 14, false), mat);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return { mesh: m, curve: curve };
+  }
+  /* reveal a tube along its length (insulation wrapping, cable pulling) */
+  function revealTube(mesh, at, dur) {
+    var full = mesh.geometry.index ? mesh.geometry.index.count : mesh.geometry.attributes.position.count;
+    onUpdate(function (t) {
+      var p = seg(t, at, at + dur);
+      mesh.visible = p > 0.001;
+      mesh.geometry.setDrawRange(0, Math.floor(full * p));
+    });
+  }
+  var reflMat = new THREE.MeshStandardMaterial({ color: 0xe6eef2, roughness: 0.25, metalness: 0.7, emissive: 0x33444c, emissiveIntensity: 0.25 });
+  var bootMat = std(0x1f2226, 0.85, 0.05);
+  var allWorkers = [];
+  function worker(parent, x, y, z, vestMat, helmetMat, armPose) {
+    var g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    var legs = [];
+    [-1, 1].forEach(function (s) {
+      var leg = new THREE.Group(); leg.position.set(s * 0.1, 0.78, 0); g.add(leg);
+      cyl(leg, 0.078, 0.68, 0, -0.34, 0, M.trousers, "y", 0.068);
+      box(leg, 0.12, 0.12, 0.22, 0, -0.72, 0.04, bootMat);
+      legs.push(leg);
+    });
+    /* torso with reflective hi-vis stripes */
+    var torso = new THREE.Group(); torso.position.set(0, 0.8, 0); g.add(torso);
+    box(torso, 0.4, 0.64, 0.23, 0, 0.32, 0, vestMat);
+    box(torso, 0.415, 0.05, 0.245, 0, 0.18, 0, reflMat).castShadow = false;
+    box(torso, 0.415, 0.05, 0.245, 0, 0.34, 0, reflMat).castShadow = false;
+    /* neck + head + brimmed safety helmet */
+    cyl(torso, 0.055, 0.1, 0, 0.68, 0, M.skin, "y");
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 18, 14), M.skin);
+    head.position.y = 0.79; head.castShadow = true; torso.add(head);
+    var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.148, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), helmetMat || M.yellow);
+    helmet.position.y = 0.83; helmet.castShadow = true; torso.add(helmet);
+    var brim = cyl(torso, 0.165, 0.018, 0, 0.82, 0.03, helmetMat || M.yellow, "y");
+    brim.scale.set(0.95, 1, 1.12); brim.castShadow = false;
+    var arms = [];
+    [-1, 1].forEach(function (s) {
+      var arm = new THREE.Group(); arm.position.set(s * 0.26, 0.56, 0); torso.add(arm);
+      cyl(arm, 0.058, 0.52, 0, -0.24, 0, vestMat, "y", 0.046);
+      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), M.skin);
+      hand.position.y = -0.52; arm.add(hand);
+      if (armPose === "forward") arm.rotation.x = -1.15;
+      else if (armPose === "up") arm.rotation.x = -2.55;
+      else arm.rotation.z = s * 0.15;
+      arms.push(arm);
+    });
+    g.userData = { legs: legs, torso: torso, arms: arms, pose: armPose, phase: allWorkers.length * 1.7 + x * 0.4 };
+    allWorkers.push(g);
+    return g;
+  }
+  onUpdate(function (t, dt, elapsed) {
+    for (var i = 0; i < allWorkers.length; i++) {
+      var w = allWorkers[i];
+      if (!w.visible) continue;
+      var u = w.userData;
+      var ph = elapsed * 2.4 + u.phase;
+      u.torso.rotation.x = Math.sin(ph) * 0.035;
+      if (u.pose === "forward") {
+        u.arms[0].rotation.x = -1.15 + Math.sin(ph * 1.3) * 0.14;
+        u.arms[1].rotation.x = -1.15 - Math.sin(ph * 1.3) * 0.14;
+      } else if (u.pose === "up") {
+        u.arms[0].rotation.x = -2.5 + Math.sin(ph * 1.6) * 0.16;
+        u.arms[1].rotation.x = -2.5 + Math.cos(ph * 1.6) * 0.14;
+      }
+    }
+  });
+  /* weld flash sprite + arcing spark particle shower + shared point light */
+  function dotTexture() {
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var g = c.getContext("2d");
+    var grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+    grad.addColorStop(0, "rgba(255,248,225,1)");
+    grad.addColorStop(0.32, "rgba(255,185,80,.88)");
+    grad.addColorStop(1, "rgba(255,120,25,0)");
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  var flashTex = dotTexture();
+  function weldFlash(x, y, z, t0, t1) {
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sp.position.set(x, y, z); sp.renderOrder = 12; scene.add(sp);
+    var N_SPARKS = 24;
+    var sPos = new Float32Array(N_SPARKS * 3);
+    var sVel = [];
+    for (var k = 0; k < N_SPARKS; k++) {
+      sVel.push({ vx: (Math.random() - 0.5) * 1.8, vy: 0.4 + Math.random() * 1.6, vz: 0.3 + Math.random() * 1.4, phase: Math.random() });
+    }
+    var sGeo = new THREE.BufferGeometry();
+    sGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+    var sparks = new THREE.Points(sGeo, new THREE.PointsMaterial({
+      map: flashTex, color: 0xffc66e, size: 0.16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    sparks.frustumCulled = false;
+    scene.add(sparks);
+    onUpdate(function (t, dt, elapsed) {
+      var on = t >= t0 && t < t1;
+      sp.visible = sparks.visible = on;
+      if (on) {
+        var flick = 0.55 + 0.45 * Math.sin(elapsed * 47 + x * 13) * Math.sin(elapsed * 31);
+        sp.scale.set(0.6 * flick + 0.28, 0.6 * flick + 0.28, 1);
+        sp.material.opacity = 0.7 + 0.3 * flick;
+        weldLight.position.set(x, y, z);
+        weldLight.intensity = 16 * flick;
+        for (var k = 0; k < N_SPARKS; k++) {
+          var v = sVel[k];
+          var life = (elapsed * 2.1 + v.phase) % 1;
+          sPos[k * 3] = x + v.vx * life;
+          sPos[k * 3 + 1] = y + v.vy * life - 2.6 * life * life;
+          sPos[k * 3 + 2] = z + v.vz * life;
+        }
+        sGeo.attributes.position.needsUpdate = true;
+      } else if (weldLight.position.x === x && weldLight.position.y === y) {
+        weldLight.intensity = 0;
+      }
+    });
+    return sp;
+  }
+
+  /* ---------- environment: ground, road, building, backdrop ---------- */
+  /* Layout per as-built + photos: one narrow plant strip between the
+     building wall (east, z = -1.75) and fence/grass (west, z > 1.9).
+     Scene +x runs north -> south along the wall: CH-2, CHWP-3,4, fence
+     door, CH-1, CHWP-1,2 + DCP-1,2, then the 4-riser cluster up the wall. */
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(85, 64), M.grass);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true;
+  scene.add(ground);
+  /* site access road along z = 5.4 (where lorry & crane operate) + concrete curb */
+  var road = box(scene, 78, 0.04, 5.2, 4.5, -0.015, 6.2, std(0x32383e, 0.9, 0.04)); road.castShadow = false;
+  var curb = box(scene, 78, 0.11, 0.22, 4.5, 0.025, 3.65, M.concrete); curb.castShadow = false;
+  var dirt = box(scene, 30, 0.035, 1.8, 4.5, -0.008, 2.65, std(0x6d5b42, 0.98, 0)); dirt.castShadow = false;
+  /* concrete perimeter walkway + slotted drain along building wall (per site photos) */
+  var drainWalk = box(scene, 36, 0.04, 0.72, 4.0, 0.002, -1.42, M.concrete); drainWalk.castShadow = false;
+  for (var ds = -10; ds <= 18; ds += 1.2) {
+    box(scene, 0.28, 0.015, 0.07, ds, 0.025, -1.42, M.concreteDark).castShadow = false;
+  }
+  var strip = box(scene, 30, 0.035, 3.2, 4.5, -0.008, 0.25, std(0x7c715c, 0.98, 0)); strip.castShadow = false;
+
+  var building = new THREE.Group(); scene.add(building);
+  box(building, 44, 11.4, 0.7, 2, 5.7, -2.1, M.wall);
+  /* architectural cornice ledge & base plinth band */
+  box(building, 44, 0.22, 0.24, 2, 3.85, -1.78, M.concrete);
+  box(building, 44, 0.22, 0.24, 2, 7.15, -1.78, M.concrete);
+  box(building, 44, 0.45, 0.12, 2, 0.22, -1.74, M.concreteDark).castShadow = false;
+  var winMat = new THREE.MeshStandardMaterial({ color: 0x203848, roughness: 0.14, metalness: 0.65, emissive: 0x0d1b26, emissiveIntensity: 0.45 });
+  var frameAlu = std(0x3a434a, 0.35, 0.6);
+  /* ground-floor continuous strip windows with mullions + upper recessed windows & louvers */
+  for (var wx = 0; wx < 12; wx++) {
+    var gx = -15.5 + wx * 3.2;
+    box(building, 2.75, 1.55, 0.1, gx, 2.05, -1.73, frameAlu).castShadow = false;
+    box(building, 2.55, 1.38, 0.06, gx, 2.05, -1.69, winMat).castShadow = false;
+    box(building, 0.06, 1.42, 0.12, gx - 0.85, 2.05, -1.70, frameAlu).castShadow = false;
+    box(building, 0.06, 1.42, 0.12, gx + 0.85, 2.05, -1.70, frameAlu).castShadow = false;
+  }
+  for (var wy = 1; wy < 3; wy++) for (var wx2 = 0; wx2 < 11; wx2++) {
+    var ux = -14.5 + wx2 * 3.3, uy = 2.1 + wy * 3.1;
+    box(building, 1.42, 1.42, 0.12, ux, uy, -1.74, frameAlu).castShadow = false;
+    var winPane = box(building, 1.24, 1.24, 0.06, ux, uy, -1.69, winMat);
+    winPane.castShadow = false;
+    if (wy === 1 && wx2 % 3 === 1) {
+      for (var lv2 = -0.45; lv2 <= 0.45; lv2 += 0.18) {
+        box(building, 1.22, 0.04, 0.09, ux, uy + lv2, -1.67, M.galv).castShadow = false;
+      }
+    }
+  }
+  box(building, 44, 0.55, 1.0, 2, 11.4, -2.05, M.concreteDark);
+
+  /* organic multi-canopy tropical trees + wind-swaying palm by the risers */
+  var treeSwayers = [];
+  var leafMats = [std(0x34542a, 0.92, 0), std(0x416632, 0.9, 0), std(0x4f743b, 0.9, 0)];
+  [[-8.6, 5.2, 1.3], [19.0, 3.6, 1.05], [-12.2, 1.4, 0.95], [22.0, 6.2, 1.2]].forEach(function (p, ti) {
+    var g = new THREE.Group(); g.position.set(p[0], 0, p[1]); g.scale.setScalar(p[2]); scene.add(g);
+    cyl(g, 0.11, 2.6, 0, 1.3, 0, M.wood, "y", 0.17);
+    var canopy = new THREE.Group(); canopy.position.y = 2.6; g.add(canopy);
+    [[0, 0.95, 0, 1.35], [0.9, 0.45, 0.35, 0.95], [-0.85, 0.5, -0.3, 1.0], [0.25, 0.55, -0.85, 0.9], [-0.3, 1.35, 0.45, 0.85]].forEach(function (c, ci) {
+      var puff = new THREE.Mesh(new THREE.DodecahedronGeometry(c[3], 1), leafMats[(ci + ti) % 3]);
+      puff.position.set(c[0], c[1], c[2]); puff.scale.set(1.08, 0.82, 1.04);
+      puff.castShadow = true; puff.receiveShadow = true; canopy.add(puff);
+    });
+    contactShadow(g, 3.4, 3.4, 0, 0.01, 0, 0.45);
+    treeSwayers.push({ obj: canopy, phase: ti * 1.4, amp: 0.018 });
+  });
+  (function () {   // arching tropical palm beside the riser cluster
+    var g = new THREE.Group(); g.position.set(17.3, 0, 0.9); scene.add(g);
+    var trunkPts = [[0, 0, 0], [-0.08, 1.6, 0.06], [-0.22, 3.3, 0.14], [-0.34, 4.9, 0.2]];
+    tube(g, trunkPts, 0.095, M.wood);
+    var palmCrown = new THREE.Group(); palmCrown.position.set(-0.34, 4.9, 0.2); g.add(palmCrown);
+    var palmLeafMat = std(0x3a6730, 0.85, 0.02);
+    for (var f = 0; f < 11; f++) {
+      var ang = f * Math.PI * 2 / 11;
+      var elev = (f % 2 === 0) ? 0.55 : 0.22;
+      var fg = new THREE.Group(); fg.rotation.y = ang; palmCrown.add(fg);
+      var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.85, elev + 0.25, 0),
+        new THREE.Vector3(1.75, elev - 0.15, 0),
+        new THREE.Vector3(2.45, elev - 0.85, 0)
+      ]);
+      var stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.024, 6, false), palmLeafMat);
+      fg.add(stem);
+      for (var b = 1; b <= 9; b++) {
+        var pt = curve.getPoint(b / 10);
+        var w2 = Math.sin((b / 10) * Math.PI) * 0.48;
+        var blade = box(fg, 0.22, 0.016, w2, pt.x, pt.y, 0, palmLeafMat);
+        blade.rotation.z = -0.35 * (b / 10);
+        blade.castShadow = false;
+      }
+    }
+    treeSwayers.push({ obj: palmCrown, phase: 2.3, amp: 0.032 });
+  })();
+  onUpdate(function (t, dt, elapsed) {
+    for (var i = 0; i < treeSwayers.length; i++) {
+      var sw = treeSwayers[i];
+      sw.obj.rotation.z = Math.sin(elapsed * 0.85 + sw.phase) * sw.amp;
+      sw.obj.rotation.x = Math.cos(elapsed * 0.65 + sw.phase) * sw.amp * 0.6;
+    }
+  });
+
+  /* ---------- existing CH-1 plant (greyed, running from the start) ----------
+     Side by side with the new plant in one row along the building, per the
+     as-built plan: CH-2, then CHWP-3,4, then existing CH-1, then CHWP-1,2.
+     Same orientation, long axes parallel — not in front of / behind CH-2. */
+  var existing = new THREE.Group(); existing.position.set(8.9, 0, 0); scene.add(existing);
+  var greyMat = std(0x646e76, 0.85, 0.1), greyDark = std(0x454f57, 0.85, 0.1);
+  box(existing, 10.4, 0.16, 2.5, 1.1, 0.08, 0, M.concreteDark);
+  box(existing, 7.2, 0.85, 2.15, 0, 0.6, 0, greyMat);
+  var existingRotors = [];
+  [-3.0, -1.8, -0.6, 0.6, 1.8, 3.0].forEach(function (x) {
+    [-1, 1].forEach(function (side) {
+      var g = new THREE.Group(); g.position.set(x, 1.55, side * 0.54); g.rotation.x = side * -0.62; existing.add(g);
+      box(g, 1.08, 1.45, 0.1, 0, 0, 0, greyDark);
+    });
+    [-0.38, 0.38].forEach(function (z) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.05, 10, 30), greyDark);
+      ring.rotation.x = Math.PI / 2; ring.position.set(x, 2.24, z); existing.add(ring);
+      var rotor = new THREE.Group(); rotor.position.set(x, 2.24, z); existing.add(rotor);
+      for (var b = 0; b < 5; b++) {
+        var holder = new THREE.Group(); holder.rotation.y = b * Math.PI * 2 / 5; rotor.add(holder);
+        box(holder, 0.32, 0.02, 0.15, 0.19, 0, 0, greyDark);
+      }
+      existingRotors.push(rotor);
+    });
+  });
+  box(existing, 7.4, 0.1, 1.45, 0, 2.14, 0, greyDark);
+  contactShadow(existing, 11.4, 3.5, 1.1, 0.01, 0, 0.55);
+  /* existing CHWP-1,2 south of CH-1, axis east-west (motor west);
+     DCP-1,2 dry-coil pumps tight against the wall east of them */
+  function existingPump(cx, cz, s2, matBody, matMotor) {
+    var g = new THREE.Group(); g.position.set(cx, 0.16, cz); g.rotation.y = -Math.PI / 2;
+    g.scale.setScalar(s2); scene.add(g);
+    box(g, 1.2, 0.15, 0.6, 0, 0.075, 0, greyDark);
+    cyl(g, 0.26, 0.34, -0.36, 0.42, 0, matBody, "x");
+    cyl(g, 0.15, 0.2, -0.62, 0.42, 0, matBody, "x");
+    cyl(g, 0.2, 0.6, 0.22, 0.42, 0, matMotor, "x");
+    box(g, 0.26, 0.15, 0.24, 0.22, 0.7, 0, M.bodyDark);
+    return g;
+  }
+  existingPump(13.15, 0.25, 1.0, greyMat, greyDark);
+  existingPump(14.2, 0.25, 1.0, greyMat, greyDark);
+  existingPump(13.15, -1.18, 0.72, M.pumpBlue, greyDark);
+  existingPump(14.2, -1.18, 0.72, M.pumpBlue, greyDark);
+  onUpdate(function (t, dt) {
+    for (var i = 0; i < existingRotors.length; i++) existingRotors[i].rotation.y += dt * 3.2;
+  });
+  /* existing blue risers flat on the wall at the far south end:
+     CHWS / CHWR (larger pair) + DCS / DCR, up to the 2nd storey */
+  var riserX = [15.0, 15.42, 15.84, 16.26];
+  riserX.forEach(function (x, i) {
+    cyl(scene, i < 2 ? 0.145 : 0.105, 7.4, x, 3.7, -1.58, M.bluePipeOld, "y");
+    box(scene, 0.13, 0.42, 0.03, x, 5.85, -1.42, M.pumpBlue).castShadow = false;  // flow label
+    box(scene, 0.05, 0.2, 0.035, x, 5.85, -1.41, M.frost).castShadow = false;    // arrow stripe
+    cyl(scene, (i < 2 ? 0.145 : 0.105) + 0.018, 0.12, x, 2.78, -1.58, M.steelLight, "y");
+    cyl(scene, (i < 2 ? 0.145 : 0.105) + 0.018, 0.12, x, 5.2, -1.58, M.steelLight, "y");
+  });
+  /* existing headers along the wall from CH-1 / pumps to the risers */
+  tube(scene, [[12.3, 1.05, -0.55], [12.55, 2.5, -1.15], [13.2, 2.78, -1.42], [15.0, 2.78, -1.5]], 0.145, M.bluePipeOld);
+  tube(scene, [[12.3, 0.66, -0.1], [12.7, 2.3, -0.95], [13.4, 2.78, -1.3], [15.42, 2.78, -1.5]], 0.145, M.bluePipeOld);
+  tube(scene, [[13.15, 0.55, -1.18], [13.3, 2.2, -1.3], [14.2, 2.44, -1.32], [15.84, 2.44, -1.5]], 0.095, M.bluePipeOld);
+  tube(scene, [[14.2, 0.55, -1.18], [14.45, 2.2, -1.22], [15.0, 2.44, -1.24], [16.26, 2.44, -1.5]], 0.095, M.bluePipeOld);
+  /* existing 1.8 m fence around CH-1 + CHWP-1,2 (already there from stage 1) */
+  (function () {
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var g2 = c.getContext("2d");
+    g2.clearRect(0, 0, 64, 64);
+    g2.strokeStyle = "rgba(160,178,188,.85)"; g2.lineWidth = 2;
+    for (var i = 0; i <= 64; i += 16) {
+      g2.beginPath(); g2.moveTo(i, 0); g2.lineTo(i, 64); g2.stroke();
+      g2.beginPath(); g2.moveTo(0, i); g2.lineTo(64, i); g2.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    function run(x0, z0, x1, z1) {
+      var len = Math.hypot(x1 - x0, z1 - z0);
+      var grp = new THREE.Group();
+      grp.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+      grp.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+      scene.add(grp);
+      var m = tex.clone(); m.needsUpdate = true; m.repeat.set(len * 2.2, 3.96);
+      var mesh = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.8),
+        new THREE.MeshStandardMaterial({ map: m, transparent: true, side: THREE.DoubleSide,
+          roughness: 0.6, metalness: 0.4, alphaTest: 0.08, depthWrite: false }));
+      mesh.position.y = 0.9; grp.add(mesh);
+      var posts = Math.max(2, Math.round(len / 1.45) + 1);
+      for (var i2 = 0; i2 < posts; i2++)
+        cyl(grp, 0.035, 1.8, -len / 2 + len * i2 / (posts - 1), 0.9, 0, M.steelLight, "y");
+      box(grp, len, 0.045, 0.045, 0, 1.77, 0, M.steelLight);
+    }
+    run(5.05, 1.88, 11.4, 1.88);          // west line, north of gate
+    run(12.65, 1.88, 14.85, 1.88);        // west line, south of gate
+    run(14.85, -1.75, 14.85, 1.88);       // south return to wall
+    run(5.05, -1.75, 5.05, 1.88);         // north return to wall
+  })();
+  /* existing isolation valves on the risers (closed during tie-in) */
+  var riserWheels = [];
+  [15.0, 15.42].forEach(function (x) {
+    var g = new THREE.Group(); g.position.set(x, 3.45, -1.42); scene.add(g);
+    cyl(g, 0.17, 0.34, 0, 0, 0, M.steelLight, "y");
+    cyl(g, 0.04, 0.3, 0, 0, 0.22, M.steel, "z");
+    var wheel = new THREE.Group(); wheel.position.set(0, 0, 0.4); g.add(wheel);
+    var rimT = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.032, 10, 28), M.valveRed);
+    rimT.castShadow = true; wheel.add(rimT);
+    for (var s = 0; s < 3; s++) { var sp = box(wheel, 0.36, 0.03, 0.03, 0, 0, 0, M.valveRed); sp.rotation.z = s * Math.PI / 3; }
+    riserWheels.push(wheel);
+  });
+  onUpdate(function (t) {
+    var close = seg(t, 6.08, 6.3) - seg(t, 6.78, 6.95);
+    riserWheels.forEach(function (w) { w.rotation.z = close * Math.PI * 4; });
+  });
+
+  /* ---------- STAGE 1: formwork, plinth in two halves, curing ---------- */
+  var PLINTH_TOP = 0.15;
+  var formwork = new THREE.Group(); scene.add(formwork);
+  [[0.2, 1.36, 10.3, 0.07], [0.2, -1.36, 10.3, 0.07]].forEach(function (b) {
+    box(formwork, b[2], 0.26, b[3], b[0], 0.13, b[1], M.wood);
+  });
+  [[-4.95], [0.2], [5.35]].forEach(function (b) {
+    box(formwork, 0.07, 0.26, 2.8, b[0], 0.13, 0, M.wood);
+  });
+  for (var fw = 0; fw < 9; fw++) {
+    box(formwork, 0.07, 0.4, 0.07, -4.6 + fw * 1.2, 0.2, 1.5, M.wood);
+    box(formwork, 0.07, 0.4, 0.07, -4.6 + fw * 1.2, 0.2, -1.5, M.wood);
+  }
+  onUpdate(function (t) {
+    formwork.visible = t < 1.0;
+    var out = seg(t, 0.8, 0.98);
+    formwork.position.y = -out * 0.3;
+    formwork.scale.set(1 + out * 0.06, 1, 1 + out * 0.35);
+  });
+  var slabMat = new THREE.MeshStandardMaterial({ map: slabTexture(), roughness: 0.92, metalness: 0 });
+  var wetMat = std(0x5d666e, 0.55, 0.0);
+  function plinthHalf(x0, len, t0, t1) {
+    var geo = new THREE.BoxGeometry(len, PLINTH_TOP, 2.55);
+    geo.translate(len / 2, PLINTH_TOP / 2, 0);
+    var m = new THREE.Mesh(geo, slabMat);
+    m.position.set(x0, 0, 0); m.receiveShadow = true; scene.add(m);
+    var wetGeo = new THREE.BoxGeometry(len, 0.02, 2.55);
+    wetGeo.translate(len / 2, 0, 0);
+    var wet = new THREE.Mesh(wetGeo, wetMat.clone());
+    wet.material.transparent = true;
+    wet.position.set(x0, PLINTH_TOP + 0.005, 0); scene.add(wet);
+    onUpdate(function (t) {
+      var p = seg(t, t0, t1);
+      m.visible = p > 0.001; wet.visible = p > 0.001;
+      m.scale.x = Math.max(p, 0.001); wet.scale.x = Math.max(p, 0.001);
+      wet.material.opacity = 0.85 * (1 - seg(t, t1 + 0.08, t1 + 0.34));
+    });
+    return m;
+  }
+  plinthHalf(-4.8, 5.0, 0.14, 0.44);   // first half, 29 Jun
+  plinthHalf(0.2, 5.0, 0.46, 0.72);    // second half, 30 Jun
+  /* curing cover over the first half */
+  var cureCover = box(scene, 5.0, 0.03, 2.6, -2.3, PLINTH_TOP + 0.03, 0,
+    new THREE.MeshStandardMaterial({ color: 0xb9c4c9, roughness: 0.9, transparent: true, opacity: 0.92 }));
+  onUpdate(function (t) {
+    var p = seg(t, 0.46, 0.56) * (1 - seg(t, 0.72, 0.84));
+    cureCover.visible = p > 0.01;
+    cureCover.position.x = -2.3 - (1 - p) * 1.6;
+    cureCover.material.opacity = 0.92 * p;
+  });
+  /* water-spray sheen test */
+  var sheen = new THREE.Mesh(new THREE.PlaneGeometry(9.9, 2.45),
+    new THREE.MeshStandardMaterial({ color: 0x9fd4e8, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0 }));
+  sheen.rotation.x = -Math.PI / 2; sheen.position.set(0.2, PLINTH_TOP + 0.012, 0); scene.add(sheen);
+  onUpdate(function (t) {
+    var p = seg(t, 0.84, 0.9) * (1 - seg(t, 0.96, 1.05));
+    sheen.visible = p > 0.01;
+    sheen.material.opacity = 0.4 * p;
+  });
+  /* barrier tape around the work area */
+  var barrier = new THREE.Group(); scene.add(barrier);
+  [[-5.7, 2.3], [-1.9, 2.3], [1.9, 2.3], [5.9, 2.3], [-5.7, -1.45], [5.9, -1.45]].forEach(function (p) {
+    cyl(barrier, 0.035, 0.95, p[0], 0.475, p[1], M.orange, "y");
+    cyl(barrier, 0.16, 0.05, p[0], 0.025, p[1], M.bodyDark, "y");
+  });
+  [[0.1, 2.3, 11.6, 0], [-5.7, 0.42, 3.75, 1], [5.9, 0.42, 3.75, 1]].forEach(function (b) {
+    var tape = b[3] ? box(barrier, 0.02, 0.09, b[2], b[0], 0.88, b[1], M.orange)
+                    : box(barrier, b[2], 0.09, 0.02, b[0], 0.88, b[1], M.orange);
+    tape.castShadow = false;
+  });
+  win(barrier, 0, 1.08);
+  var sprayWorker = worker(scene, 3.4, 0, 2.05, M.hivis, M.yellow, "forward");
+  sprayWorker.rotation.y = -0.7;
+  win(sprayWorker, 0.8, 1.05);
+  var pourWorker = worker(scene, -3.6, 0, 1.95, M.vestOrange, M.yellow, "forward");
+  pourWorker.rotation.y = 2.8;
+  win(pourWorker, 0.1, 0.78);
+
+  /* ---------- STAGE 2: H-beam supports + scaffold ---------- */
+  /* Wall header rack: CHWS/CHWR at y 2.9, DCS/DCR below at y 2.55,
+     all within 0.8 m of the wall face — nothing over the plant centre. */
+  var RACK_Z = -1.23, RACK_Y = 2.78, DC_Y = 2.44;
+  var supportX = [-3.2, -1.4, 0.4, 2.2, 4.0, 6.2, 14.3, 15.6];
+  supportX.forEach(function (x, i) {
+    var g = new THREE.Group(); g.position.set(x, 0, RACK_Z); scene.add(g);
+    [-0.32, 0.32].forEach(function (dz) {
+      box(g, 0.16, RACK_Y, 0.16, 0, RACK_Y / 2, dz, M.galv);          // H-beam posts
+      box(g, 0.34, 0.05, 0.34, 0, 0.025, dz, M.galv);
+    });
+    box(g, 0.18, 0.18, 1.05, 0, RACK_Y + 0.02, 0, M.galv);            // crossbeam
+    box(g, 0.14, 0.14, 1.05, 0, DC_Y - 0.12, 0, M.galv);
+    box(g, 0.07, 1.5, 0.07, 0, 1.15, 0, M.galv).rotation.x = 0.42;    // brace
+    register(g, 1.08 + i * 0.09, new THREE.Vector3(0, -RACK_Y - 0.4, 0), 0.42);
+  });
+  function scaffoldTower(cx, cz, w, d, h, at) {
+    var g = new THREE.Group(); g.position.set(cx, 0, cz); scene.add(g);
+    [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]].forEach(function (p) {
+      cyl(g, 0.035, h, p[0], h / 2, p[1], M.galv, "y");
+    });
+    var levels = Math.max(2, Math.round(h / 1.7));
+    for (var lv = 1; lv <= levels; lv++) {
+      var y = h * lv / levels;
+      box(g, w, 0.05, 0.05, 0, y, -d / 2, M.galv);
+      box(g, w, 0.05, 0.05, 0, y, d / 2, M.galv);
+      box(g, 0.05, 0.05, d, -w / 2, y, 0, M.galv);
+      box(g, 0.05, 0.05, d, w / 2, y, 0, M.galv);
+      if (lv === levels || lv === levels - 1) box(g, w, 0.06, d, 0, y - 0.04, 0, M.wood);
+    }
+    var diag = box(g, 0.04, Math.hypot(w, h / levels), 0.04, 0, h - h / levels / 2, d / 2, M.galv);
+    diag.rotation.z = Math.atan2(w, h / levels);
+    register(g, at, new THREE.Vector3(0, -h - 0.5, 0), 0.5);
+    return g;
+  }
+  var scaffoldLow = scaffoldTower(0.6, -1.08, 7.6, 0.72, 1.75, 1.55);
+  var scaffoldTall = scaffoldTower(15.65, -0.95, 2.2, 0.95, 6.3, 1.68);
+  /* scaffold struck before the chiller delivery night */
+  onUpdate(function (t) {
+    var down = seg(t, 7.02, 7.3);
+    [scaffoldLow, scaffoldTall].forEach(function (g) {
+      if (down > 0) g.position.y = -down * 7;
+      if (down >= 1) g.visible = false;
+    });
+  });
+  var scaffoldWorker = worker(scene, -0.6, 1.72, -1.08, M.vestOrange, M.yellow, "up");
+  win(scaffoldWorker, 1.75, 3.05);
+  var towerWorker = worker(scene, 15.4, 4.55, -0.95, M.vestOrange, M.yellow, "forward");
+  towerWorker.rotation.y = 2.6;
+  win(towerWorker, 1.85, 7.05);
+
+  /* ---------- STAGE 3: red-primer piping, spool by spool ---------- */
+  var pipeGroup = new THREE.Group(); scene.add(pipeGroup);
+  /* Four headers hug the wall north along the strip to the riser
+     cluster: CHWS z -1.50, CHWR z -1.32 (y 2.9); DCS z -1.14,
+     DCR z -0.96 (y 2.55, smaller). Dry-coil pair ends at a valve
+     station near the new pumps (north termination as drawn). */
+  var runA_pts = [[-2.7, RACK_Y, -1.50], [2.0, RACK_Y, -1.50], [8.0, RACK_Y, -1.50], [14.55, RACK_Y, -1.50]];
+  var runB_pts = [[-2.7, RACK_Y, -1.32], [2.0, RACK_Y, -1.32], [8.0, RACK_Y, -1.32], [14.97, RACK_Y, -1.32]];
+  var runC_pts = [[2.95, DC_Y, -1.14], [8.0, DC_Y, -1.14], [15.39, DC_Y, -1.14]];
+  var runD_pts = [[2.95, DC_Y, -0.96], [8.0, DC_Y, -0.96], [15.81, DC_Y, -0.96]];
+  var runA = tube(pipeGroup, runA_pts, 0.13, M.redPipe);
+  var runB = tube(pipeGroup, runB_pts, 0.13, M.redPipe);
+  var runC = tube(pipeGroup, runC_pts, 0.09, M.redPipe);
+  var runD = tube(pipeGroup, runD_pts, 0.09, M.redPipe);
+  revealTube(runA.mesh, 2.32, 0.4);
+  revealTube(runB.mesh, 2.42, 0.4);
+  revealTube(runC.mesh, 2.52, 0.34);
+  revealTube(runD.mesh, 2.6, 0.34);
+  /* capped ends at the riser junction, waiting for the shutdown tie-in */
+  var capA = cyl(pipeGroup, 0.155, 0.07, 14.62, RACK_Y, -1.50, M.steelLight, "x");
+  var capB = cyl(pipeGroup, 0.155, 0.07, 15.04, RACK_Y, -1.32, M.steelLight, "x");
+  register(capA, 2.72, new THREE.Vector3(0, 1.4, 0), 0.35);
+  register(capB, 2.78, new THREE.Vector3(0, 1.4, 0), 0.35);
+  win(capA, 2.72, 6.42); win(capB, 2.78, 6.42);
+  /* drops tight to the wall at the chiller south end only (capped) */
+  var dropStub1 = tube(pipeGroup, [[2.1, RACK_Y, -1.32], [2.1, 1.55, -1.32], [2.1, 1.1, -1.05]], 0.115, M.redPipe);
+  var dropStub2 = tube(pipeGroup, [[2.45, RACK_Y, -1.50], [2.45, 1.3, -1.50], [2.45, 0.8, -1.1]], 0.115, M.redPipe);
+  revealTube(dropStub1.mesh, 2.66, 0.18);
+  revealTube(dropStub2.mesh, 2.72, 0.18);
+  /* NEW bright-blue CHWS/CHWR riser pair (red primer first):
+     Per site photos (13.jpg / 14.jpg), rises straight up the building wall
+     behind the middle-south half of SMARDT CH-2 — between upper windows
+     x = -1.3 and x = +2.0 (one full window bay north of the pump bay) —
+     and turns 90 deg into the building wall at upper level. */
+  var RISER_X1 = 0.05, RISER_X2 = 0.43;
+  var newRiser1 = tube(pipeGroup, [[RISER_X1, RACK_Y, -1.50], [RISER_X1, RACK_Y + 0.12, -1.56], [RISER_X1, 5.5, -1.56], [RISER_X1, 7.75, -1.56], [RISER_X1, 7.82, -1.78]], 0.145, M.redPipe);
+  var newRiser2 = tube(pipeGroup, [[RISER_X2, RACK_Y, -1.32], [RISER_X2, RACK_Y + 0.12, -1.56], [RISER_X2, 5.5, -1.56], [RISER_X2, 7.75, -1.56], [RISER_X2, 7.82, -1.78]], 0.145, M.redPipe);
+  revealTube(newRiser1.mesh, 2.7, 0.26);
+  revealTube(newRiser2.mesh, 2.76, 0.26);
+  /* overhead CHWS/CHWR supply & return headers emerging from the south end
+     of CH-2 (x ~ 2.0), arching over the pump bay to tie into the wall rack
+     headers (per 13.jpg and 22 Aug site photos) */
+  var overhead = tube(pipeGroup, [[2.02, 3.16, 0.56], [3.35, 3.16, 0.42], [4.1, 3.05, -0.55], [4.1, RACK_Y, -1.50]], 0.165, M.redPipe);
+  revealTube(overhead.mesh, 2.62, 0.26);
+  var overheadBranch = tube(pipeGroup, [[2.34, 2.86, 0.18], [3.45, 2.86, 0.05], [4.45, 2.82, -0.68], [4.45, RACK_Y, -1.32]], 0.145, M.redPipe);
+  revealTube(overheadBranch.mesh, 2.7, 0.22);
+  var overheadPost = new THREE.Group(); overheadPost.position.set(2.05, 0, 0.72); scene.add(overheadPost);
+  box(overheadPost, 0.15, 3.22, 0.15, 0, 1.61, 0, M.galv);
+  box(overheadPost, 0.34, 0.05, 0.34, 0, 0.025, 0, M.galv);
+  box(overheadPost, 0.14, 0.14, 0.85, 0.14, 3.02, -0.32, M.galv);
+  register(overheadPost, 1.86, new THREE.Vector3(0, -3.6, 0), 0.42);
+  /* flanged joints along the wall runs */
+  [[-1.4, RACK_Y, -1.50], [0.4, RACK_Y, -1.50], [6.2, RACK_Y, -1.50], [11.0, RACK_Y, -1.50],
+   [-1.4, RACK_Y, -1.32], [6.2, RACK_Y, -1.32], [11.0, RACK_Y, -1.32],
+   [6.2, DC_Y, -1.14], [11.0, DC_Y, -0.96]].forEach(function (p2, i) {
+    var f = cyl(pipeGroup, p2[1] === RACK_Y ? 0.175 : 0.13, 0.07, p2[0], p2[1], p2[2], M.redPipe, "x");
+    register(f, 2.56 + i * 0.04, new THREE.Vector3(0, 1.6, 0), 0.35);
+  });
+  weldFlash(-1.4, RACK_Y + 0.1, -1.4, 2.52, 2.72);
+  weldFlash(0.4, RACK_Y + 0.1, -1.4, 2.64, 2.84);
+  weldFlash(6.2, RACK_Y + 0.1, -1.4, 2.76, 2.96);
+  /* motorised valves (actuator boxes) + gate valves with red wheels */
+  function motorisedValve(x, y, z, at) {
+    var g = new THREE.Group(); g.position.set(x, y, z); pipeGroup.add(g);
+    cyl(g, 0.19, 0.3, 0, 0, 0, M.steelLight, "x");
+    box(g, 0.3, 0.34, 0.3, 0, 0.36, 0, M.pumpBlue);
+    cyl(g, 0.05, 0.16, 0, 0.16, 0, M.steel, "y");
+    register(g, at, new THREE.Vector3(0, 2.0, 0), 0.4);
+    return g;
+  }
+  motorisedValve(14.05, RACK_Y, -1.50, 2.82);
+  motorisedValve(14.05, RACK_Y, -1.32, 2.86);
+  motorisedValve(14.05, DC_Y, -1.14, 2.9);
+  motorisedValve(14.05, DC_Y, -0.96, 2.94);
+  function gateValve(parent, x, y, z, at) {
+    var g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    cyl(g, 0.185, 0.24, 0, 0, 0, M.steelLight, "x");
+    cyl(g, 0.04, 0.32, 0, 0.24, 0, M.steel, "y");
+    var wheel = new THREE.Group(); wheel.position.y = 0.44; g.add(wheel);
+    var rimT = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 10, 28), M.valveRed);
+    rimT.rotation.x = Math.PI / 2; rimT.castShadow = true; wheel.add(rimT);
+    for (var s = 0; s < 3; s++) { var sp = box(wheel, 0.32, 0.025, 0.04, 0, 0, 0, M.valveRed); sp.rotation.y = s * Math.PI / 3; }
+    if (at !== null) register(g, at, new THREE.Vector3(0, 1.9, 0), 0.4);
+    g.userData.wheel = wheel;
+    return g;
+  }
+  gateValve(pipeGroup, -2.15, RACK_Y, -1.50, 2.82);
+  gateValve(pipeGroup, -2.15, RACK_Y, -1.32, 2.86);
+  gateValve(pipeGroup, 2.95, DC_Y, -1.14, 2.9);
+  gateValve(pipeGroup, 2.95, DC_Y, -0.96, 2.94);
+  /* flow-meter spool + field sensor */
+  var flowMeter = new THREE.Group(); flowMeter.position.set(7.0, RACK_Y, -1.32); pipeGroup.add(flowMeter);
+  cyl(flowMeter, 0.145, 0.85, 0, 0, 0, M.steelLight, "x");
+  box(flowMeter, 0.24, 0.3, 0.24, 0, 0.32, 0, M.pumpBlue);
+  register(flowMeter, 2.9, new THREE.Vector3(0, 2.0, 0), 0.4);
+  /* spool carried in by the pipe crew, then lifted onto the rack */
+  var carrySpool = new THREE.Group(); scene.add(carrySpool);
+  cyl(carrySpool, 0.13, 3.4, 0, 0, 0, M.redPipe, "x");
+  cyl(carrySpool, 0.175, 0.07, -1.66, 0, 0, M.redPipe, "x");
+  cyl(carrySpool, 0.175, 0.07, 1.66, 0, 0, M.redPipe, "x");
+  var carrier1 = worker(scene, 0, 0, 0, M.vestOrange, M.yellow, "forward");
+  var carrier2 = worker(scene, 0, 0, 0, M.vestOrange, M.yellow, "forward");
+  onUpdate(function (t, dt, elapsed) {
+    var walk = easeIO(seg(t, 2.04, 2.34));
+    var lift = easeIO(seg(t, 2.34, 2.58));
+    var show = t >= 2.0 && t < 3.0;
+    carrySpool.visible = show;
+    carrier1.visible = carrier2.visible = t >= 2.0 && t < 2.62;
+    if (!show) return;
+    var cx = lerp(-7.6, -1.05, walk);
+    var cy = lerp(1.45, RACK_Y, lift);
+    var cz = lerp(2.75, -1.50, lift);
+    carrySpool.position.set(cx, cy, cz);
+    var bob = Math.abs(Math.sin(elapsed * 7)) * 0.05 * (walk > 0 && walk < 1 ? 1 : 0);
+    carrier1.position.set(cx - 1.35, bob, cz + 0.42 + lift * 0.55);
+    carrier2.position.set(cx + 1.35, bob, cz + 0.42 + lift * 0.55);
+    carrier1.rotation.y = carrier2.rotation.y = Math.PI / 2 - lift * 1.2;
+  });
+  /* staged spare spools on the ground */
+  var spareSpools = new THREE.Group(); spareSpools.position.set(6.9, 0.16, 3.05); scene.add(spareSpools);
+  cyl(spareSpools, 0.13, 3.2, 0, 0, -0.3, M.redPipe, "x");
+  cyl(spareSpools, 0.13, 3.2, 0, 0, 0.05, M.redPipe, "x");
+  cyl(spareSpools, 0.13, 3.2, 0, 0.24, -0.12, M.redPipe, "x");
+  win(spareSpools, 2.0, 3.4);
+
+  /* ---------- STAGE 4: CHWP-3,4 rolled in on neoprene pads ---------- */
+  var pumpUnits = [];
+  [[2.97, 3.08], [4.07, 3.2]].forEach(function (cfg, i) {
+    var cx = cfg[0], tIn = cfg[1];
+    /* neoprene pads + steel support frame first */
+    var frame = new THREE.Group(); frame.position.set(cx, PLINTH_TOP, 0); scene.add(frame);
+    box(frame, 0.7, 0.1, 1.35, 0, 0.05, 0, M.galv);
+    [[-0.26, -0.55], [0.26, -0.55], [-0.26, 0.55], [0.26, 0.55]].forEach(function (p) {
+      box(frame, 0.22, 0.07, 0.22, p[0], 0.135, p[1], M.neoprene);
+    });
+    register(frame, tIn - 0.06, new THREE.Vector3(0, 1.1, 0), 0.35);
+    var g = new THREE.Group(); g.rotation.y = -Math.PI / 2; scene.add(g);  // axis E-W, motor west
+    box(g, 1.25, 0.14, 0.62, 0, 0.07, 0, M.steel);                        // baseframe
+    cyl(g, 0.28, 0.36, -0.4, 0.46, 0, M.pumpBlue, "x");                   // volute
+    cyl(g, 0.16, 0.22, -0.66, 0.46, 0, M.pumpBlue, "x");                  // suction neck
+    cyl(g, 0.105, 0.34, -0.4, 0.85, 0, M.pumpBlue, "y");                  // discharge neck
+    cyl(g, 0.215, 0.64, 0.24, 0.46, 0, M.motorGrey, "x");                 // motor
+    for (var fin = 0; fin < 6; fin++) box(g, 0.56, 0.03, 0.05, 0.24, 0.46 + Math.sin(fin) * 0.2, Math.cos(fin) * 0.2, M.motorGrey);
+    box(g, 0.3, 0.17, 0.27, 0.24, 0.74, 0, M.bodyDark);                   // terminal box
+    cyl(g, 0.09, 0.2, 0.62, 0.46, 0, M.steel, "x");                       // coupling guard end
+    var wrap = box(g, 1.34, 0.95, 0.72, 0, 0.52, 0,
+      new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: 0.35, transparent: true, opacity: 0.4 }));
+    wrap.castShadow = false;
+    var rollers = new THREE.Group(); g.add(rollers);
+    [-0.45, 0.45].forEach(function (rx) {
+      var r = cyl(rollers, 0.07, 0.7, rx, -0.07, 0, M.steelLight, "z");
+      r.castShadow = false;
+    });
+    pumpUnits.push(g);
+    onUpdate(function (t, dt, elapsed) {
+      var roll = easeIO(seg(t, tIn, tIn + 0.4));
+      var settle = ease(seg(t, tIn + 0.42, tIn + 0.55));
+      g.visible = t >= tIn - 0.02;
+      var run = seg(t, 9.85, 10.0);
+      var vib = run > 0 ? Math.sin(elapsed * 55 + i * 2) * 0.004 * run : 0;
+      g.position.set(lerp(-7.8, cx, roll), PLINTH_TOP + 0.17 + (1 - settle) * 0.14 + vib, 0);
+      rollers.visible = settle < 0.9;
+      rollers.children.forEach(function (r) { r.rotation.x = roll * 26; });
+      wrap.material.opacity = 0.4 * (1 - seg(t, tIn + 0.55, tIn + 0.72));
+      wrap.visible = wrap.material.opacity > 0.01;
+    });
+    /* suction / discharge drops tight to the wall, bolted up at the pump */
+    var discharge = tube(pipeGroup, [[cx, 1.55, -0.4], [cx, 2.45, -0.62], [cx, RACK_Y, -1.32]], 0.105, M.redPipe);
+    var suction = tube(pipeGroup, [[cx, 0.78, -0.72], [cx, 1.1, -1.18], [cx, 2.45, -1.42], [cx, RACK_Y, -1.50]], 0.115, M.redPipe);
+    revealTube(discharge.mesh, 3.58 + i * 0.08, 0.22);
+    revealTube(suction.mesh, 3.66 + i * 0.08, 0.22);
+    var flange = cyl(pipeGroup, 0.16, 0.07, cx, 1.5, -0.4, M.steelLight, "y");
+    register(flange, 3.56 + i * 0.08, new THREE.Vector3(0, 1.2, 0), 0.3);
+    var isoValve = gateValve(pipeGroup, cx, 1.82, -0.52, 3.72 + i * 0.08);
+    isoValve.rotation.z = Math.PI / 2;
+  });
+  var pumpCrew1 = worker(scene, 4.7, PLINTH_TOP, 1.35, M.vestOrange, M.yellow, "forward");
+  pumpCrew1.rotation.y = -2.2;
+  win(pumpCrew1, 3.05, 3.95);
+  var pumpCrew2 = worker(scene, 2.45, PLINTH_TOP, 1.25, M.hivis, M.yellow, "forward");
+  pumpCrew2.rotation.y = 0.9;
+  win(pumpCrew2, 3.15, 3.95);
+
+  /* ---------- STAGE 5: pressure test gauge to 6 bar ---------- */
+  function dialTexture(maxV, unit) {
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = "#f2f4f5"; g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#26313a"; g.lineWidth = 5; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#26313a"; g.font = "700 25px 'Segoe UI', sans-serif"; g.textAlign = "center";
+    for (var v = 0; v <= maxV; v++) {
+      var a = Math.PI * 0.75 + (v / maxV) * Math.PI * 1.5;   // 135°..405°
+      var x1 = 128 + Math.cos(a) * 96, y1 = 128 + Math.sin(a) * 96;
+      var x2 = 128 + Math.cos(a) * 112, y2 = 128 + Math.sin(a) * 112;
+      g.strokeStyle = v >= 6 && maxV === 10 ? "#b23a30" : "#26313a"; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.fillText(String(v), 128 + Math.cos(a) * 76, 134 + Math.sin(a) * 76);
+    }
+    g.font = "700 26px 'Segoe UI', sans-serif";
+    g.fillText(unit, 128, 182);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  var gauge = new THREE.Group(); gauge.position.set(4.85, 0, 2.6); gauge.rotation.y = 0.45; scene.add(gauge);
+  cyl(gauge, 0.045, 1.05, 0, 0.52, 0, M.steel, "y");
+  box(gauge, 0.5, 0.06, 0.5, 0, 0.03, 0, M.steel);
+  var dialBody = cyl(gauge, 0.52, 0.12, 0, 1.5, 0, M.bodyDark, "z");
+  var dialFace = new THREE.Mesh(new THREE.CircleGeometry(0.49, 40),
+    new THREE.MeshStandardMaterial({ map: dialTexture(10, "bar"), roughness: 0.4 }));
+  dialFace.position.set(0, 1.5, 0.065); gauge.add(dialFace);
+  var needle = new THREE.Group(); needle.position.set(0, 1.5, 0.085); gauge.add(needle);
+  var needleMesh = box(needle, 0.035, 0.42, 0.015, 0, 0.17, 0, M.valveRed);
+  needleMesh.castShadow = false;
+  cyl(gauge, 0.05, 0.04, 0, 1.5, 0.09, M.bodyDark, "z");
+  /* test pump + hose to the pipework */
+  box(gauge, 0.55, 0.4, 0.4, 0.55, 0.2, 0.25, M.pumpBlue);
+  tube(gauge, [[0.4, 0.45, 0.1], [-0.5, 1.0, -0.9], [-1.4, 2.0, -2.6], [-1.85, 2.8, -3.85]], 0.03, M.cableBlack);
+  onUpdate(function (t) {
+    var p = seg(t, 4.02, 4.18) * (1 - seg(t, 5.0, 5.16));
+    gauge.visible = p > 0.001;
+    gauge.position.x = 4.85 + (1 - ease(p)) * 2.6;
+    var value = 6.2 * easeIO(seg(t, 4.16, 4.5))
+      - 0.35 * seg(t, 4.54, 4.64) * (1 - seg(t, 4.72, 4.84));
+    needle.rotation.z = Math.PI * 0.75 - (value / 10) * Math.PI * 1.5;
+  });
+  /* joint found leaking, highlighted and rectified */
+  var leakRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.035, 10, 30),
+    new THREE.MeshStandardMaterial({ color: 0xf0c25c, emissive: 0xf0a821, emissiveIntensity: 1.6, roughness: 0.4 }));
+  leakRing.rotation.y = Math.PI / 2;
+  leakRing.position.set(3.0, RACK_Y, -1.32);
+  scene.add(leakRing);
+  onUpdate(function (t, dt, elapsed) {
+    var p = seg(t, 4.52, 4.6) * (1 - seg(t, 4.8, 4.9));
+    leakRing.visible = p > 0.01;
+    var s = 1 + Math.sin(elapsed * 6) * 0.1;
+    leakRing.scale.set(s, s, s);
+  });
+  var testWorker = worker(scene, 4.35, 0, 2.95, M.hivis, M.yellow, "forward");
+  testWorker.rotation.y = 2.4;
+  win(testWorker, 4.05, 5.05);
+
+  /* ---------- STAGE 6: orange tray, VSD, panels, BMS, main cables ---------- */
+  var elecGroup = new THREE.Group(); scene.add(elecGroup);
+  function trayRun(x0, z0, x1, z1, y, at) {
+    var len = Math.hypot(x1 - x0, z1 - z0);
+    var g = new THREE.Group();
+    g.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
+    g.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+    elecGroup.add(g);
+    box(g, len, 0.05, 0.42, 0, 0, 0, M.orange);
+    box(g, len, 0.16, 0.04, 0, 0.08, -0.2, M.orange);
+    box(g, len, 0.16, 0.04, 0, 0.08, 0.2, M.orange);
+    for (var i = 0; i < Math.floor(len / 0.55); i++)
+      box(g, 0.07, 0.03, 0.38, -len / 2 + 0.3 + i * 0.55, 0.035, 0, M.orange);
+    register(g, at, new THREE.Vector3(0, 1.7, 0), 0.42);
+    return g;
+  }
+  /* orange tray hugs the wall; short branch to the chiller north end */
+  trayRun(-4.95, -1.55, -4.95, -0.25, 3.35, 5.08);
+  trayRun(-4.95, -1.55, 1.9, -1.55, 3.35, 5.2);
+  trayRun(1.9, -1.55, 4.45, -1.55, 3.35, 5.32);
+  var trayCable1 = tube(elecGroup, [[-4.95, 3.46, -1.5], [1.9, 3.46, -1.5], [4.4, 3.46, -1.5]], 0.045, M.cableBlack);
+  var trayCable2 = tube(elecGroup, [[-4.82, 3.43, -1.42], [-4.82, 3.43, -0.32]], 0.035, M.cableBlack);
+  revealTube(trayCable1.mesh, 5.34, 0.3);
+  revealTube(trayCable2.mesh, 5.42, 0.3);
+  /* cable drops from the wall tray to the pump motors */
+  [2.97, 4.07].forEach(function (cx, i) {
+    var drop = tube(elecGroup, [[cx, 3.35, -1.5], [cx, 2.2, -1.35], [cx, 1.15, -0.2], [cx, 0.95, 0.28]], 0.035, M.cableBlack);
+    revealTube(drop.mesh, 5.5 + i * 0.08, 0.2);
+  });
+  /* ---- indoor electrical room vignette (panels/VSD are NOT outdoors) ----
+     Cutaway shown only during the electrical and power-on stages. */
+  var panelLights = [];
+  var indoor = new THREE.Group(); indoor.position.set(-10.3, 0, 3.1); indoor.rotation.y = 0.62; scene.add(indoor);
+  box(indoor, 4.1, 0.14, 2.5, 0, 0.07, 0, std(0x9aa4a8, 0.9, 0));            // room floor
+  box(indoor, 4.1, 3.1, 0.14, 0, 1.62, -1.18, std(0xe3ded2, 0.92, 0));       // back wall
+  box(indoor, 0.14, 3.1, 2.5, -2.0, 1.62, 0, std(0xd8d2c4, 0.92, 0));        // side wall
+  box(indoor, 3.9, 0.16, 0.5, 0, 2.92, -0.82, M.orange);                     // orange cable ladder
+  box(indoor, 3.9, 0.3, 0.05, 0, 2.98, -0.6, M.orange);
+  function cabinet(x, w) {
+    var g = new THREE.Group(); g.position.set(x, 0.14, -0.82); indoor.add(g);
+    box(g, w || 0.95, 1.95, 0.42, 0, 0.98, 0, std(0xb9c2c8, 0.5, 0.3));
+    box(g, (w || 0.95) - 0.1, 0.06, 0.05, 0, 1.78, 0.22, M.bodyDark);
+    var scr = box(g, 0.34, 0.28, 0.03, 0, 1.38, 0.22,
+      new THREE.MeshStandardMaterial({ color: 0x0a2e33, emissive: 0x14a3b1, emissiveIntensity: 0.06, roughness: 0.3 }));
+    scr.castShadow = false;
+    panelLights.push(scr.material);
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) {
+      var lm = new THREE.MeshStandardMaterial({ color: 0x1c2228, emissive: [0x2fbf71, 0xb23a30, 0xf0c25c, 0x2fbf71][c], emissiveIntensity: 0.04, roughness: 0.4 });
+      var lamp = cyl(g, 0.035, 0.03, -0.27 + c * 0.18, 1.02 - r * 0.22, 0.22, lm, "z");
+      lamp.castShadow = false;
+      panelLights.push(lm);
+    }
+    return g;
+  }
+  cabinet(-1.35); cabinet(-0.28);
+  var vsd = new THREE.Group(); vsd.position.set(0.95, 1.55, -0.95); indoor.add(vsd);
+  box(vsd, 0.72, 1.05, 0.34, -0.42, 0.25, 0, M.bodyDark);                    // VSD drive
+  var vsdScr = box(vsd, 0.3, 0.2, 0.03, -0.42, 0.5, 0.19,
+    new THREE.MeshStandardMaterial({ color: 0x10181e, emissive: 0xf0c25c, emissiveIntensity: 0.05, roughness: 0.3 }));
+  panelLights.push(vsdScr.material);
+  box(vsd, 0.5, 0.62, 0.26, 0.42, 0.42, 0, M.pumpBlue);                      // BMS DDC
+  box(vsd, 0.5, 0.62, 0.26, 0.42, -0.32, 0, M.pumpBlue);
+  box(indoor, 1.7, 0.14, 0.5, 0.95, 0.85, -0.85, M.orange);
+  onUpdate(function (t) {
+    var p = Math.max(seg(t, 5.38, 5.62) * (1 - seg(t, 5.98, 6.12)),
+                     seg(t, 9.55, 9.72) * (1 - seg(t, 10.02, 10.2)));
+    indoor.visible = p > 0.01;
+    indoor.position.y = (1 - ease(p)) * -0.55;
+    var on = seg(t, 9.68, 9.85);
+    panelLights.forEach(function (m, i) {
+      m.emissiveIntensity = 0.05 + on * (i % 4 === 1 ? 0.25 : 1.9);
+    });
+  });
+  /* pump isolators on frames beside the pumps (outdoor, per photos) */
+  [[2.42, -0.95], [4.62, -0.95]].forEach(function (p2, i) {
+    var g = new THREE.Group(); g.position.set(p2[0], PLINTH_TOP, p2[1]); elecGroup.add(g);
+    box(g, 0.08, 1.25, 0.08, -0.22, 0.62, 0, M.galv);
+    box(g, 0.08, 1.25, 0.08, 0.22, 0.62, 0, M.galv);
+    box(g, 0.55, 0.68, 0.3, 0, 1.55, 0, M.yellow);
+    box(g, 0.13, 0.3, 0.09, 0, 1.55, 0.19, M.valveRed);
+    register(g, 5.66 + i * 0.07, new THREE.Vector3(0, 1.6, 0), 0.4);
+  });
+  /* main power cables pulled to the empty chiller north end, coiled waiting */
+  var mainCable = tube(elecGroup, [[-4.95, 3.35, -0.3], [-5.15, 2.6, -0.35], [-5.2, 1.5, -0.45], [-5.05, 0.6, -0.55]], 0.055, M.cableBlack);
+  revealTube(mainCable.mesh, 5.74, 0.24);
+  var cableCoil = new THREE.Group(); cableCoil.position.set(-5.05, 0.32, -0.5); elecGroup.add(cableCoil);
+  for (var ci = 0; ci < 3; ci++) {
+    var loop = new THREE.Mesh(new THREE.TorusGeometry(0.3 - ci * 0.035, 0.045, 10, 32), M.cableBlack);
+    loop.position.y = ci * 0.09; loop.rotation.x = Math.PI / 2; loop.castShadow = true; cableCoil.add(loop);
+  }
+  register(cableCoil, 5.9, new THREE.Vector3(0, 1.3, 0), 0.35);
+  win(cableCoil, 5.9, 8.55);
+  var elecWorker = worker(scene, -3.4, 0, -0.75, M.hivis, M.yellow, "up");
+  elecWorker.rotation.y = 3.0;
+  win(elecWorker, 5.15, 6.05);
+
+  /* ---------- STAGE 7: shutdown tie-in, freezing, blue insulation ---------- */
+  /* final elbow spools weld into the existing risers */
+  var tieA = tube(pipeGroup, [[14.55, RACK_Y, -1.50], [15.0, RACK_Y, -1.55]], 0.13, M.redPipe);
+  var tieB = tube(pipeGroup, [[14.97, RACK_Y, -1.32], [15.42, RACK_Y, -1.52]], 0.13, M.redPipe);
+  var tieC = tube(pipeGroup, [[15.39, DC_Y, -1.14], [15.84, DC_Y, -1.5]], 0.09, M.redPipe);
+  var tieD = tube(pipeGroup, [[15.81, DC_Y, -0.96], [16.26, DC_Y, -1.5]], 0.09, M.redPipe);
+  revealTube(tieA.mesh, 6.34, 0.14);
+  revealTube(tieB.mesh, 6.42, 0.14);
+  revealTube(tieC.mesh, 6.5, 0.12);
+  revealTube(tieD.mesh, 6.56, 0.12);
+  weldFlash(15.0, RACK_Y, -1.45, 6.34, 6.56);
+  weldFlash(15.42, RACK_Y, -1.45, 6.44, 6.66);
+  /* pipe-freezing collar on the live riser */
+  var freeze = new THREE.Group(); freeze.position.set(15.42, 3.35, -1.58); scene.add(freeze);
+  cyl(freeze, 0.24, 0.55, 0, 0, 0, M.frost, "y");
+  cyl(freeze, 0.26, 0.09, 0, 0.3, 0, M.steelLight, "y");
+  cyl(freeze, 0.26, 0.09, 0, -0.3, 0, M.steelLight, "y");
+  tube(freeze, [[0.2, 0.15, 0.1], [0.75, -0.6, 0.55], [0.95, -1.9, 0.8]], 0.035, M.pumpBlue);
+  tube(freeze, [[-0.2, -0.1, 0.1], [-0.7, -0.9, 0.5], [-0.85, -2.1, 0.75]], 0.035, M.cableBlack);
+  var freezeUnit = new THREE.Group(); freezeUnit.position.set(15.42, 0, -0.45); scene.add(freezeUnit);
+  box(freezeUnit, 0.85, 0.75, 0.6, 0, 0.42, 0, M.pumpBlue);
+  box(freezeUnit, 0.7, 0.12, 0.5, 0, 0.86, 0, M.bodyDark);
+  [[-0.32, -0.2], [0.32, -0.2], [-0.32, 0.2], [0.32, 0.2]].forEach(function (p) {
+    cyl(freezeUnit, 0.09, 0.06, p[0], 0.09, p[1], M.bodyDark, "z");
+  });
+  var mistCount = 16, mistPos = new Float32Array(mistCount * 3);
+  var mistGeo = new THREE.BufferGeometry();
+  mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPos, 3));
+  var mistPts = new THREE.Points(mistGeo, new THREE.PointsMaterial({
+    map: flashTex, color: 0xdff4ff, size: 0.42, transparent: true, opacity: 0.42, depthWrite: false
+  }));
+  mistPts.frustumCulled = false; scene.add(mistPts);
+  onUpdate(function (t, dt, elapsed) {
+    var p = seg(t, 6.12, 6.3) * (1 - seg(t, 6.68, 6.86));
+    freeze.visible = freezeUnit.visible = mistPts.visible = p > 0.01;
+    freeze.scale.set(1, Math.max(p, 0.01), 1);
+    freezeUnit.position.z = -0.45 + (1 - ease(p)) * 1.7;
+    if (p > 0.01) {
+      for (var mi = 0; mi < mistCount; mi++) {
+        var age = (elapsed * 0.65 + mi / mistCount) % 1;
+        mistPos[mi * 3] = 15.42 + Math.sin(elapsed * 1.4 + mi * 2.1) * (0.12 + age * 0.25);
+        mistPos[mi * 3 + 1] = 3.45 - age * 1.15;
+        mistPos[mi * 3 + 2] = -1.42 + Math.cos(elapsed * 1.1 + mi) * 0.14 + age * 0.18;
+      }
+      mistGeo.attributes.position.needsUpdate = true;
+    }
+  });
+  var tieWorker = worker(scene, 15.35, 4.55, -0.95, M.vestOrange, M.yellow, "forward");
+  tieWorker.rotation.y = 2.9;
+  win(tieWorker, 6.05, 7.0);
+  /* silver cladding on the long wall runs, blue on drops / risers */
+  var insulGroup = new THREE.Group(); scene.add(insulGroup);
+  var insA = tube(insulGroup, runA_pts.concat([[15.0, RACK_Y, -1.55]]), 0.168, M.silverClad);
+  var insB = tube(insulGroup, runB_pts.concat([[15.42, RACK_Y, -1.52]]), 0.168, M.silverClad);
+  var insC = tube(insulGroup, runC_pts.concat([[15.84, DC_Y, -1.5]]), 0.12, M.silverClad);
+  var insD = tube(insulGroup, runD_pts.concat([[16.26, DC_Y, -1.5]]), 0.12, M.silverClad);
+  revealTube(insA.mesh, 6.58, 0.32);
+  revealTube(insB.mesh, 6.62, 0.32);
+  revealTube(insC.mesh, 6.66, 0.28);
+  revealTube(insD.mesh, 6.7, 0.28);
+  var insDrop1 = tube(insulGroup, [[2.97, 1.58, -0.4], [2.97, 2.45, -0.62], [2.97, RACK_Y, -1.32]], 0.14, M.bluePipe);
+  var insDrop2 = tube(insulGroup, [[4.07, 1.58, -0.4], [4.07, 2.45, -0.62], [4.07, RACK_Y, -1.32]], 0.14, M.bluePipe);
+  revealTube(insDrop1.mesh, 6.72, 0.2);
+  revealTube(insDrop2.mesh, 6.76, 0.2);
+  /* bright-blue cladding on the NEW riser pair (behind middle-south of CH-2,
+     between windows x = -1.3 and x = +2.0) + CH-2 south-end overhead headers */
+  var insRiser1 = tube(insulGroup, [[RISER_X1, RACK_Y, -1.50], [RISER_X1, RACK_Y + 0.12, -1.56], [RISER_X1, 5.5, -1.56], [RISER_X1, 7.75, -1.56], [RISER_X1, 7.82, -1.78]], 0.178, M.bluePipe);
+  var insRiser2 = tube(insulGroup, [[RISER_X2, RACK_Y, -1.32], [RISER_X2, RACK_Y + 0.12, -1.56], [RISER_X2, 5.5, -1.56], [RISER_X2, 7.75, -1.56], [RISER_X2, 7.82, -1.78]], 0.178, M.bluePipe);
+  revealTube(insRiser1.mesh, 6.74, 0.24);
+  revealTube(insRiser2.mesh, 6.78, 0.24);
+  [RISER_X1, RISER_X2].forEach(function (x, i) {
+    var band = cyl(insulGroup, 0.195, 0.12, x, 5.2, -1.56, M.steelLight, "y");
+    register(band, 6.9 + i * 0.03, new THREE.Vector3(0, 0.9, 0), 0.28);
+    var lab = box(insulGroup, 0.14, 0.44, 0.03, x, 6.1, -1.36, M.pumpBlue);
+    lab.castShadow = false;
+    register(lab, 6.92 + i * 0.03, new THREE.Vector3(0, 0.9, 0), 0.28);
+  });
+  var insOverhead = tube(insulGroup, [[2.02, 3.16, 0.56], [3.35, 3.16, 0.42], [4.1, 3.05, -0.55], [4.1, RACK_Y, -1.50]], 0.198, M.bluePipe);
+  revealTube(insOverhead.mesh, 6.8, 0.24);
+  var insBranch = tube(insulGroup, [[2.34, 2.86, 0.18], [3.45, 2.86, 0.05], [4.45, 2.82, -0.68], [4.45, RACK_Y, -1.32]], 0.176, M.bluePipe);
+  revealTube(insBranch.mesh, 6.84, 0.22);
+  /* cladding bands */
+  [[-1.4, -1.50], [0.4, -1.50], [6.2, -1.50], [11.0, -1.50], [-1.4, -1.32], [6.2, -1.32], [11.0, -1.32]].forEach(function (p, i) {
+    var b = cyl(insulGroup, 0.18, 0.08, p[0], RACK_Y, p[1], M.steelLight, "x");
+    register(b, 6.82 + i * 0.02, new THREE.Vector3(0, 0.9, 0), 0.28);
+  });
+  /* flow arrows on the finished pipework */
+  var flowArrows = new THREE.Group(); scene.add(flowArrows);
+  [[-0.2, -1.50, 1], [9.0, -1.50, 1], [-0.2, -1.32, -1], [9.0, -1.32, -1]].forEach(function (p) {
+    var g = new THREE.Group(); g.position.set(p[0], RACK_Y + 0.2, p[1]); flowArrows.add(g);
+    box(g, 0.34, 0.035, 0.09, 0, 0, 0, M.yellow).castShadow = false;
+    var head = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 12), M.yellow);
+    head.rotation.z = p[2] > 0 ? -Math.PI / 2 : Math.PI / 2;
+    head.position.x = p[2] * 0.26; g.add(head);
+  });
+  register(flowArrows, 6.9, new THREE.Vector3(0, 0.8, 0), 0.3);
+
+  /* ---------- the CH-2 chiller (arrives LAST, stage 8) ----------
+     Geometry per detail drawing 55-1791-GZG-05: 6,591 x 2,310 x 2,525 mm
+     (2,250 body + 275 fan section), 5 V-coil bays at ~1,200 pitch,
+     10 fans in 5 pairs, full-width control cabinet at the north end,
+     2 x DN150 grooved evaporator connections low at the south end.
+     Local +x = south, control cabinet at -x. */
+  var CHX = -1.55, CHILLER_FINAL_Y = PLINTH_TOP + 0.06;
+  var chiller = new THREE.Group(); scene.add(chiller);
+  /* base frame: rails 6,607 x 2,163 footprint + cross members */
+  [-0.97, 0.97].forEach(function (z) { box(chiller, 6.59, 0.22, 0.24, 0, 0.11, z, M.steel); });
+  for (var cm = 0; cm < 6; cm++) box(chiller, 0.18, 0.18, 2.1, -2.95 + cm * 1.18, 0.11, 0, M.steel);
+  /* open lower section: evaporator shell low, offset to the wall side */
+  cyl(chiller, 0.34, 3.2, 1.35, 0.68, -0.4, M.bodyDark, "x");
+  cyl(chiller, 0.36, 0.14, 2.92, 0.68, -0.4, M.steel, "x");
+  cyl(chiller, 0.36, 0.14, -0.22, 0.68, -0.4, M.steel, "x");
+  /* copper suction & liquid headers visible through the lower frame (per site photo) */
+  cyl(chiller, 0.055, 5.4, 0.1, 0.54, 0.76, M.copper, "x");
+  cyl(chiller, 0.04, 5.4, 0.1, 0.72, 0.72, M.copper, "x");
+  cyl(chiller, 0.055, 5.4, 0.1, 0.54, -0.76, M.copper, "x");
+  contactShadow(chiller, 7.2, 2.9, 0, 0.012, 0, 0.62);
+  /* compressors 1 and 2 mid-length (~40% / 60%), visible between the legs */
+  [-0.66, 0.66].forEach(function (x) {
+    cyl(chiller, 0.31, 0.95, x, 0.62, 0.42, M.fanBlack, "x");
+    cyl(chiller, 0.2, 0.3, x + 0.6, 0.62, 0.42, M.motorGrey, "x");
+    cyl(chiller, 0.13, 0.72, x - 0.62, 0.66, 0.42, M.steelLight, "y");   // oil separator
+    tube(chiller, [[x - 0.62, 1.0, 0.42], [x - 0.3, 1.12, 0.1], [x + 0.2, 0.95, -0.25]], 0.045, M.copper);
+  });
+  /* leg columns at each bay junction + side rails */
+  [-3.0, -1.8, -0.6, 0.6, 1.8, 3.0].forEach(function (x) {
+    [-1.04, 1.04].forEach(function (z) { box(chiller, 0.17, 1.06, 0.17, x, 0.72, z, M.bodyPaint); });
+  });
+  [-1.06, 1.06].forEach(function (z) { box(chiller, 6.3, 0.14, 0.1, 0, 1.04, z, M.bodyPaint); });
+  function signTexture(text) {
+    var c = document.createElement("canvas"); c.width = 512; c.height = 128;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 128);
+    g.fillStyle = "#1450a0"; g.font = "italic 800 84px 'Segoe UI', Arial, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text, 256, 68);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  var smardtTex = signTexture("SMARDT");
+  /* five V-coil bays: dark coil fins inside the V, triangular side panel
+     with blue SMARDT lettering on BOTH long sides */
+  var bayX = [-2.4, -1.2, 0, 1.2, 2.4];
+  var triShape = new THREE.Shape();
+  triShape.moveTo(-0.59, 2.25); triShape.lineTo(0.59, 2.25); triShape.lineTo(0, 1.06); triShape.closePath();
+  var triGeo = new THREE.ShapeGeometry(triShape);
+  bayX.forEach(function (x) {
+    [-1, 1].forEach(function (side) {
+      var g = new THREE.Group(); g.position.set(x, 1.66, side * 0.57); g.rotation.x = side * -0.62; chiller.add(g);
+      box(g, 1.14, 1.38, 0.1, 0, 0, 0, M.coil);
+      box(g, 1.2, 0.09, 0.14, 0, 0.72, 0, M.steel);
+      var plate = new THREE.Mesh(triGeo, new THREE.MeshStandardMaterial({ color: 0xc9d2d8, roughness: 0.42, metalness: 0.25, side: THREE.DoubleSide }));
+      plate.position.set(x, 0, side * 1.13);
+      if (side < 0) plate.rotation.y = Math.PI;
+      plate.castShadow = true;
+      chiller.add(plate);
+      var logo = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.205),
+        new THREE.MeshStandardMaterial({ map: smardtTex, transparent: true, roughness: 0.5 }));
+      logo.position.set(x, 1.86, side * 1.145);
+      if (side < 0) logo.rotation.y = Math.PI;
+      chiller.add(logo);
+    });
+  });
+  /* fan deck at 2,250 + 10 fans (5 pairs, ~1,050 dia) in the 275 section */
+  box(chiller, 6.59, 0.09, 2.31, 0, 2.25, 0, M.bodyDark);
+  var newRotors = [];
+  bayX.forEach(function (x) {
+    [-0.57, 0.57].forEach(function (z) {
+      var g = new THREE.Group(); g.position.set(x, 2.42, z); chiller.add(g);
+      cyl(g, 0.54, 0.16, 0, -0.06, 0, M.fanBlack, "y");
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.045, 12, 40), M.fanBlack);
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; ring.castShadow = true; g.add(ring);
+      var rotor = new THREE.Group(); rotor.position.y = 0.0; g.add(rotor);
+      cyl(rotor, 0.15, 0.16, 0, 0, 0, M.motorGrey, "y");
+      for (var b = 0; b < 6; b++) {
+        var holder = new THREE.Group(); holder.rotation.y = b * Math.PI / 3; rotor.add(holder);
+        var blade = box(holder, 0.38, 0.02, 0.19, 0.3, 0, 0, M.fanBlack);
+        blade.rotation.x = 0.5;
+      }
+      for (var s2 = 0; s2 < 3; s2++) {
+        var spoke = box(g, 1.04, 0.015, 0.03, 0, 0.1, 0, M.steelLight);
+        spoke.rotation.y = s2 * Math.PI / 3; spoke.castShadow = false;
+      }
+      newRotors.push(rotor);
+    });
+  });
+  /* full-width control cabinet at the north end: doors, SCREEN upper
+     right of the end face, access panels below, cable entry at bottom */
+  box(chiller, 0.44, 1.64, 2.31, -3.08, 1.35, 0, M.bodyPaint);
+  box(chiller, 0.44, 0.52, 2.31, -3.08, 0.27, 0, M.bodyPaint);
+  [-0.39, 0.39].forEach(function (z) { box(chiller, 0.03, 1.56, 0.035, -3.31, 1.35, z, M.bodyDark).castShadow = false; });
+  box(chiller, 0.03, 0.035, 2.2, -3.31, 1.02, 0, M.bodyDark).castShadow = false;
+  [-1.02, -0.28, 0.28, 1.02].forEach(function (z) {
+    box(chiller, 0.05, 0.16, 0.07, -3.32, 1.72, z, M.steelLight).castShadow = false;  // hinges
+    box(chiller, 0.05, 0.16, 0.07, -3.32, 0.72, z, M.steelLight).castShadow = false;
+  });
+  var hmiTex = (function () {
+    var c = document.createElement("canvas"); c.width = 256; c.height = 192;
+    var g = c.getContext("2d");
+    g.fillStyle = "#082028"; g.fillRect(0, 0, 256, 192);
+    g.fillStyle = "#0e7c86"; g.fillRect(0, 0, 256, 36);
+    g.fillStyle = "#eaf6f8"; g.font = "700 20px 'Segoe UI', sans-serif"; g.fillText("SMARDT · CH-2", 16, 25);
+    g.fillStyle = "#48e08a"; g.font = "700 24px monospace"; g.fillText("RUNNING", 16, 76);
+    g.fillStyle = "#bfe8f2"; g.font = "600 20px monospace";
+    g.fillText("CHWS  7.0 C", 16, 118);
+    g.fillText("CHWR 12.0 C", 16, 150);
+    g.fillStyle = "#57c7d4"; g.font = "600 15px sans-serif"; g.fillText("R1234ze · OIL-FREE", 16, 178);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var chScreenMat = new THREE.MeshStandardMaterial({ map: hmiTex, emissiveMap: hmiTex, emissive: 0xffffff, emissiveIntensity: 0.08, roughness: 0.25 });
+  var chScreen = box(chiller, 0.04, 0.44, 0.58, -3.33, 1.82, 0.58, chScreenMat);
+  chScreen.castShadow = false;
+  box(chiller, 0.03, 0.34, 0.5, -3.32, 1.82, -0.58, M.bodyDark).castShadow = false;
+  var chLampMats = [];
+  [0x2fbf71, 0xf0c25c, 0xb23a30].forEach(function (c, i) {
+    var lm = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: c, emissiveIntensity: 0.05, roughness: 0.4 });
+    chLampMats.push(lm);
+    var lamp = cyl(chiller, 0.045, 0.04, -3.33, 1.42, 0.38 + i * 0.2, lm, "x");
+    lamp.castShadow = false;
+  });
+  [-0.55, 0, 0.55].forEach(function (z) {
+    cyl(chiller, 0.055, 0.16, -3.08, 0.06, z, M.cableBlack, "y");   // bottom cable entry glands
+  });
+  /* plain south end panel (upper) + 2 x DN150 grooved connections (low):
+     EVAP OUT upper / EVAP IN lower, offset toward the wall side */
+  box(chiller, 0.14, 1.2, 2.25, 3.22, 1.65, 0, M.bodyPaint);
+  for (var lv = 0; lv < 4; lv++) box(chiller, 0.05, 0.07, 1.7, 3.31, 1.32 + lv * 0.24, 0, M.bodyDark);
+  [[0.83], [0.53]].forEach(function (p) {
+    cyl(chiller, 0.084, 0.34, 3.38, p[0], -0.4, M.steelLight, "x");
+    cyl(chiller, 0.115, 0.06, 3.5, p[0], -0.4, M.steel, "x");       // groove coupling
+  });
+  /* lifting lugs: 4 per side at 1,400 / 3,000 / 4,400 / 5,600 from control end */
+  var lugLocal = [];
+  [-1.895, -0.295, 1.105, 2.305].forEach(function (x) {
+    [-1.06, 1.06].forEach(function (z) {
+      lugLocal.push([x, z]);
+      box(chiller, 0.1, 0.38, 0.08, x, 0.34, z, M.crane);
+    });
+  });
+  /* transport/guiding base frame 7,251 long — ONLY for transportation:
+     shown on lorry / crane / skate, removed once positioned */
+  var transportFrame = new THREE.Group(); chiller.add(transportFrame);
+  var frameMat = std(0x8a6a2e, 0.55, 0.4);
+  frameMat.transparent = true;
+  [-1.1, 1.1].forEach(function (z) { box(transportFrame, 7.25, 0.17, 0.16, 0, 0.05, z, frameMat); });
+  [-3.56, -1.8, 0, 1.8, 3.56].forEach(function (x) { box(transportFrame, 0.16, 0.15, 2.36, x, 0.05, 0, frameMat); });
+  onUpdate(function (t) {
+    var out = seg(t, 8.0, 8.18);   // unbolted and slid out after positioning
+    transportFrame.visible = t >= 7.0 && out < 1;
+    transportFrame.position.z = out * 2.6;
+    frameMat.opacity = 1 - out;
+  });
+
+  /* neoprene pads waiting on the plinth */
+  [-4.35, -1.55, 1.25].forEach(function (x, i) {
+    [-0.85, 0.85].forEach(function (z) {
+      var pad = box(scene, 0.52, 0.06, 0.42, x, PLINTH_TOP + 0.03, z, M.neoprene);
+      register(pad, 7.04 + i * 0.03, new THREE.Vector3(0, 0.7, 0), 0.3);
+    });
+  });
+
+  /* tarp (green on the lorry, blue for the night skate, off at reveal) */
+  function tarpTexture() {
+    var c = document.createElement("canvas"); c.width = c.height = 128;
+    var g = c.getContext("2d");
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "rgba(0,0,0,.13)";
+    for (var i = 0; i < 128; i += 32) g.fillRect(i, 0, 15, 128);
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 1.6);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  var tarpMat = new THREE.MeshStandardMaterial({ map: tarpTexture(), color: 0x2e6b46, roughness: 0.85, transparent: true });
+  var tarp = new THREE.Group(); scene.add(tarp);
+  box(tarp, 7.55, 2.72, 2.62, 0, 1.36, 0, tarpMat);
+  box(tarp, 7.59, 0.1, 2.66, 0, 0.32, 0, tarpMat);
+  var TARP_GREEN = new THREE.Color(0x2e6b46), TARP_BLUE = new THREE.Color(0x2456a6);
+
+  /* chiller transport path: lorry -> crane lift -> set down -> skate in */
+  function chillerPosAt(t) {
+    if (t < 7.32) {
+      var ax = lerp(17, 3.4, easeIO(seg(t, 7.02, 7.2)));
+      return new THREE.Vector3(ax, 1.28, 4.6);
+    }
+    if (t < 7.48) return new THREE.Vector3(3.4, lerp(1.28, 3.35, easeIO(seg(t, 7.32, 7.48))), 4.6);
+    if (t < 7.62) {
+      var p = easeIO(seg(t, 7.48, 7.62));
+      return new THREE.Vector3(lerp(3.4, 2.2, p), 3.35 + Math.sin(p * Math.PI) * 0.22, lerp(4.6, 2.7, p));
+    }
+    if (t < 7.76) return new THREE.Vector3(2.2, lerp(3.35, 0.34, easeIO(seg(t, 7.62, 7.74))), 2.7);
+    if (t < 7.89) {
+      var pw = easeIO(seg(t, 7.76, 7.89));
+      return new THREE.Vector3(lerp(2.2, CHX, pw), lerp(0.34, 0.3, pw), 2.7);
+    }
+    if (t < 8.0) {
+      var pn = easeIO(seg(t, 7.89, 7.99));
+      return new THREE.Vector3(CHX, lerp(0.3, CHILLER_FINAL_Y, pn) + Math.sin(pn * Math.PI) * 0.045, lerp(2.7, 0, pn));
+    }
+    return new THREE.Vector3(CHX, CHILLER_FINAL_Y, 0);
+  }
+  onUpdate(function (t) {
+    var pos = chillerPosAt(t);
+    chiller.visible = t >= 7.0;
+    chiller.position.copy(pos);
+    /* tarp follows until the reveal, then lifts away */
+    var off = easeIO(seg(t, 8.06, 8.4));
+    tarp.visible = t >= 7.0 && t < 8.46;
+    tarp.position.set(pos.x - off * 1.7, pos.y + off * 2.7, pos.z + off * 0.7);
+    tarp.rotation.z = off * 0.16;
+    tarpMat.opacity = 1 - seg(t, 8.26, 8.45);
+    tarpMat.color.copy(TARP_GREEN).lerp(TARP_BLUE, seg(t, 7.64, 7.74));
+  });
+
+  /* lorry */
+  var lorry = new THREE.Group(); scene.add(lorry);
+  box(lorry, 8.8, 0.18, 2.5, 0, 1.16, 0, M.steel);                          // flat bed
+  box(lorry, 8.2, 0.34, 1.7, 0, 0.88, 0, M.bodyDark);                       // chassis
+  box(lorry, 8.8, 0.3, 0.06, 0, 1.4, -1.24, M.galv);
+  box(lorry, 8.8, 0.3, 0.06, 0, 1.4, 1.24, M.galv);
+  var cab = new THREE.Group(); cab.position.set(-5.45, 0, 0); lorry.add(cab);
+  box(cab, 1.9, 1.15, 2.4, 0, 1.05, 0, std(0xe8ecee, 0.4, 0.3));
+  box(cab, 1.75, 1.15, 2.3, 0.05, 2.18, 0, std(0xe8ecee, 0.4, 0.3));
+  var shield = box(cab, 0.06, 0.85, 2.0, -0.86, 2.25, 0, winMat); shield.castShadow = false;
+  box(cab, 0.5, 0.35, 2.42, -0.75, 0.62, 0, M.bodyDark);
+  var lorryWheels = [];
+  [[-5.6], [-1.6], [2.3], [3.5]].forEach(function (p) {
+    [-1.08, 1.08].forEach(function (z) {
+      var wg = new THREE.Group(); wg.position.set(p[0], 0.48, z); lorry.add(wg);
+      cyl(wg, 0.48, 0.34, 0, 0, 0, M.cableBlack, "z");
+      cyl(wg, 0.2, 0.36, 0, 0, 0, M.steelLight, "z");
+      box(wg, 0.32, 0.05, 0.37, 0, 0, 0, M.bodyDark).castShadow = false;
+      lorryWheels.push(wg);
+    });
+  });
+  var headLightMat = new THREE.MeshStandardMaterial({ color: 0xfff3d4, emissive: 0xffe4a8, emissiveIntensity: 2.2, roughness: 0.2 });
+  box(lorry, 0.08, 0.22, 0.34, -6.42, 0.92, -0.78, headLightMat).castShadow = false;
+  box(lorry, 0.08, 0.22, 0.34, -6.42, 0.92, 0.78, headLightMat).castShadow = false;
+  box(lorry, 0.1, 0.22, 0.5, 4.42, 0.95, -0.85, M.valveRed);
+  box(lorry, 0.1, 0.22, 0.5, 4.42, 0.95, 0.85, M.valveRed);
+  contactShadow(lorry, 11.2, 3.0, -0.6, 0.015, 0, 0.55);
+  onUpdate(function (t) {
+    lorry.visible = t >= 7.0 && t < 7.96;
+    var arrive = easeIO(seg(t, 7.02, 7.2));
+    var leave = easeIO(seg(t, 7.76, 7.95));
+    var lx = lerp(17, 3.4, arrive) - leave * 21;
+    lorry.position.set(lx, 0, 4.6);
+    var rot = -lx / 0.48;
+    for (var wi = 0; wi < lorryWheels.length; wi++) lorryWheels[wi].rotation.z = rot;
+  });
+
+  /* mobile crane */
+  var crane = new THREE.Group(); scene.add(crane);
+  box(crane, 7.0, 0.55, 2.5, 0, 0.85, 0, M.crane);
+  box(crane, 1.8, 1.5, 2.35, -2.9, 1.55, 0, std(0xe8ecee, 0.4, 0.3));
+  var craneShield = box(crane, 0.06, 0.8, 1.9, -3.82, 1.75, 0, winMat); craneShield.castShadow = false;
+  var craneWheels = [];
+  [[-2.6], [-0.6], [1.6], [2.9]].forEach(function (p) {
+    [-1.08, 1.08].forEach(function (z) {
+      var wg = new THREE.Group(); wg.position.set(p[0], 0.48, z); crane.add(wg);
+      cyl(wg, 0.48, 0.34, 0, 0, 0, M.cableBlack, "z");
+      cyl(wg, 0.2, 0.36, 0, 0, 0, M.steelLight, "z");
+      box(wg, 0.32, 0.05, 0.37, 0, 0, 0, M.bodyDark).castShadow = false;
+      craneWheels.push(wg);
+    });
+  });
+  var craneBeaconMat = new THREE.MeshStandardMaterial({ color: 0xffaa1d, emissive: 0xff9400, emissiveIntensity: 1.5, roughness: 0.25 });
+  cyl(crane, 0.11, 0.22, -2.9, 2.42, 0, craneBeaconMat, "y").castShadow = false;
+  contactShadow(crane, 8.2, 3.2, 0, 0.015, 0, 0.55);
+  [[-1.9], [1.9]].forEach(function (p) {                                    // outriggers
+    box(crane, 0.22, 0.18, 4.6, p[0], 0.55, 0, M.crane);
+    cyl(crane, 0.3, 0.08, p[0], 0.04, -2.25, M.steel, "y");
+    cyl(crane, 0.3, 0.08, p[0], 0.04, 2.25, M.steel, "y");
+    cyl(crane, 0.06, 0.55, p[0], 0.3, -2.25, M.steelLight, "y");
+    cyl(crane, 0.06, 0.55, p[0], 0.3, 2.25, M.steelLight, "y");
+  });
+  var craneUpper = new THREE.Group(); craneUpper.position.set(-2.0, 1.35, 0); crane.add(craneUpper);
+  cyl(craneUpper, 0.85, 0.4, 0, 0.2, 0, M.bodyDark, "y");
+  box(craneUpper, 1.7, 1.15, 1.5, -0.55, 0.95, 0, M.crane);
+  box(craneUpper, 0.9, 1.0, 0.85, 0.35, 0.9, 0.72, M.bodyDark);             // operator cab
+  var boomGroup = new THREE.Group(); boomGroup.position.set(0.45, 1.15, 0); craneUpper.add(boomGroup);
+  box(boomGroup, 4.2, 0.5, 0.44, 2.1, 0, 0, M.crane);
+  box(boomGroup, 3.4, 0.4, 0.36, 5.4, 0, 0, M.crane);
+  box(boomGroup, 2.6, 0.3, 0.28, 7.9, 0, 0, M.crane);
+  var hookBlock = box(scene, 0.34, 0.55, 0.24, 0, -10, 0, M.bodyDark);
+  /* 2 spreader bars (per detail drawing lifting diagram), slings from
+     hook to bar ends, then down to all 8 base-rail lifting lugs */
+  var spreaderBars = [box(scene, 4.9, 0.15, 0.15, 0, -10, 0, M.crane),
+                      box(scene, 4.9, 0.15, 0.15, 0, -10, 0, M.crane)];
+  var slingMat = new THREE.LineBasicMaterial({ color: 0xf0c25c });
+  var slingGeo = new THREE.BufferGeometry();
+  var slingPos = new Float32Array(13 * 2 * 3);
+  slingGeo.setAttribute("position", new THREE.BufferAttribute(slingPos, 3));
+  var slings = new THREE.LineSegments(slingGeo, slingMat);
+  slings.frustumCulled = false;
+  scene.add(slings);
+  onUpdate(function (t) {
+    crane.visible = t >= 7.0 && t < 7.96;
+    var arrive = easeIO(seg(t, 7.0, 7.14));
+    var leave = easeIO(seg(t, 7.8, 7.95));
+    var carrierX = lerp(17.5, 11.0, arrive) + leave * 9;
+    crane.position.set(carrierX, 0, 4.6);
+    var cRot = -carrierX / 0.48;
+    for (var cwi = 0; cwi < craneWheels.length; cwi++) craneWheels[cwi].rotation.z = cRot;
+    craneBeaconMat.emissiveIntensity = 0.8 + 2.4 * (0.5 + 0.5 * Math.sin(performance.now() * 0.008));
+    var pos = chillerPosAt(t);
+    /* hook: descends to the load, carries it, then rises clear */
+    var hookPos;
+    if (t < 7.32) hookPos = new THREE.Vector3(3.4, lerp(6.6, 4.83, easeIO(seg(t, 7.16, 7.32))), 4.6);
+    else if (t < 7.74) hookPos = new THREE.Vector3(pos.x + 0.2, pos.y + 3.55, pos.z);
+    else hookPos = new THREE.Vector3(lerp(2.4, 5.6, easeIO(seg(t, 7.74, 7.9))),
+                                     lerp(3.89, 7.2, easeIO(seg(t, 7.74, 7.9))), lerp(2.7, 4.4, easeIO(seg(t, 7.74, 7.9))));
+    hookBlock.visible = crane.visible;
+    hookBlock.position.copy(hookPos);
+    var pivot = new THREE.Vector3(carrierX - 2.0 + 0.45, 1.35 + 1.15, 4.6);
+    var dx = hookPos.x - pivot.x, dz = hookPos.z - pivot.z;
+    var dist = Math.max(Math.hypot(dx, dz), 0.6);
+    craneUpper.rotation.y = -Math.atan2(dz, dx);
+    var elev = Math.acos(Math.min(dist / 9.2, 1));
+    boomGroup.rotation.z = Math.max(elev, 0.42);
+    var tip = new THREE.Vector3(
+      pivot.x + Math.cos(boomGroup.rotation.z) * 9.2 * (dx / dist),
+      pivot.y + Math.sin(boomGroup.rotation.z) * 9.2,
+      pivot.z + Math.cos(boomGroup.rotation.z) * 9.2 * (dz / dist));
+    slings.visible = crane.visible && t >= 7.24 && t < 7.78;
+    spreaderBars.forEach(function (bar, bi) {
+      bar.visible = slings.visible;
+      if (bar.visible) bar.position.set(pos.x + 0.2, pos.y + 3.02, pos.z + (bi ? 1.06 : -1.06));
+    });
+    if (slings.visible) {
+      var n = 0;
+      function line(ax, ay, az, bx, by, bz) {
+        slingPos[n++] = ax; slingPos[n++] = ay; slingPos[n++] = az;
+        slingPos[n++] = bx; slingPos[n++] = by; slingPos[n++] = bz;
+      }
+      /* hook down to the four spreader-bar ends */
+      [-2.25, 2.25].forEach(function (dx) {
+        [-1.06, 1.06].forEach(function (dz) {
+          line(hookPos.x, hookPos.y - 0.28, hookPos.z, pos.x + 0.2 + dx, pos.y + 3.1, pos.z + dz);
+        });
+      });
+      /* bars down to all 8 lifting lugs (4 per side), unit kept level */
+      lugLocal.forEach(function (lug) {
+        line(pos.x + lug[0], pos.y + 3.02, pos.z + lug[1],
+             pos.x + lug[0], pos.y + 0.5, pos.z + lug[1]);
+      });
+      line(tip.x, tip.y, tip.z, hookPos.x, hookPos.y + 0.28, hookPos.z);
+      slingGeo.attributes.position.needsUpdate = true;
+    }
+  });
+
+  /* rollers + steel plates for the skate */
+  var skateRollers = new THREE.Group(); scene.add(skateRollers);
+  [[-2.6, -0.85], [2.6, -0.85], [-2.6, 0.85], [2.6, 0.85]].forEach(function (p) {
+    cyl(skateRollers, 0.13, 0.55, p[0], 0, p[1], M.steelLight, "z");
+  });
+  var plates = [];
+  [[2.2, 2.7, 0], [1.26, 2.7, 0], [0.32, 2.7, 0], [-0.62, 2.7, 0], [CHX, 2.7, 0],
+   [CHX, 1.85, 1], [CHX, 0.95, 1], [CHX, 0.1, 1]].forEach(function (p, i) {
+    var g = new THREE.Group(); g.position.set(p[0], 0.03, p[1]); scene.add(g);
+    if (p[2]) box(g, 0.55, 0.05, 1.7, 0, 0, 0, M.steel);
+    else box(g, 1.7, 0.05, 0.55, 0, 0, 0, M.steel);
+    box(g, 0.5, 0.09, 0.5, 0, -0.02, 0, M.wood);
+    plates.push({ g: g, dist: i < 5 ? (2.2 - p[0]) : 3.75 + (2.7 - p[1]), z: p[1] });
+  });
+  onUpdate(function (t) {
+    var pos = chillerPosAt(t);
+    skateRollers.visible = t >= 7.6 && t < 8.14;
+    skateRollers.position.set(pos.x, pos.y - 0.15, pos.z);
+    skateRollers.rotation.y = seg(t, 7.89, 7.96) * Math.PI / 2;
+    var travelled = easeIO(seg(t, 7.76, 7.89)) * 3.75 + easeIO(seg(t, 7.89, 7.99)) * 2.7;
+    plates.forEach(function (pl) {
+      pl.g.visible = t >= 7.52 && t < 8.26 && pl.dist < travelled + 2.6;
+      pl.g.position.z = pl.z + seg(t, 8.06, 8.24) * 2.4;
+    });
+  });
+  /* skating crew + lifting supervisor */
+  var skateCrew = [];
+  [[3.65, -0.75], [3.65, 0.75], [0.4, 1.62], [-1.6, 1.62]].forEach(function (off) {
+    var w = worker(scene, 0, 0, 0, M.hivis, M.yellow, "forward");
+    skateCrew.push({ w: w, off: off });
+  });
+  var supervisor = worker(scene, 0, 0, 0, M.vestRed, std(0xf2f2f2, 0.6, 0), "forward");
+  var wand = cyl(supervisor, 0.028, 0.42, 0.3, 1.32, 0.42, new THREE.MeshStandardMaterial({
+    color: 0xff5a2e, emissive: 0xff3c14, emissiveIntensity: 2.2, roughness: 0.4 }), "y");
+  wand.rotation.x = 0.7; wand.castShadow = false;
+  onUpdate(function (t, dt, elapsed) {
+    var pos = chillerPosAt(t);
+    var show = t >= 7.66 && t < 8.04;
+    var groundY = pos.z > 1.35 ? 0 : PLINTH_TOP;
+    skateCrew.forEach(function (c, i) {
+      c.w.visible = show;
+      if (!show) return;
+      var moving = (t > 7.75 && t < 7.99) ? 1 : 0;
+      var bob = Math.abs(Math.sin(elapsed * 5.2 + i * 1.7)) * 0.035 * moving;
+      c.w.position.set(pos.x + c.off[0], groundY + bob, pos.z + c.off[1]);
+      c.w.rotation.y = c.off[1] > 1.4 ? Math.PI : -Math.PI / 2;
+      if (c.w.userData && c.w.userData.legs) {
+        var stride = Math.sin(elapsed * 5.2 + i * 1.7) * 0.42 * moving;
+        c.w.userData.legs[0].rotation.x = stride;
+        c.w.userData.legs[1].rotation.x = -stride;
+      }
+    });
+    supervisor.visible = show;
+    if (show) {
+      supervisor.position.set(pos.x - 4.35, groundY, pos.z + 1.75);
+      supervisor.rotation.y = Math.PI / 2.4;
+    }
+  });
+
+  /* floodlights + day/night lighting */
+  var floodHeads = [];
+  var floodSpots = [];
+  [[-4.9, 3.1], [3.9, 3.55]].forEach(function (p) {
+    var g = new THREE.Group(); g.position.set(p[0], 0, p[1]); scene.add(g);
+    cyl(g, 0.035, 2.5, 0, 1.25, 0, M.steel, "y");
+    [[-0.55, 0.3], [0.55, 0.3], [0, -0.6]].forEach(function (leg) {
+      var l = cyl(g, 0.025, 1.5, leg[0] / 2, 0.55, leg[1] / 2, M.steel, "y");
+      l.rotation.z = leg[0] * 0.62; l.rotation.x = -leg[1] * 0.62;
+    });
+    var headMat = new THREE.MeshStandardMaterial({ color: 0x2c343c, emissive: 0xfff3d0, emissiveIntensity: 0.05, roughness: 0.4 });
+    var head = box(g, 0.62, 0.34, 0.14, 0, 2.62, 0, headMat);
+    head.rotation.x = -0.35;
+    floodHeads.push(headMat);
+    var spot = new THREE.SpotLight(0xffe9c4, 0, 34, 0.62, 0.55, 1.5);
+    spot.position.set(p[0], 2.62, p[1]);
+    scene.add(spot); scene.add(spot.target);
+    floodSpots.push(spot);
+    win(g, 7.42, 8.34);
+  });
+  onUpdate(function (t) {
+    var nf = seg(t, 7.04, 7.4) * (1 - seg(t, 8.02, 8.42));   // night factor
+    sun.intensity = lerp(2.45, 0.28, nf);
+    hemi.intensity = lerp(0.85, 0.32, nf);
+    rim.intensity = lerp(0.65, 0.25, nf);
+    if ("environmentIntensity" in scene) scene.environmentIntensity = lerp(0.85, 0.22, nf);
+    if (skyNightMat) skyNightMat.opacity = nf;
+    scene.background.copy(DAY_BG).lerp(NIGHT_BG, nf);
+    scene.fog.color.copy(scene.background);
+    var pos = chillerPosAt(t);
+    floodSpots.forEach(function (s) {
+      s.intensity = nf * 520;
+      s.target.position.copy(pos);
+    });
+    floodHeads.forEach(function (m) { m.emissiveIntensity = 0.05 + nf * 3.2; });
+  });
+
+  /* ---------- STAGE 9: connection spools + water charge ---------- */
+  /* Vertical blue-insulated risers at CH-2 south end connecting the low
+     evaporator nozzles up into the overhead CHWS/CHWR headers (per 13.jpg) */
+  var chVert1 = tube(pipeGroup, [[1.85, 0.92, 0.18], [2.02, 0.92, 0.56], [2.02, 3.16, 0.56]], 0.145, M.redPipe);
+  var chVert2 = tube(pipeGroup, [[1.85, 0.62, -0.18], [2.34, 0.62, 0.18], [2.34, 2.86, 0.18]], 0.135, M.redPipe);
+  revealTube(chVert1.mesh, 8.34, 0.22);
+  revealTube(chVert2.mesh, 8.42, 0.22);
+  var conn1 = tube(pipeGroup, [[2.1, 1.1, -1.05], [2.16, 1.04, -0.4], [1.98, 1.04, -0.4]], 0.115, M.redPipe);
+  var conn2 = tube(pipeGroup, [[2.45, 0.8, -1.1], [2.4, 0.74, -0.4], [1.98, 0.74, -0.4]], 0.115, M.redPipe);
+  revealTube(conn1.mesh, 8.36, 0.18);
+  revealTube(conn2.mesh, 8.46, 0.18);
+  weldFlash(2.02, 1.04, 0.45, 8.5, 8.66);
+  var insChVert1 = tube(insulGroup, [[1.85, 0.92, 0.18], [2.02, 0.92, 0.56], [2.02, 3.16, 0.56]], 0.185, M.bluePipe);
+  var insChVert2 = tube(insulGroup, [[1.85, 0.62, -0.18], [2.34, 0.62, 0.18], [2.34, 2.86, 0.18]], 0.172, M.bluePipe);
+  revealTube(insChVert1.mesh, 8.62, 0.2);
+  revealTube(insChVert2.mesh, 8.68, 0.2);
+  var insConn1 = tube(insulGroup, [[2.1, 1.1, -1.05], [2.16, 1.04, -0.4], [2.04, 1.04, -0.4]], 0.145, M.bluePipe);
+  var insConn2 = tube(insulGroup, [[2.45, 0.8, -1.1], [2.4, 0.74, -0.4], [2.04, 0.74, -0.4]], 0.145, M.bluePipe);
+  var insBranch1 = tube(insulGroup, [[2.1, RACK_Y, -1.32], [2.1, 1.55, -1.32], [2.1, 1.12, -1.05]], 0.145, M.bluePipe);
+  var insBranch2 = tube(insulGroup, [[2.45, RACK_Y, -1.50], [2.45, 1.3, -1.50], [2.45, 0.82, -1.1]], 0.145, M.bluePipe);
+  revealTube(insBranch1.mesh, 6.8, 0.18);
+  revealTube(insBranch2.mesh, 6.84, 0.18);
+  revealTube(insConn1.mesh, 8.64, 0.18);
+  revealTube(insConn2.mesh, 8.7, 0.18);
+  /* power cable from the coil into the chiller end */
+  var chCable = tube(elecGroup, [[-5.05, 0.6, -0.5], [-5.18, 0.95, -0.1], [-5.16, 1.18, 0.45]], 0.055, M.cableBlack);
+  revealTube(chCable.mesh, 8.48, 0.2);
+  var connWorker = worker(scene, 2.85, PLINTH_TOP, 1.25, M.vestOrange, M.yellow, "forward");
+  connWorker.rotation.y = -2.5;
+  win(connWorker, 8.25, 9.05);
+
+  /* ---------- STAGE 10: T&C vignettes ---------- */
+  /* nitrogen holding-charge check */
+  var n2 = new THREE.Group(); n2.position.set(2.55, PLINTH_TOP, 1.15); scene.add(n2);
+  cyl(n2, 0.17, 1.35, 0, 0.68, 0, std(0x2e4a3a, 0.45, 0.4), "y");
+  cyl(n2, 0.17, 0.16, 0, 1.42, 0, std(0x2e4a3a, 0.45, 0.4), "y", 0.07);
+  cyl(n2, 0.045, 0.16, 0, 1.56, 0, M.steelLight, "y");
+  var n2Dial = cyl(n2, 0.11, 0.05, 0.13, 1.56, 0.1, M.bodyDark, "z");
+  tube(n2, [[0.05, 1.5, 0.05], [-0.35, 1.35, -0.35], [-0.62, 1.18, -0.62]], 0.025, M.cableBlack);
+  propMove(n2, 1.15, 9.04, 9.16, 9.3, 9.42, 2.4);
+  /* vacuum pump cart + micron gauge */
+  var vacCart = new THREE.Group(); vacCart.position.set(-0.4, 0, 2.15); scene.add(vacCart);
+  box(vacCart, 1.15, 0.07, 0.75, 0, 0.3, 0, M.galv);
+  [[-0.48, -0.3], [0.48, -0.3], [-0.48, 0.3], [0.48, 0.3]].forEach(function (p) {
+    cyl(vacCart, 0.09, 0.06, p[0], 0.1, p[1], M.bodyDark, "z");
+  });
+  cyl(vacCart, 0.03, 0.85, 0.62, 0.72, -0.3, M.steelLight, "y");
+  cyl(vacCart, 0.03, 0.85, 0.62, 0.72, 0.3, M.steelLight, "y");
+  box(vacCart, 0.05, 0.05, 0.66, 0.62, 1.14, 0, M.steelLight);
+  box(vacCart, 0.52, 0.42, 0.42, -0.12, 0.55, 0, M.bodyDark);              // vacuum pump
+  cyl(vacCart, 0.17, 0.34, 0.32, 0.52, 0, M.pumpBlue, "x");                // motor
+  tube(vacCart, [[-0.2, 0.8, -0.1], [-0.5, 1.25, -0.7], [-0.7, 1.15, -1.55]], 0.04, M.cableBlack);
+  var micronCanvas = document.createElement("canvas");
+  micronCanvas.width = 256; micronCanvas.height = 112;
+  var micronTex = new THREE.CanvasTexture(micronCanvas);
+  micronTex.colorSpace = THREE.SRGBColorSpace;
+  var micronBox = new THREE.Group(); micronBox.position.set(-0.28, 0.95, 0.28); micronBox.rotation.x = -0.35; vacCart.add(micronBox);
+  box(micronBox, 0.52, 0.26, 0.09, 0, 0, 0, M.pumpBlue);
+  var micronFace = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.2),
+    new THREE.MeshStandardMaterial({ map: micronTex, roughness: 0.35, emissive: 0xffffff, emissiveMap: micronTex, emissiveIntensity: 0.55 }));
+  micronFace.position.z = 0.05; micronBox.add(micronFace);
+  var lastMicron = -1;
+  function drawMicron(v) {
+    if (v === lastMicron) return;
+    lastMicron = v;
+    var g = micronCanvas.getContext("2d");
+    g.fillStyle = "#10181e"; g.fillRect(0, 0, 256, 112);
+    g.fillStyle = "#7fe3f2"; g.font = "700 58px 'Segoe UI', monospace"; g.textAlign = "center";
+    g.fillText(String(v), 128, 62);
+    g.font = "600 24px 'Segoe UI', sans-serif"; g.fillStyle = "#b9c8d2";
+    g.fillText("micron", 128, 96);
+    micronTex.needsUpdate = true;
+  }
+  drawMicron(760000);
+  propMove(vacCart, 2.15, 9.3, 9.42, 9.72, 9.84, 2.6);
+  onUpdate(function (t) {
+    if (t < 9.3 || t > 9.9) return;
+    var v;
+    if (t < 9.62) {
+      var p = seg(t, 9.4, 9.62);
+      v = Math.round(294 + 40000 * Math.pow(1 - p, 3));
+    } else {
+      v = Math.round(lerp(294, 350, seg(t, 9.62, 9.78)));
+    }
+    drawMicron(v);
+  });
+  var vacWorker = worker(scene, 0.55, 0, 2.5, M.hivis, M.yellow, "forward");
+  vacWorker.rotation.y = 2.9;
+  win(vacWorker, 9.32, 9.82);
+  /* R1234ze charging cylinders */
+  var refCyls = new THREE.Group(); refCyls.position.set(-2.9, 0, 2.2); scene.add(refCyls);
+  [-0.55, 0, 0.55].forEach(function (x, i) {
+    cyl(refCyls, 0.21, 1.5, x, 0.75, (i % 2) * 0.18, std(0xb8b0a4, 0.55, 0.35), "y");
+    cyl(refCyls, 0.21, 0.18, x, 1.58, (i % 2) * 0.18, std(0xb8b0a4, 0.55, 0.35), "y", 0.08);
+    cyl(refCyls, 0.05, 0.14, x, 1.73, (i % 2) * 0.18, M.valveRed, "y");
+  });
+  tube(refCyls, [[0, 1.72, 0.1], [0.5, 1.5, -0.7], [0.85, 1.1, -1.5]], 0.028, M.cableBlack);
+  propMove(refCyls, 2.2, 9.52, 9.64, 9.94, 10.08, 2.6);
+  /* LEW mega test at the indoor panel (vignette) */
+  var lewKit = new THREE.Group(); lewKit.position.set(-8.9, 0, 4.6); lewKit.rotation.y = 0.62; scene.add(lewKit);
+  box(lewKit, 0.46, 0.34, 0.3, 0, 0.2, 0, std(0x1f7a7a, 0.5, 0.3));
+  var lewScr = box(lewKit, 0.3, 0.18, 0.03, 0, 0.28, 0.16,
+    new THREE.MeshStandardMaterial({ color: 0x0a2e33, emissive: 0x7fe3f2, emissiveIntensity: 1.4, roughness: 0.3 }));
+  lewScr.castShadow = false;
+  tube(lewKit, [[0.15, 0.35, -0.1], [0.3, 0.9, -0.55], [0.25, 1.5, -0.85]], 0.02, M.valveRed);
+  tube(lewKit, [[-0.15, 0.35, -0.1], [-0.35, 0.85, -0.55], [-0.3, 1.45, -0.85]], 0.02, M.cableBlack);
+  propMove(lewKit, 4.6, 9.62, 9.72, 9.9, 10.0, 1.9);
+  var lewWorker = worker(scene, -8.35, 0, 4.35, M.hivis, std(0xf2f2f2, 0.6, 0), "forward");
+  lewWorker.rotation.y = 3.1;
+  win(lewWorker, 9.62, 9.98);
+  /* fans spin up, panel live, at power turn-on */
+  var fanSpeed = 0;
+  onUpdate(function (t, dt) {
+    var target = seg(t, 9.78, 9.98) * 7.5;
+    fanSpeed += (target - fanSpeed) * Math.min(1, dt * 1.8);
+    if (Math.abs(target - fanSpeed) < 0.01) fanSpeed = target;
+    for (var i = 0; i < newRotors.length; i++)
+      newRotors[i].rotation.y += fanSpeed * dt * (i % 2 ? 1 : -1);
+    var on = seg(t, 9.68, 9.85);
+    chScreenMat.emissiveIntensity = 0.06 + on * 1.25;
+    chLampMats[0].emissiveIntensity = 0.05 + on * 2.2;
+    chLampMats[1].emissiveIntensity = 0.05 + (t > 8.5 && on < 0.9 ? 1.3 : 0);
+    chLampMats[2].emissiveIntensity = 0.05;
+  });
+  /* airflow particles above the fan deck */
+  var P_COUNT = 240;
+  var pGeo = new THREE.BufferGeometry();
+  var pPos = new Float32Array(P_COUNT * 3);
+  var pSeed = [];
+  for (var pi = 0; pi < P_COUNT; pi++)
+    pSeed.push({ fan: pi % 10, a: Math.random() * Math.PI * 2, r: Math.random() * 0.36, h: Math.random() * 2.6, sp: 0.7 + Math.random() * 0.7 });
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  var airTexC = document.createElement("canvas"); airTexC.width = airTexC.height = 64;
+  var ag = airTexC.getContext("2d");
+  var agrad = ag.createRadialGradient(32, 32, 2, 32, 32, 30);
+  agrad.addColorStop(0, "rgba(190,240,248,1)"); agrad.addColorStop(1, "rgba(190,240,248,0)");
+  ag.fillStyle = agrad; ag.fillRect(0, 0, 64, 64);
+  var pMat = new THREE.PointsMaterial({ size: 0.11, map: new THREE.CanvasTexture(airTexC), transparent: true, opacity: 0, depthWrite: false, color: 0x9fe0ea });
+  var particles = new THREE.Points(pGeo, pMat);
+  particles.frustumCulled = false;
+  scene.add(particles);
+  var fanXZ = [];
+  bayX.forEach(function (x) { [-0.57, 0.57].forEach(function (z) { fanXZ.push([x + CHX, z]); }); });
+  onUpdate(function (t, dt, elapsed) {
+    var tc = seg(t, 9.82, 10.0);
+    pMat.opacity = tc * 0.34;
+    particles.visible = tc > 0.02;
+    if (!particles.visible) return;
+    for (var i = 0; i < P_COUNT; i++) {
+      var sd = pSeed[i];
+      var h = (sd.h + elapsed * sd.sp * (0.4 + tc)) % 2.6;
+      var ang = sd.a + elapsed * 0.9;
+      pPos[i * 3] = fanXZ[sd.fan][0] + Math.cos(ang) * sd.r * (1 + h * 0.35);
+      pPos[i * 3 + 1] = CHILLER_FINAL_Y + 2.58 + h;
+      pPos[i * 3 + 2] = fanXZ[sd.fan][1] + Math.sin(ang) * sd.r * (1 + h * 0.35);
+    }
+    pGeo.attributes.position.needsUpdate = true;
+  });
+  /* chilled-water flow pulses (from water charge onwards) */
+  var pulses = [];
+  [insA.curve, insB.curve].forEach(function (curve, ci) {
+    for (var k = 0; k < 5; k++) {
+      var s = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12),
+        new THREE.MeshStandardMaterial({ color: 0x1b6f8f, emissive: 0x2fb9d8, emissiveIntensity: 1.6, roughness: 0.3 }));
+      s.visible = false; scene.add(s);
+      pulses.push({ mesh: s, curve: curve, off: k / 5 + ci * 0.11, dir: ci === 0 ? 1 : -1 });
+    }
+  });
+  onUpdate(function (t, dt, elapsed) {
+    var on = t >= 8.72;
+    pulses.forEach(function (pu) {
+      pu.mesh.visible = on;
+      if (on) {
+        var u = (pu.off + elapsed * 0.055 * pu.dir) % 1;
+        if (u < 0) u += 1;
+        pu.mesh.position.copy(pu.curve.getPointAt(u));
+      }
+    });
+  });
+
+  /* ---------- STAGE 11: 1.8 m fencing + gate, panel by panel ---------- */
+  function meshTexture() {
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 64, 64);
+    g.strokeStyle = "rgba(175,195,205,.9)"; g.lineWidth = 2;
+    for (var i = 0; i <= 64; i += 16) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(64, i); g.stroke();
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+  var fenceTex = meshTexture();
+  /* New fence west line sits ~0.9 m WEST of the old CH-1 fence line
+     (z = 1.88) — the two lines are NOT aligned; the step/jog between
+     compounds is the south return + door at the SW corner. */
+  var FX0 = -5.35, FX1 = 5.75, FZ = 2.78, FH = 1.8;
+  function fenceRun(x0, z0, x1, z1, at) {
+    var len = Math.hypot(x1 - x0, z1 - z0);
+    var g = new THREE.Group();
+    g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    g.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+    scene.add(g);
+    var mat = new THREE.MeshStandardMaterial({
+      map: fenceTex.clone(), transparent: true, side: THREE.DoubleSide,
+      roughness: 0.6, metalness: 0.4, alphaTest: 0.08, depthWrite: false
+    });
+    mat.map.needsUpdate = true;
+    mat.map.repeat.set(len * 2.2, FH * 2.2);
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(len, FH), mat);
+    mesh.position.y = FH / 2;
+    g.add(mesh);
+    var posts = Math.max(2, Math.round(len / 1.45) + 1);
+    for (var i = 0; i < posts; i++)
+      cyl(g, 0.035, FH, -len / 2 + len * i / (posts - 1), FH / 2, 0, M.steelLight, "y");
+    box(g, len, 0.045, 0.045, 0, FH - 0.03, 0, M.steelLight);
+    box(g, len, 0.04, 0.04, 0, 0.06, 0, M.steelLight);
+    register(g, at, new THREE.Vector3(0, -FH - 0.25, 0), 0.38);
+    return g;
+  }
+  fenceRun(FX0, FZ, FX1, FZ, 10.06);              // west line, protruding past old fence
+  fenceRun(FX0 + 1.1, -1.75, FX0, 0.9, 10.18);    // north chamfered return to wall
+  fenceRun(FX0, 0.9, FX0, FZ, 10.3);              // north end
+  fenceRun(FX1, -1.75, FX1, 1.78, 10.42);         // south return; door fills 1.78..2.78 (SW corner)
+  /* ~1.0 m mesh door in the south return, hinged at z = 1.78,
+     swinging OUTWARD (south, over the grass), padlocked shut */
+  var gate = new THREE.Group(); gate.position.set(FX1, 0, 1.78); scene.add(gate);
+  var gateMat = new THREE.MeshStandardMaterial({
+    map: fenceTex.clone(), transparent: true, side: THREE.DoubleSide,
+    roughness: 0.6, metalness: 0.4, alphaTest: 0.08, depthWrite: false
+  });
+  gateMat.map.needsUpdate = true;
+  gateMat.map.repeat.set(2.2, FH * 2.2);
+  var gateMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.0, FH - 0.08), gateMat);
+  gateMesh.position.set(0.5, FH / 2, 0); gate.add(gateMesh);
+  box(gate, 1.04, 0.05, 0.05, 0.5, FH - 0.06, 0, M.teal);
+  box(gate, 1.04, 0.05, 0.05, 0.5, 0.06, 0, M.teal);
+  box(gate, 0.05, FH - 0.08, 0.05, 0.03, FH / 2, 0, M.teal);
+  box(gate, 0.05, FH - 0.08, 0.05, 0.97, FH / 2, 0, M.teal);
+  box(gate, 0.16, 0.2, 0.05, 0.9, 1.02, 0.06, M.steel);                    // padlock hasp plate
+  var padlock = box(gate, 0.11, 0.14, 0.06, 0.9, 0.88, 0.08, M.yellow);  // padlock body
+  padlock.castShadow = false;
+  var shackle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 20, Math.PI), M.steelLight);
+  shackle.position.set(0.9, 0.96, 0.08); gate.add(shackle);
+  onUpdate(function (t) {
+    gate.visible = t >= 10.62;
+    /* closed in the south return (local +x -> +z), swings outward (+x) */
+    gate.rotation.y = -Math.PI / 2 + 0.6 * easeIO(seg(t, 10.66, 10.86)) - 0.6 * easeIO(seg(t, 10.9, 11.0));
+  });
+  /* noise-barrier sheeting on part of the fence (Oct) */
+  var noiseSheet = box(scene, 3.0, 1.55, 0.04, -3.3, 0.95, FZ - 0.04, std(0x8b98a0, 0.85, 0.05));
+  register(noiseSheet, 10.82, new THREE.Vector3(0, -1.9, 0), 0.3);
+  var fenceCrew = worker(scene, 5.1, 0, 3.45, M.vestOrange, M.yellow, "forward");
+  fenceCrew.rotation.y = 3.0;
+  win(fenceCrew, 10.05, 10.8);
+
+  /* ---------- labels ---------- */
+  function makeLabel(text, x, y, z, at, until, scale) {
+    var c = document.createElement("canvas"); c.width = 512; c.height = 112;
+    var g = c.getContext("2d");
+    g.fillStyle = "rgba(10,20,28,.88)";
+    var r = 34, w = 512, h = 112;
+    g.beginPath();
+    g.moveTo(r, 6); g.lineTo(w - r, 6); g.quadraticCurveTo(w - 6, 6, w - 6, r);
+    g.lineTo(w - 6, h - r); g.quadraticCurveTo(w - 6, h - 6, w - r, h - 6);
+    g.lineTo(r, h - 6); g.quadraticCurveTo(6, h - 6, 6, h - r);
+    g.lineTo(6, r); g.quadraticCurveTo(6, 6, r, 6); g.fill();
+    g.strokeStyle = "rgba(87,199,212,.8)"; g.lineWidth = 3; g.stroke();
+    g.fillStyle = "#eaf6f8"; g.font = "700 42px 'Segoe UI', system-ui, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text, 256, 58);
+    var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    var sc = scale || 1;
+    sp.scale.set(1.5 * sc, 0.33 * sc, 1);
+    sp.position.set(x, y, z);
+    sp.renderOrder = 10;
+    scene.add(sp);
+    return { sprite: sp, at: at, until: until || 99 };
+  }
+  var labels = [
+    makeLabel("Existing CH-1", 8.9, 3.35, 0.2, 0),
+    makeLabel("Existing CHWP-1,2 · DCP-1,2", 13.7, 2.0, 0.4, 0, 0, 1.05),
+    makeLabel("Existing risers (pale blue)", 15.6, 6.9, -1.2, 0, 0, 1.1),
+    makeLabel("New risers to building", 0.24, 8.45, -1.05, 6.95, 0, 1.05),
+    makeLabel("New plinth 10.0 × 2.55 m", -3.2, 0.85, 2.0, 0.82, 2.0, 1.15),
+    makeLabel("Pipe supports (wall rack)", 0.4, 3.95, -1.2, 1.62, 3.0, 1.1),
+    makeLabel("CHWS/CHWR + DCS/DCR wall headers", 6.5, 4.05, -1.2, 2.95, 0, 1.2),
+    makeLabel("CHWP-3,4 · 332 kg ea", 3.5, 2.1, 1.1, 3.85, 0, 1.1),
+    makeLabel("6 bar — held, no leak", 4.85, 2.55, 2.6, 4.55, 5.1, 1.1),
+    makeLabel("Indoor electrical room — VSD · panels", -10.3, 3.9, 3.1, 5.5, 6.1, 1.25),
+    makeLabel("Indoor electrical room — power on", -10.3, 3.9, 3.1, 9.62, 10.15, 1.25),
+    makeLabel("Tie-in to existing risers", 15.6, 4.9, -1.1, 6.35, 7.05, 1.15),
+    makeLabel("Neoprene pads", 1.5, 0.62, 1.8, 7.7, 8.6, 0.85),
+    makeLabel("CH-2 · 5,591 kg", -1.55, 3.75, 0.4, 8.42, 0, 1.15),
+    makeLabel("N₂ 150 kPa — no leak", 2.55, 2.5, 1.15, 9.12, 9.42),
+    makeLabel("Vacuum hold 350 micron", -0.4, 1.95, 2.15, 9.58, 9.86, 1.1),
+    makeLabel("R1234ze charging", -2.9, 2.45, 2.2, 9.62, 10.0),
+    makeLabel("1.8 m fencing + door", 5.75, 2.15, 2.45, 10.72)
+  ];
+  var labelsOn = true;
+  onUpdate(function (t) {
+    labels.forEach(function (l) { l.sprite.visible = labelsOn && t >= l.at && t < l.until; });
+  });
+
+  /* ---------- timeline state + UI ---------- */
+  var _qsStage = parseFloat(new URLSearchParams(window.location.search).get("stage"));
+  var t = (!isNaN(_qsStage) && _qsStage >= 0 && _qsStage <= N_STAGES) ? _qsStage : N_STAGES, playing = false, targetT = null;
+  var playBtn = document.getElementById("playBtn");
+  var scrub = document.getElementById("scrub");
+  var pct = document.getElementById("pct");
+  var stageKicker = document.getElementById("stageKicker");
+  var stageTitle = document.getElementById("stageTitle");
+  var stageDesc = document.getElementById("stageDesc");
+  var stageList = document.getElementById("stageList");
+  var listItems = STAGES.map(function (s, i) {
+    var li = document.createElement("li");
+    li.innerHTML = "<span class='n'>" + (i + 1) + "</span><span>" + s.title + "</span><span class='d'>" + s.dates + "</span>";
+    li.setAttribute("role", "button");
+    li.title = "Go to stage " + (i + 1) + " (" + s.dates + " 2026)";
+    li.addEventListener("click", function () { goToStage(i); });
+    stageList.appendChild(li);
+    return li;
+  });
+
+  /* ---------- stage photos + lightbox ---------- */
+  var thumbsEl = document.getElementById("thumbs");
+  var photoCaption = document.getElementById("photoCaption");
+  var photoCount = document.getElementById("photoCount");
+  var lightbox = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lbImg");
+  var lbCaption = document.getElementById("lbCaption");
+  var lbMeta = document.getElementById("lbMeta");
+  var lbStage = 0, lbIndex = 0;
+
+  function renderPhotos(idx) {
+    var photos = STAGES[idx].photos || [];
+    thumbsEl.innerHTML = "";
+    photoCount.textContent = photos.length ? photos.length + (photos.length === 1 ? " photo" : " photos") : "";
+    photoCaption.textContent = photos.length ? photos[0].cap : "";
+    photos.forEach(function (ph, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.title = ph.cap;
+      btn.setAttribute("aria-label", "Enlarge photo: " + ph.cap);
+      var img = document.createElement("img");
+      img.src = ph.src; img.alt = ph.cap; img.loading = "lazy";
+      btn.appendChild(img);
+      btn.addEventListener("mouseenter", function () { photoCaption.textContent = ph.cap; });
+      btn.addEventListener("focus", function () { photoCaption.textContent = ph.cap; });
+      btn.addEventListener("click", function () { openLightbox(idx, i); });
+      thumbsEl.appendChild(btn);
+    });
+  }
+  function showLightboxPhoto() {
+    var photos = STAGES[lbStage].photos;
+    var ph = photos[lbIndex];
+    lbImg.src = ph.src; lbImg.alt = ph.cap;
+    lbCaption.textContent = ph.cap;
+    lbMeta.textContent = "Stage " + (lbStage + 1) + " — " + STAGES[lbStage].title +
+      " (" + STAGES[lbStage].dates + " 2026) · Photo " + (lbIndex + 1) + " of " + photos.length;
+    document.getElementById("lbPrev").style.visibility = photos.length > 1 ? "visible" : "hidden";
+    document.getElementById("lbNext").style.visibility = photos.length > 1 ? "visible" : "hidden";
+  }
+  function openLightbox(stage, i) {
+    lbStage = stage; lbIndex = i;
+    showLightboxPhoto();
+    lightbox.classList.add("open");
+    document.getElementById("lbClose").focus();
+  }
+  function closeLightbox() { lightbox.classList.remove("open"); lbImg.removeAttribute("src"); }
+  function stepLightbox(d) {
+    var n = STAGES[lbStage].photos.length;
+    lbIndex = (lbIndex + d + n) % n;
+    showLightboxPhoto();
+  }
+  document.getElementById("lbClose").addEventListener("click", closeLightbox);
+  document.getElementById("lbPrev").addEventListener("click", function () { stepLightbox(-1); });
+  document.getElementById("lbNext").addEventListener("click", function () { stepLightbox(1); });
+  lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", function (e) {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") stepLightbox(-1);
+    if (e.key === "ArrowRight") stepLightbox(1);
+  });
+
+  function setPlaying(p) {
+    playing = p;
+    playBtn.innerHTML = p ? "❚❚&nbsp; Pause" : (t >= N_STAGES - 0.001 ? "▶&nbsp; Play construction" : "▶&nbsp; Resume");
+  }
+  playBtn.addEventListener("click", function () {
+    if (playing) { setPlaying(false); return; }
+    if (t >= N_STAGES - 0.001) t = 0;
+    targetT = null;
+    if (camFollow) {
+      var sv0 = STAGE_VIEWS[Math.min(N_STAGES - 1, Math.floor(t))];
+      camDesiredPos.set(sv0.pos[0], sv0.pos[1], sv0.pos[2]);
+      camDesiredTarget.set(sv0.target[0], sv0.target[1], sv0.target[2]);
+      camAnimating = true;
+    }
+    setPlaying(true);
+  });
+  scrub.addEventListener("input", function () {
+    t = Number(scrub.value) / 100;
+    targetT = null;
+    setPlaying(false);
+  });
+  function goToStage(i) {
+    setPlaying(false);
+    targetT = i === N_STAGES - 1 ? N_STAGES : i + 0.98;
+    if (camFollow) {
+      var sv = STAGE_VIEWS[i];
+      var zScale = (window.innerWidth / window.innerHeight < 0.85) ? 1.18 : 1.0;
+      camDesiredPos.set(sv.pos[0] * zScale, sv.pos[1] * zScale, sv.pos[2] * zScale);
+      camDesiredTarget.set(sv.target[0], sv.target[1], sv.target[2]);
+      camAnimating = true;
+    }
+  }
+
+  var labelBtn = document.getElementById("labelBtn");
+  labelBtn.addEventListener("click", function () {
+    labelsOn = !labelsOn;
+    labelBtn.setAttribute("aria-pressed", String(labelsOn));
+  });
+  /* Smooth cinematic stage framing (glides smoothly, yields immediately when user drags) */
+  var STAGE_VIEWS = [
+    { pos: [10.8, 7.6, 13.8], target: [0.6, 0.5, 0.0] },      // 1: Plinth cast in two halves
+    { pos: [9.5, 7.2, 12.2], target: [1.5, 1.8, -0.9] },      // 2: Pipe supports & scaffold
+    { pos: [8.8, 6.2, 10.6], target: [1.6, 2.2, -1.1] },      // 3: Piping installation
+    { pos: [9.8, 4.6, 8.6], target: [3.5, 1.0, -0.2] },       // 4: CHWP-3,4 pumps rolled in
+    { pos: [10.4, 4.4, 8.4], target: [4.6, 1.4, 1.4] },       // 5: 6 bar pressure test gauge
+    { pos: [-5.8, 5.4, 12.6], target: [-6.8, 1.9, 1.0] },     // 6: Electrical, VSD & indoor panels
+    { pos: [21.6, 6.6, 8.4], target: [14.4, 2.9, -1.2] },     // 7: Shutdown tie-in & freezing
+    { pos: [14.2, 8.8, 17.6], target: [2.4, 1.8, 2.0] },      // 8: Night lorry, crane & skate
+    { pos: [6.8, 5.4, 9.6], target: [-0.8, 1.5, 0.0] },       // 9: Tarp reveal & connection
+    { pos: [7.6, 4.8, 9.4], target: [0.4, 1.3, 0.8] },        // 10: T&C, vacuum & R1234ze
+    { pos: [16.4, 9.6, 18.4], target: [2.2, 1.1, -0.6] }      // 11: Completed fenced plant
+  ];
+  var camFollow = !reduced;
+  var camDesiredPos = CAM_HOME.clone(), camDesiredTarget = TARGET_HOME.clone();
+  var camAnimating = false;
+  var camBtn = document.getElementById("camBtn");
+  camBtn.setAttribute("aria-pressed", String(camFollow));
+  camBtn.addEventListener("click", function () {
+    camFollow = !camFollow;
+    camBtn.setAttribute("aria-pressed", String(camFollow));
+    if (camFollow) {
+      var v = STAGE_VIEWS[Math.min(N_STAGES - 1, Math.max(0, shownStage))];
+      camDesiredPos.set(v.pos[0], v.pos[1], v.pos[2]);
+      camDesiredTarget.set(v.target[0], v.target[1], v.target[2]);
+      camAnimating = true;
+    } else {
+      camAnimating = false;
+    }
+  });
+  controls.addEventListener("start", function () {
+    camAnimating = false;
+    if (camFollow) {
+      camFollow = false;
+      camBtn.setAttribute("aria-pressed", "false");
+    }
+  });
+
+  var rotateBtn = document.getElementById("rotateBtn");
+  rotateBtn.setAttribute("aria-pressed", String(rotateOn));
+  rotateBtn.addEventListener("click", function () {
+    rotateOn = !rotateOn;
+    rotateBtn.setAttribute("aria-pressed", String(rotateOn));
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    camDesiredPos.copy(CAM_HOME);
+    camDesiredTarget.copy(TARGET_HOME);
+    camAnimating = true;
+  });
+
+  var shownStage = -1;
+  function updateStageUI() {
+    var idx = Math.min(N_STAGES - 1, Math.floor(t));
+    if (t >= N_STAGES - 0.001) idx = N_STAGES - 1;
+    if (idx !== shownStage) {
+      shownStage = idx;
+      stageKicker.textContent = "STAGE " + (idx + 1) + " OF " + N_STAGES + " · " + STAGES[idx].dates.toUpperCase() + " 2026";
+      stageTitle.textContent = STAGES[idx].title;
+      stageDesc.textContent = STAGES[idx].desc;
+      listItems.forEach(function (li, i) {
+        li.className = i === idx ? "now" : (i < idx ? "done" : "");
+      });
+      var nowLi = listItems[idx];
+      if (nowLi && stageList.scrollHeight > stageList.clientHeight)
+        stageList.scrollTop = Math.max(0, nowLi.offsetTop - stageList.clientHeight / 2);
+      renderPhotos(idx);
+      if (camFollow && (playing || targetT !== null)) {
+        var sv = STAGE_VIEWS[idx];
+        var zScale = (window.innerWidth / window.innerHeight < 0.85) ? 1.18 : 1.0;
+        camDesiredPos.set(sv.pos[0] * zScale, sv.pos[1] * zScale, sv.pos[2] * zScale);
+        camDesiredTarget.set(sv.target[0], sv.target[1], sv.target[2]);
+        camAnimating = true;
+      }
+    }
+    pct.textContent = Math.round(t / N_STAGES * 100) + "%";
+    if (document.activeElement !== scrub) scrub.value = String(Math.round(t * 100));
+  }
+
+  /* ---------- per-frame ---------- */
+  var lastNow = performance.now();
+  var elapsed = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    try {
+      var nowMs = performance.now();
+      var dt = Math.min((nowMs - lastNow) / 1000, 0.05);
+      lastNow = nowMs;
+      elapsed += dt;
+
+      if (playing) {
+        var speed = STAGE_SPEED[Math.min(N_STAGES - 1, Math.floor(t))];
+        t += dt * speed;
+        if (t >= N_STAGES) { t = N_STAGES; setPlaying(false); }
+      } else if (targetT !== null) {
+        var diff = targetT - t;
+        var step = Math.sign(diff) * Math.min(Math.abs(diff), dt * 3.2);
+        t += step;
+        if (Math.abs(targetT - t) < 0.001) { t = targetT; targetT = null; }
+      }
+
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var p = clamp01((t - it.at) / it.dur);
+        it.obj.visible = p > 0.001;
+        if (it.obj.visible) {
+          var e = ease(p);
+          it.obj.position.set(
+            it.base.x + it.offset.x * (1 - e),
+            it.base.y + it.offset.y * (1 - e),
+            it.base.z + it.offset.z * (1 - e)
+          );
+        }
+      }
+      for (var u = 0; u < updaters.length; u++) updaters[u](t, dt, elapsed);
+
+      if (camAnimating) {
+        var damp = 1 - Math.exp(-dt * 2.8);
+        camera.position.lerp(camDesiredPos, damp);
+        controls.target.lerp(camDesiredTarget, damp);
+        if (camera.position.distanceTo(camDesiredPos) < 0.04 && controls.target.distanceTo(camDesiredTarget) < 0.04) {
+          camAnimating = false;
+        }
+      }
+      controls.autoRotate = rotateOn && !playing && targetT === null && !camAnimating;
+      updateStageUI();
+      controls.update();
+      renderer.render(scene, camera);
+    } catch (e) {
+      showErr(e && e.message ? e.message : String(e));
+    }
+  }
+  updateStageUI();
+  setPlaying(false);
+  frame();
+
+  window.addEventListener("resize", function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
