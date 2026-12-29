@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>HarbourLink InnoHub: ACMV Maintenance</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0d141b; color: #e8eef2;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; touch-action: none; }
+
+  body.low .panel { backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(13,22,30,.94) }
+  .panel {
+    position: fixed; z-index: 5;
+    background: rgba(13, 22, 30, .84);
+    border: 1px solid rgba(125, 211, 222, .22);
+    border-radius: 14px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  }
+
+  /* ---- header ---- */
+  #head { top: 14px; left: 14px; max-width: 430px; padding: 16px 18px 14px; }
+  #head .brand { font-size: 11px; font-weight: 700; letter-spacing: .18em; color: #57c7d4; }
+  #head h1 { margin: 5px 0 4px; font-size: clamp(21px, 3.4vw, 30px); line-height: 1.12; font-weight: 700; }
+  #head p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #b9c8d2; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+  .chip {
+    font-size: 11.5px; font-weight: 600; color: #dce8ee;
+    border: 1px solid rgba(125,211,222,.35); border-radius: 999px; padding: 3px 9px;
+    background: rgba(14,124,134,.16); white-space: nowrap;
+  }
+  #head .note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: #8fa6b3; }
+
+  /* ---- stage card ---- */
+  #stageCard { right: 14px; top: 14px; width: 312px; padding: 15px 17px 13px; }
+  #stageCard .kicker { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: #57c7d4; }
+  #stageTitle { margin: 4px 0 5px; font-size: 19px; font-weight: 700; line-height: 1.2; }
+  #stageDesc { margin: 0; font-size: 13px; line-height: 1.5; color: #b9c8d2; }
+  #stageList { margin: 11px 0 2px; padding: 0 2px 0 0; list-style: none; max-height: 196px; overflow-y: auto; scrollbar-width: thin; }
+  #stageList li {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12.5px; color: #7e95a4; padding: 2.5px 0; cursor: pointer; min-height: 27px;
+  }
+  #stageList li .n {
+    flex: 0 0 21px; width: 21px; height: 21px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    border: 1px solid rgba(125,211,222,.4); color: #9fc3cd;
+  }
+  #stageList li .d { margin-left: auto; font-size: 11px; color: #637b89; white-space: nowrap; }
+  #stageList li.done { color: #c6d6de; }
+  #stageList li.done .n { background: rgba(14,124,134,.45); color: #eaf6f8; }
+  #stageList li.now { color: #fff; font-weight: 700; }
+  #stageList li.now .n { background: #0e7c86; border-color: #57c7d4; color: #fff; }
+
+  /* ---- stage photos ---- */
+  #photoBox { margin-top: 11px; border-top: 1px solid rgba(125,211,222,.18); padding-top: 10px; }
+  #photoBox .ph-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  #photoBox .ph-title { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #57c7d4; }
+  #photoBox .ph-count { font-size: 11px; color: #7e95a4; }
+  #thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #thumbs button {
+    padding: 0; border: 1px solid rgba(125,211,222,.35); border-radius: 8px; overflow: hidden;
+    background: #0a141c; cursor: pointer; aspect-ratio: 4 / 3; min-height: 44px;
+  }
+  #thumbs button:hover, #thumbs button:focus-visible { border-color: #57c7d4; outline: none; }
+  #thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #photoCaption { margin: 7px 0 0; font-size: 12px; line-height: 1.4; color: #b9c8d2; min-height: 17px; }
+
+  /* ---- lightbox ---- */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 30; display: none;
+    background: rgba(5, 10, 15, .92); align-items: center; justify-content: center;
+    padding: 18px 14px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #lightbox.open { display: flex; }
+  #lbInner { max-width: min(880px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; }
+  #lbImg { max-width: 100%; max-height: calc(100dvh - 150px); border-radius: 12px; border: 1px solid rgba(125,211,222,.35); object-fit: contain; }
+  #lbCaption { margin: 11px 0 0; font-size: 14px; line-height: 1.45; color: #e8eef2; text-align: center; }
+  #lbMeta { margin-top: 3px; font-size: 12px; color: #8fa6b3; }
+  .lb-btn {
+    min-height: 44px; min-width: 44px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(125,211,222,.45); background: rgba(13,22,30,.85); color: #e8eef2;
+    font: inherit; font-size: 14px; font-weight: 700;
+  }
+  .lb-btn:hover { border-color: #57c7d4; }
+  #lbClose { position: absolute; top: 14px; right: 14px; }
+  #lbNav { display: flex; gap: 10px; margin-top: 12px; }
+
+  /* ---- controls ---- */
+  #controls {
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: min(880px, calc(100vw - 24px));
+    padding: 12px 16px 13px;
+  }
+  .row { display: flex; align-items: center; gap: 12px; }
+  #playBtn {
+    flex: 0 0 auto; min-height: 44px; padding: 0 20px;
+    border: 0; border-radius: 10px; cursor: pointer;
+    background: #0e7c86; color: #fff; font: inherit; font-size: 14.5px; font-weight: 700;
+  }
+  #playBtn:hover { background: #10909c; }
+  #scrub { flex: 1 1 auto; min-width: 60px; height: 36px; accent-color: #14a3b1; cursor: pointer; }
+  #pct { flex: 0 0 46px; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #bfe3ea; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+  .tgl {
+    min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(125,211,222,.4); background: transparent; color: #c6d6de;
+    font: inherit; font-size: 12.5px; font-weight: 600;
+  }
+  .tgl[aria-pressed="true"] { background: rgba(14,124,134,.5); color: #fff; border-color: #57c7d4; }
+  .hint { margin-left: auto; align-self: center; font-size: 11.5px; color: #7e95a4; }
+
+  #err {
+    position: fixed; z-index: 20; left: 14px; right: 14px; top: 14px; display: none;
+    background: #5b1a1a; color: #ffe1e1; border-radius: 10px; padding: 12px 14px; font-size: 13px;
+  }
+
+  @media (max-width: 760px) {
+    #head { top: 10px; left: 10px; right: 10px; max-width: none; padding: 12px 14px 11px; }
+    #head p, #head .note { display: none; }
+    .chips { margin-top: 8px; }
+    .chip:nth-child(n+4) { display: none; }
+    #stageCard {
+      top: auto; right: 10px; left: 10px; width: auto;
+      bottom: calc(128px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      padding: 11px 14px 9px;
+    }
+    #stageTitle { font-size: 16.5px; }
+    #stageDesc { font-size: 12.5px; }
+    #stageList { display: none; }
+    #photoBox { margin-top: 8px; padding-top: 8px; }
+    #thumbs { grid-template-columns: repeat(5, 1fr); }
+    #thumbs button { aspect-ratio: auto; height: 46px; min-height: 46px; }
+    #photoCaption { font-size: 11.5px; }
+    #controls { bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: 10px 12px 11px; }
+    #playBtn { padding: 0 15px; font-size: 13.5px; }
+    .toggles { gap: 6px; margin-top: 7px; }
+    .tgl { min-height: 32px; padding: 0 10px; font-size: 11.5px; }
+    .hint { display: none; }
+  }
+
+  /* ---- embed mode (?embed=1) ---- */
+  body.embed #head { display: none; }
+  body.embed #stageCard {
+    top: 12px; right: 12px; width: 296px; padding: 13px 15px 11px;
+    max-height: calc(100dvh - 134px); overflow-y: auto; scrollbar-width: thin;
+  }
+  body.embed #stageList { max-height: 140px; }
+  body.embed #controls {
+    bottom: 10px;
+    width: min(820px, calc(100vw - 24px));
+    padding: 10px 14px 11px;
+  }
+  @media (max-width: 760px) {
+    body.embed #stageCard {
+      top: auto; right: 10px; left: 10px; width: auto; max-height: none;
+      bottom: calc(114px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      padding: 10px 12px 9px;
+    }
+  }
+  body.home #head, body.home #stageDesc, body.home #stageList, body.home #photoBox,
+  body.home #controls > :last-child, body.home #stageKicker { display:none }
+  body.home #stageCard { inset:14px auto auto 14px; width:auto; max-width:calc(100% - 28px); padding:9px 14px }
+  body.home #stageTitle { font-size:15px; margin:0 }
+  body.home #controls { inset:auto auto 12px 50%; transform:translateX(-50%); width:min(96%,540px); padding:6px 10px }
+  body.home #controls > :first-child { display:flex; gap:8px; align-items:center }
+  body.home #playBtn { min-width:0; font-size:12px; padding:6px 10px }
+  body.home #scrub { flex:1; min-width:30px; width:auto }
+
+  #filters {display:flex;flex-wrap:wrap;gap:5px;position:absolute;top:160px;left:14px;max-width:430px;padding:10px;z-index:3}
+  #filters button {background:#203746;color:white;border:1px solid #426372;border-radius:18px;padding:7px;font-size:12px;cursor:pointer}
+  #filters button[aria-pressed=true]{background:#087783;border-color:#68dfe7}
+  #scope {font-size:13px;line-height:1.4;margin:6px 4px 0;color:#e1fafe}
+  #scope:empty,body.home #filters,body.home #report {display:none}
+  body.embed #filters{top:12px}
+  #stageList li.dim{opacity:.38}
+  #stageCard{max-height:calc(100dvh - 145px);overflow:auto}
+  #report{top:225px;left:14px;padding:14px;line-height:1.6;font-size:14px}
+  #lbVideo{max-height:70vh;max-width:88vw}
+  #speed{background:#203746;color:white;border:0;border-radius:6px;padding:5px}
+  #thumbs button{position:relative}
+  #thumbs .clip:after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;background:#001a2644;color:white}
+  @media(max-width:760px){
+    #head h1{font-size:16px} #head .brand{font-size:9px}
+    #filters,body.embed #filters{left:10px;right:10px;max-width:none;padding:6px;top:78px}
+    body.embed #filters{top:8px}
+    #filters button{font-size:11px;padding:6px 5px}
+    #scope{font-size:11px}
+    #thumbs{display:flex;overflow:auto} #thumbs button{flex:0 0 54px}
+    #report{display:none} #pct{display:none}
+    body.embed:not(.home) #stageCard,#stageCard{max-height:30vh;overflow:auto}
+    .toggles{flex-wrap:nowrap} .tgl{padding:0 6px}
+  }
+#head{width:302px;padding:12px 15px}#head h1{font-size:19px}#head .note{margin-top:4px}
+#directory{top:132px;left:14px;width:302px;padding:12px;max-height:calc(100dvh - 412px);overflow:auto}
+body.embed #directory{top:12px;max-height:calc(100dvh - 292px)}
+#directory #filters{position:static;padding:0}
+#directory button{color:#e0eef3;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer;border:1px solid #49626e;border-radius:7px;background:#203746;padding:8px 6px}
+#directory button[aria-pressed=true],#directory #visit{background:#087783;border-color:#68dfe7}
+#directory h3,#stageList .chapter{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#74d8df;margin:10px 0 6px}
+#blocks,#flows,#levels{display:flex;gap:4px}#blocks button{flex:1;white-space:nowrap}
+#levels{flex-direction:column;margin:6px 0}
+#levels button{text-align:left;white-space:pre-wrap;padding:6px}
+#flows button{border-bottom:3px solid #48cf80;flex:auto}
+#flows button:nth-child(2){border-color:#389fff}#flows button:last-child{border-color:#9efcff}
+#map{bottom:146px;left:14px;width:138px;padding:9px;stroke:#bbd2df;stroke-width:2;fill:#ffae33;pointer-events:none}
+#report{left:auto;right:14px;top:auto;bottom:142px}
+#toggleDir,body.home #directory,body.home #map{display:none}
+.campusTag{position:fixed;transform:translate(-50%,-120%);font-weight:650;color:white;font-size:13px;background:#102c3def;border:1px solid #68dfe7;border-radius:7px;padding:5px 9px;pointer-events:none;white-space:nowrap}
+.campusTag.pin{border-color:#ffb338;transform:translate(-50%,-160%)}
+@media(max-width:1050px){
+ #map{display:none}#head{width:auto;right:auto;padding:9px 12px}#head h1{font-size:15px}
+ #directory,body.embed #directory{width:auto;max-width:calc(100% - 20px);left:10px;top:74px;padding:5px;max-height:38dvh;z-index:8}
+ body.embed #directory{top:8px}
+ #toggleDir{display:block}#directory:not(.open) #directoryContent{display:none}
+ #directory.open{width:calc(100% - 20px);bottom:126px;top:auto!important;max-height:32dvh!important;padding:8px 10px}
+ body:has(#directory.open) #stageCard{display:none}
+ #directory.open #toggleDir{position:sticky;top:0;float:right;z-index:1}
+ #directory.open #levels{clear:both}
+ #directory.open #blocks{flex-wrap:wrap}
+ #directory.open #blocks button{font-size:11px}
+ #directory button{padding:6px}
+ .campusTag{font-size:11px;padding:4px 6px}
+}
+</style></head><body>
+<div id="scene" aria-label="HarbourLink InnoHub maintenance walkthrough"></div>
+<div id="err" role="alert"></div>
+<header class="panel" id="head">
+<div class="brand">WE ENGINEERING</div>
+<h1>HarbourLink InnoHub: ACMV Maintenance</h1>
+<p class="note">Campus model · Illustrative service views</p>
+</header>
+<svg id="map" class="panel" viewBox="-60 -10 195 164" aria-label="Campus key plan"></svg>
+<section class="panel" id="directory">
+<button id="toggleDir" aria-expanded="false" aria-controls="directoryContent">Directory</button>
+<div id="directoryContent"><div id="blocks"></div><div id="levels"></div><button id="visit" hidden>Go to service →</button>
+<h3>System flows</h3><div id="flows"></div>
+<h3>Service frequency</h3><div id="filters" role="group" aria-label="Service frequency"><div id="scope" aria-live="polite"></div></div>
+</div></section>
+<div class="panel" id="report" hidden>Service report<br>Equipment · Readings<br>Service work · Follow-up</div>
+<aside class="panel" id="stageCard">
+  <div class="kicker" id="stageKicker">STAGE 12 OF 12</div>
+  <h2 id="stageTitle">Back in service</h2>
+  <p id="stageDesc"></p>
+  <ul id="stageList"></ul>
+  <div id="photoBox">
+    <div class="ph-head"><span class="ph-title">SITE MEDIA</span><span class="ph-count" id="photoCount"></span></div>
+    <div id="thumbs"></div>
+    <p id="photoCaption"></p>
+  </div>
+</aside>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Site photo viewer">
+  <button class="lb-btn" id="lbClose" type="button" aria-label="Close photo">✕</button>
+  <div id="lbInner">
+    <video id="lbVideo" hidden controls playsinline preload="none"></video><img id="lbImg" alt="" />
+    <p id="lbCaption"></p>
+    <div id="lbMeta"></div>
+    <div id="lbNav">
+      <button class="lb-btn" id="lbPrev" type="button">‹ Prev</button>
+      <button class="lb-btn" id="lbNext" type="button">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="controls">
+  <div class="row">
+    <button id="playBtn" type="button">▶&nbsp; Play walkthrough</button>
+    <input id="scrub" type="range" min="0" max="1200" value="1200" step="1" aria-label="Maintenance timeline" />
+    <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select><div id="pct">100%</div>
+  </div>
+  <div class="toggles">
+    <button class="tgl" id="labelBtn" type="button" aria-pressed="true">Labels</button>
+    <button class="tgl" id="camBtn" type="button" aria-pressed="true">Follow camera</button>
+    <button class="tgl" id="rotateBtn" type="button" aria-pressed="true">Auto-rotate</button>
+    <button class="tgl" id="resetBtn" type="button">Reset view</button>
+    <span class="hint">Drag to orbit · scroll / pinch to zoom</span>
+  </div>
+</div>
+
+<script defer src="/animations/vendor/three-bundle.min.js"></script>
+<script defer src="/animations/harbourlink-innohub/realism.js"></script>
+<script defer src="/animations/harbourlink-innohub/worker.js"></script>
+<script defer src="/animations/harbourlink-innohub/chiller.js"></script>
+<script defer src="/animations/harbourlink-innohub/campus.js"></script>
+<script defer src="/animations/harbourlink-innohub/navigation.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  if (new URLSearchParams(window.location.search).get("embed") === "1") {
+    document.body.classList.add("embed");
+  }
+  var errBox = document.getElementById("err");
+  function showErr(msg) { errBox.style.display = "block"; errBox.textContent = "3D view error: " + msg; }
+  window.addEventListener("error", function (e) { showErr(e.message || "unknown"); });
+  if (typeof THREE === "undefined") { showErr("three.js failed to load."); return; }
+
+  const STAGES = [
+  {
+    "title": "Welcome to HarbourLink",
+    "dates": "Contract 2025-2027",
+    "desc": "Explore Blocks A, B and C, from the rooftop cooling towers to the air-side equipment.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/01-chiller-enclosure.jpg",
+        "cap": "Chiller enclosure"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/01-chiller-plant.jpg",
+        "cap": "Chiller plant"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/01-cooling-tower-roof.jpg",
+        "cap": "Cooling tower roof"
+      }
+    ]
+  },
+  {
+    "title": "Cooling tower: fan deck and louvres",
+    "dates": "Monthly",
+    "desc": "Isolate the fan. Check the motor and fan, then jet wash the deck and louvres.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/02-fan-deck-harness.jpg",
+        "cap": "Fan deck work with harness"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/02-fan-deck-jet-wash.jpg",
+        "cap": "Fan deck jet wash"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/02-louvre-wash.jpg",
+        "cap": "Louvre wash"
+      }
+    ]
+  },
+  {
+    "title": "Cooling tower: basin and water treatment",
+    "dates": "Monthly",
+    "desc": "Drain, hand clean and jet wash. Check strainers and float valves, refill and check conductivity, pH and dosing.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/03-basin-hand-clean.jpg",
+        "cap": "Cleaning the basin by hand"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/03-basin-jet-wash.jpg",
+        "cap": "Jet washing the basin"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/03-basin-strainers-float.jpg",
+        "cap": "Basin strainers and float valve"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/03-refill-float-valve.jpg",
+        "cap": "Refilling through the float valve"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/03-water-quality-test.jpg",
+        "cap": "Water quality test"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/03-water-treatment-controller.jpg",
+        "cap": "Water treatment controller"
+      }
+    ]
+  },
+  {
+    "title": "Pumps and strainers",
+    "dates": "Half-yearly",
+    "desc": "Clean the motor fan, grease the bearing and check the gauge. Wash the basket and check the pressurisation units.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/04-pressure-gauge.jpg",
+        "cap": "Pressure gauge"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/04-pressurisation-units.jpg",
+        "cap": "Pressurisation units"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/04-pump-grease.jpg",
+        "cap": "Greasing the pump bearing"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/04-pump-motor-fan-clean.jpg",
+        "cap": "Cleaning the pump motor fan"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/04-strainer-clean.jpg",
+        "cap": "Cleaned strainer"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/04-strainer-wash.jpg",
+        "cap": "Washing the strainer"
+      }
+    ]
+  },
+  {
+    "title": "Chiller inspection and readings",
+    "dates": "Monthly",
+    "desc": "Open the enclosure, clean the panel, check actuators and leaks, log readings and inspect the MCC.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/05-chiller-actuator-check.jpg",
+        "cap": "Chiller actuator check"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/05-chiller-panel-clean.jpg",
+        "cap": "Cleaning the chiller panel"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/05-chiller-reading-condenser.jpg",
+        "cap": "Chiller screen: condenser"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/05-chiller-reading-overview.jpg",
+        "cap": "Chiller screen: overview"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/05-mcc-panel-check.jpg",
+        "cap": "Checking the MCC panel"
+      }
+    ]
+  },
+  {
+    "title": "Annual shutdown: condenser tube cleaning",
+    "dates": "Yearly",
+    "desc": "Isolate and drain. Lift the cover with the chain block, then brush and flush the condenser tubes.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/06-cover-removal.jpg",
+        "cap": "Cover removal"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/06-tube-brushing.jpg",
+        "cap": "Tube brushing"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/06-tube-flushing.jpg",
+        "cap": "Tube flushing"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/06-tube-sheet-before.jpg",
+        "cap": "Tube sheet before cleaning"
+      },
+      {
+        "src": "/activities/harbour-link-innohub/cooling-tower-overhaul-01.jpg",
+        "video": "/activities/harbour-link-innohub/cooling-tower-overhaul-01.mp4",
+        "cap": "Condenser Tube Brushing"
+      },
+      {
+        "src": "/activities/harbour-link-innohub/cooling-tower-overhaul-02.jpg",
+        "video": "/activities/harbour-link-innohub/cooling-tower-overhaul-02.mp4",
+        "cap": "Condenser Tube Flushing"
+      },
+      {
+        "src": "/activities/harbour-link-innohub/cooling-tower-overhaul-03.jpg",
+        "video": "/activities/harbour-link-innohub/cooling-tower-overhaul-03.mp4",
+        "cap": "Tube Cleaning Close-up"
+      }
+    ]
+  },
+  {
+    "title": "Annual shutdown: coating and closing",
+    "dates": "Yearly",
+    "desc": "Apply anti-corrosion coating, fit a new gasket and bolt up. Refill, purge air, check for leaks and restart.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/07-cover-closed.jpg",
+        "cap": "Cover closed"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/07-cover-coated.jpg",
+        "cap": "Cover coated"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/07-tube-sheet-after.jpg",
+        "cap": "Tube sheet after coating"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/07-tube-sheet-coating.jpg",
+        "cap": "Coating the tube sheet"
+      }
+    ]
+  },
+  {
+    "title": "AHU service",
+    "dates": "Every 2 months",
+    "desc": "Wash the coil, vacuum and wash filters, check the belt, grease bearings and record panel readings.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/08-ahu-bearing-grease.jpg",
+        "cap": "Greasing the AHU bearing"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/08-ahu-belt-drive.jpg",
+        "cap": "AHU belt drive"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/08-ahu-coil-wash.jpg",
+        "cap": "Washing the AHU coil"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/08-ahu-control-panel.jpg",
+        "cap": "AHU control panel"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/08-ahu-filter-vacuum.jpg",
+        "cap": "Vacuuming the AHU filters"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/08-filter-wash.jpg",
+        "cap": "Washing the filters"
+      }
+    ]
+  },
+  {
+    "title": "FCU service",
+    "dates": "Every 2 months",
+    "desc": "Access the filter and drain by lift. Check the thermostat, gauge, control panel and VSD.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/09-fcu-control-panel.jpg",
+        "cap": "FCU control panel"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/09-fcu-filter.jpg",
+        "cap": "FCU filter"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/09-fcu-gauge.jpg",
+        "cap": "FCU gauge"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/09-fcu-scissor-lift.jpg",
+        "cap": "FCU scissor lift"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/09-fcu-vsd.jpg",
+        "cap": "FCU VSD"
+      }
+    ]
+  },
+  {
+    "title": "MV fan service",
+    "dates": "Half-yearly",
+    "desc": "Clean the fan. Check terminals, current, bearings and noise.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/10-mv-current-check.jpg",
+        "cap": "MV fan current check"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/10-mv-fan-clean.jpg",
+        "cap": "Cleaning the MV fan"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/10-mv-fan-lift.jpg",
+        "cap": "MV fan access by lift"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/10-mv-fan-roof.jpg",
+        "cap": "Roof MV fan"
+      }
+    ]
+  },
+  {
+    "title": "Back in service",
+    "dates": "Service report",
+    "desc": "Restore circulation and record equipment readings, work carried out and follow-up items in the service report.",
+    "photos": [
+      {
+        "src": "/animations/harbourlink-innohub/photos/01-cooling-tower-roof.jpg",
+        "cap": "Cooling tower roof"
+      },
+      {
+        "src": "/animations/harbourlink-innohub/photos/05-chiller-reading-overview.jpg",
+        "cap": "Chiller screen: overview"
+      }
+    ]
+  }
+];
+  STAGES.splice(1,0,{title:'How the cooling travels',dates:'Flow overview',
+    desc:'Chilled water crosses from Block A L3 to Block B L4. Block C has its own split system.',
+    photos:[STAGES[0].photos.find(p=>p.src.includes('01-chiller-plant')),STAGES[3].photos.find(p=>p.src.includes('04-pressurisation'))]});
+  var N_STAGES = STAGES.length;
+  var STAGE_SPEED = STAGES.map(function (_, i) { return 1 / (i === 6 ? 21 : 10); });
+
+  /* ---------- renderer / scene / camera ---------- */
+  var container = document.getElementById("scene");
+  var query = new URLSearchParams(location.search);
+  var forced = query.get("quality");
+  var low = forced === "low" || (forced !== "high" && (navigator.deviceMemory <= 4 ||
+    (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820)));
+  var quality = {
+    ratio: Math.min(window.devicePixelRatio || 1, 1.5),
+    shadowSize: low ? 1024 : 4096, leaves: low ? 240 : 420, freezeShadows: false
+  };
+  document.body.classList.toggle("low", low);
+  var renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: "high-performance" });
+  renderer.setPixelRatio(quality.ratio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = !low;
+  renderer.domElement.addEventListener("webglcontextlost", function (event) {
+    event.preventDefault();
+    lost = true;
+    cancelAnimationFrame(raf);
+    showErr("Graphics interrupted. ");
+    var reload = document.createElement("button");
+    reload.textContent = "Reload 3D";
+    reload.onclick = function () { location.reload(); };
+    errBox.appendChild(reload);
+  });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  container.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  var DAY_BG = new THREE.Color(0xa6c4d8);
+  scene.background = new THREE.Color().copy(DAY_BG);
+  scene.fog = new THREE.FogExp2(0xa6c4d8, 0.004);
+
+  /* Procedural PMREM sky-to-ground IBL for realistic metallic & glass reflections */
+  (function buildEnvIBL() {
+    if (!THREE.PMREMGenerator) return;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var envScene = new THREE.Scene();
+    var c = document.createElement("canvas"); c.width = 512; c.height = 256;
+    var g = c.getContext("2d");
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, "#6f8fae");
+    grad.addColorStop(0.38, "#b9cbd8");
+    grad.addColorStop(0.50, "#dde8ee");
+    grad.addColorStop(0.54, "#74736c");
+    grad.addColorStop(1.0, "#3a3b38");
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    var sunGrad = g.createRadialGradient(350, 72, 2, 350, 72, 52);
+    sunGrad.addColorStop(0, "rgba(255,248,230,1)");
+    sunGrad.addColorStop(0.35, "rgba(255,240,210,0.45)");
+    sunGrad.addColorStop(1, "rgba(255,240,210,0)");
+    g.fillStyle = sunGrad; g.fillRect(280, 10, 140, 125);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var dome = new THREE.Mesh(
+      new THREE.SphereGeometry(20, 32, 16),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })
+    );
+    envScene.add(dome);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    if ("environmentIntensity" in scene) scene.environmentIntensity = 0.85;
+    pmrem.dispose();
+  })();
+
+  /* Day sky dome with subtle clouds */
+  var skyDayMat;
+  (function buildSkyDome() {
+    var cd = document.createElement("canvas"); cd.width = 1024; cd.height = 512;
+    var gd = cd.getContext("2d");
+    if (low) { cd.width /= 2; cd.height /= 2; gd.scale(0.5, 0.5); }
+    var grad = gd.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0.0, "#3b6fa0");
+    grad.addColorStop(0.32, "#7aa9cb");
+    grad.addColorStop(0.50, "#c8dde8");
+    grad.addColorStop(0.56, "#a4b8c2");
+    grad.addColorStop(1.0, "#4c5a52");
+    gd.fillStyle = grad; gd.fillRect(0, 0, 1024, 512);
+    /* soft tropical cloud puffs */
+    for (var i = 0; i < 42; i++) {
+      var cx = (i * 97) % 1024, cy = 85 + ((i * 43) % 135);
+      var rx = 45 + (i % 5) * 28, ry = 12 + (i % 3) * 8;
+      var cg = gd.createRadialGradient(cx, cy, 4, cx, cy, rx);
+      cg.addColorStop(0, "rgba(255,255,255,0.22)");
+      cg.addColorStop(1, "rgba(255,255,255,0)");
+      gd.save(); gd.translate(cx, cy); gd.scale(1, ry / rx);
+      gd.fillStyle = cg; gd.beginPath(); gd.arc(0, 0, rx, 0, Math.PI * 2); gd.fill();
+      gd.restore();
+    }
+    var dayTex = new THREE.CanvasTexture(cd); dayTex.colorSpace = THREE.SRGBColorSpace;
+    skyDayMat = new THREE.MeshBasicMaterial({ map: dayTex, side: THREE.BackSide, fog: false, depthWrite: false });
+    var skyDay = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 20), skyDayMat);
+    scene.add(skyDay);
+  })();
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1800);
+
+
+  const CAM_HOME = new THREE.Vector3(38,26,55), TARGET_HOME = new THREE.Vector3(4,-1,0);
+  camera.position.copy(CAM_HOME);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.copy(TARGET_HOME);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.minDistance = 1;
+  controls.maxDistance = 1050;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var rotateOn = false;
+  controls.autoRotate = rotateOn;
+  controls.autoRotateSpeed = 0.35;
+
+  /* ---------- lights ---------- */
+  var hemi = new THREE.HemisphereLight(0xd9ecf7, 0x3b453b, 0.85);
+  scene.add(hemi);
+  var sun = new THREE.DirectionalLight(0xfff4e2, 2.45);
+  sun.position.set(13, 18, 10);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
+  sun.shadow.camera.left = -21; sun.shadow.camera.right = 23;
+  sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+  sun.shadow.camera.far = 56; sun.shadow.bias = -0.0002;
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.radius = 2.5;
+  scene.add(sun);
+  var rim = new THREE.DirectionalLight(0x7ccae0, 0.65);
+  rim.position.set(-14, 9, -11);
+  scene.add(rim);
+  function std(color, rough, metal) {
+    return weather(new THREE.MeshStandardMaterial({ color: color, roughness: rough, metalness: metal }), metal > .3 ? 'metal' : 'paint', low);
+  }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function seg(t, a, b) { return clamp01((t - a) / (b - a)); }
+  function ease(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeIO(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function batchRigid(root, exclude) {
+    var buckets = new Map();
+    function collect(obj, parentMatrix) {
+      if (exclude && exclude.includes(obj)) return;
+      obj.updateMatrix();
+      var local = new THREE.Matrix4().multiplyMatrices(parentMatrix, obj.matrix);
+      if (obj.isMesh && !obj.isInstancedMesh && !obj.material.transparent) {
+        var key = [obj.material.id, obj.castShadow, obj.receiveShadow].join("/");
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push({ mesh: obj, local: local });
+      }
+      obj.children.forEach(function (child) { collect(child, local); });
+    }
+    var identity = new THREE.Matrix4();
+    root.children.forEach(function (child) { collect(child, identity); });
+    buckets.forEach(function (parts) {
+      if (parts.length < 2) return;
+      var first = parts[0].mesh;
+      var indexed = parts.every(function (p) { return p.mesh.geometry.index; });
+      var geometries = parts.map(function (p) {
+        var geo = p.mesh.geometry;
+        return (indexed || !geo.index ? geo.clone() : geo.toNonIndexed()).applyMatrix4(p.local);
+      });
+      var merged = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(geometries), first.material);
+      merged.castShadow = first.castShadow;
+      merged.receiveShadow = first.receiveShadow;
+      parts.forEach(function (p) { p.mesh.removeFromParent(); });
+      root.add(merged);
+    });
+  }
+  function box(parent, w, h, d, x, y, z, mat) {
+    var geo = (THREE.RoundedBoxGeometry && Math.min(w, h, d) > 0.06)
+      ? new THREE.RoundedBoxGeometry(w, h, d, low ? 1 : 2, Math.min(0.03, Math.min(w, h, d) * 0.18))
+      : new THREE.BoxGeometry(w, h, d);
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = low ? w * h + h * d + w * d > 0.32 : Math.max(w, h, d) > 0.16; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function cyl(parent, r, len, x, y, z, mat, axis, r2) {
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r2 !== undefined ? r2 : r, len, r > .5 ? 56 : low ? 12 : 20), mat);
+    m.position.set(x, y, z);
+    if (axis === "x") m.rotation.z = Math.PI / 2;
+    if (axis === "z") m.rotation.x = Math.PI / 2;
+    m.castShadow = r > (low ? 0.1 : 0.055) && len > 0.25; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function tube(parent, points, radius, mat) {
+    var curve = new THREE.CatmullRomCurve3(points.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }), false, 'centripetal');
+    var m = new THREE.Mesh(new THREE.TubeGeometry(curve, low ? 44 : 64, radius, low ? 10 : 14, false), mat);
+    m.castShadow = !low || radius >= 0.09; m.receiveShadow = true;
+    parent.add(m);
+    return { mesh: m, curve: curve };
+  }
+  const V = THREE.Vector3, PI = Math.PI;
+  const white=std(0xcfd2cd,.5,.1), steel=std(0x8b9092,.44,.6), dark=std(0x343a3f,.58,.36),
+    black=std(0x17191b,.6,.18), green=std(0x74b398,.5,.1), forest=std(0x1f6a57,.5,.12),
+    blue=std(0x2c6fb3,.46,.12), navy=std(0x213d70,.48,.12), red=std(0xa92e24,.52,.1),
+    yellow=std(0xd8a01f,.5,.08), orange=std(0xd9601c,.62,0), beige=std(0xc6bca8,.62,.1),
+    water=std(0x40bcd0,.21,.25), brass=std(0xc79454,.39,.52);
+  const light=new THREE.MeshBasicMaterial({color:0x83fffb});
+  function group(parent,x=0,y=0,z=0){
+    const g=new THREE.Group(); parent.add(g); g.position.set(x,y,z); return g;
+  }
+  function link(m,a,b){
+    const v=new V(...a), d=new V(...b).sub(v);
+    m.position.copy(v).addScaledVector(d,.5);
+    m.scale.y=d.length(); m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());
+    return m;
+  }
+  function rod(g,a,b,r,mat){return link(cyl(g,r,1,0,0,0,mat),a,b)}
+  function ring(g,r,w,x,y,z,mat,horizontal=false){
+    const m=new THREE.Mesh(new THREE.TorusGeometry(r,w,6,64),mat);
+    m.position.set(x,y,z); if(horizontal)m.rotation.x=PI/2; g.add(m); return m;
+  }
+  function sign(g,text,x,y,z,w){
+    const c=document.createElement('canvas'); c.width=512;c.height=100;
+    const ctx=c.getContext('2d');ctx.fillStyle='#123045';ctx.fillRect(0,0,512,100);
+    ctx.fillStyle='white';ctx.font='bold 66px system-ui';ctx.textAlign='center';ctx.fillText(text,256,74,480);
+    const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/5),new THREE.MeshBasicMaterial({map}));
+    g.add(m);m.position.set(x,y,z);return m;
+  }
+  const systems=[], spins=[], pulses=[], dynamic=[];
+  const detail=group(scene);
+  function system(x,y,z,scope,name,stage){
+    const g=group(detail,x,y,z);
+    systems.push({g,scope,name,stage});return g;
+  }
+  function rotor(g,x,y,z,r,stage,horizontal=false){
+    const fan=group(g,x,y,z);
+    if(horizontal)fan.rotation.x=-PI/2;
+    const hub=group(fan);
+    for(let i=0;i<6;i++){
+      const blade=group(hub);blade.rotation.z=i*PI/3;
+      box(blade,r*.25,r*.74,.04,0,r*.53,0,steel).rotation.y=.38;
+    }
+    cyl(hub,r*.18,.12,0,0,0,dark,'z');batchRigid(hub);
+    spins.push({hub,stage});dynamic.push(fan);
+  }
+  function cabinet(g,x,z,w=1,h=2,mat=beige){
+    box(g,w,h,.5,x,h/2,z,mat);
+    box(g,w*.91,h*.94,.03,x,h/2,z+.26,white);
+    box(g,w*.53,.33,.06,x,h*.72,z+.29,black);
+    box(g,w*.41,.21,.02,x,h*.72,z+.33,forest);
+    [red,green,yellow].forEach((m,i)=>cyl(g,.038,.05,x+(i-1)*.13,h*.52,z+.31,m,'z'));
+    box(g,.045,.28,.04,x+w*.36,h*.38,z+.3,dark);
+  }
+  function rail(g,w,d,y){
+    for(const side of [-1,1]){
+      for(const h of [.52,1]) {
+        box(g,w,.04,.04,0,y+h,side*d/2,steel);
+        box(g,.04,.04,d,side*w/2,y+h,0,steel);
+      }
+      for(let i=0;i<=Math.ceil(d/2);i++)box(g,.045,1,.045,side*w/2,y+.5,d*(i/Math.ceil(d/2)-.5),steel);
+      for(let i=1;i<Math.ceil(w/2);i++)box(g,.045,1,.045,w*(i/Math.ceil(w/2)-.5),y+.5,side*d/2,steel);
+    }
+  }
+  // The plant floor is the vertical datum. Separate decks allow a clear service section.
+  // The plant sits in a walled well, with the metal roof falling away on each side.
+  const yard=group(detail),frameTop=group(yard);dynamic.push(yard);
+  {
+    const wall=std(0xc9ccc9,.62,.12),metalRoof=std(0xa3acb0,.5,.35),slab=std(0x9b9c97,.92,0),beam=std(0x4a4f52,.6,.4);
+    box(yard,36,.2,36,4.3,-3.4,2.1,slab);
+    const X0=-13.4,X1=22,Z0=-15.6,Z1=19.8,H=5.35;
+    function sheet(points,mat){
+      const geo=new THREE.BufferGeometry(),[a,b,c,d]=points;
+      geo.setAttribute('position',new THREE.Float32BufferAttribute([a,b,c,a,c,d].flat(),3));
+      geo.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(12),2));geo.computeVertexNormals();
+      const m=new THREE.Mesh(geo,mat);m.receiveShadow=true;yard.add(m);
+    }
+    const corner=[[X0,Z0],[X1,Z0],[X1,Z1],[X0,Z1]],mid=[(X0+X1)/2,(Z0+Z1)/2];
+    corner.forEach(([x,z],i)=>{
+      const [r,q]=corner[(i+1)%4],out=(u,v)=>[mid[0]+(u-mid[0])*3.4,1.5,mid[1]+(v-mid[1])*3.4];
+      sheet([[x,-3.3,z],[r,-3.3,q],[r,H,q],[x,H,z]],wall);
+      sheet([[x,H,z],[r,H,q],out(r,q),out(x,z)],metalRoof);
+      const n=16;
+      for(let j=1;j<n;j++){
+        const px=x+(r-x)*j/n,pz=z+(q-z)*j/n;
+        box(yard,x===r?.05:.07,8.6,x===r?.07:.05,px,1,pz,steel).castShadow=false;
+        rod(yard,[px,H+.05,pz],[mid[0]+(px-mid[0])*3.4,1.55,mid[1]+(pz-mid[1])*3.4],.045,steel).castShadow=false;
+      }
+    });
+    for(let x=-12;x<=21;x+=5.5)box(frameTop,.16,.3,35,x,5.75,2.1,beam);
+    for(let z=-14;z<=19;z+=5.5)box(frameTop,35,.22,.14,4.3,5.5,z,beam);
+  }
+  const base=system(0,0,0,[],'',0),roof=system(0,6,0,[],'',0),lower=system(0,-5,0,[],'',0),tenant=system(0,-10,0,[],'',0);
+  function deck(parent,x,w,d,grate){
+    const g=group(parent,x);
+    box(g,w,.26,d,0,-.15,0,grate?dark:white);
+    if(grate){
+      for(let i=-w/2;i<w/2;i+=.085) box(g,.041,.025,d,i,-.01,0,steel);
+      for(let j=-d/2;j<d/2;j+=.36)box(g,w,.024,.026,0,-.006,j,steel);
+      rail(g,w,d,0);
+    }
+    for(let i=-1;i<=1;i++)for(let j=-2;j<=2;j++){
+      const a=i*(w/2-.24), b=j*(d/4-.12);
+      if(parent!==tenant)box(g,.24,parent===roof?6:5,.24,a,parent===roof?-3:-2.5,b,dark);
+      if(i===0)box(g,w,.31,.21,0,-.32,b,dark);
+    }
+    for(let i=-1;i<=1;i++)box(g,.23,.35,d,i*(w/2-.24),-.33,0,dark);
+  }
+  deck(roof,0,17.6,26.2,true);deck(roof,13.6,7.6,26.2,true);
+  deck(base,4.3,26.2,26.2,true);
+  // Open the camera-facing wall in each room.
+  box(lower,10.5,.22,10,0,-.11,8,steel);
+  box(lower,10.5,5,.18,0,2.5,3,white);
+  box(lower,.18,5,10,-5.2,2.5,8,white);
+  box(lower,1.4,2.7,.14,-4.17,1.35,3.2,dark);
+  box(lower,.28,.06,.12,-3.71,1.18,3.34,brass);
+  box(tenant,14,.2,13,4,-.1,9,steel);
+  box(tenant,14,4.6,.15,4,2.3,2.5,white);
+  box(tenant,.13,1.08,13,-2.9,.54,9,dark);
+  box(tenant,.16,.1,13,-2.9,1.13,9,beige);
+  for(let j=0;j<12;j++)box(tenant,1.18,.08,4,-2.4+j*1.2,2.77,4.6,white);
+  for(let j=0;j<10;j++)box(tenant,.04,.012,13,-2.8+j*1.4,0,9,dark);
+  const tanks=system(13.6,6,0,[4],'Water tanks',0);
+  for(const z of [-7,6]){
+    box(tanks,5.9,3.95,8,0,2,z,steel);
+    for(const s of [-1,1])for(let y=.5;y<4;y++){
+      for(let x=-2.5;x<3;x++)box(tanks,.96,.96,.1,x,y,z+s*4,white);
+      for(let i=-3.5;i<4;i++)box(tanks,.1,.96,.96,s*3,y,z+i,white);
+    }
+  }
+  const towers=system(0,6,0,[1],'Cooling towers',2);
+  const basin=group(towers,-5.4,0,6), drops=[];
+  for(const [i,[x,z]] of [[-5.4,-6.8],[-5.4,6],[5.4,6]].entries()){
+    const g=i===1?basin:group(towers,x,0,z);
+    for(const s of [-1,1]){
+      for(let j=-4;j<=4;j+=2)box(g,.19,1,.19,s*2.5,.5,j,dark);
+      for(let j=-4.5;j<=4.5;j+=1.5)box(g,.095,4.1,.09,s*2.79,3.05,j,white);
+      for(let j=1.4;j<4.95;j+=.13)box(g,.18,.065,9.1,s*2.73,j,0,steel).rotation.z=s*.42;
+      for(let j=-2.7;j<2.75;j+=.15)box(g,.084,3.81,.08,j,3.05,s*4.53,steel);
+      if(s===1)for(const y of [1,5])box(g,5.57,.24,9.1,0,y,0,white);
+      for(const a of [-2.6,2.6])box(g,.08,4,.08,a,3,s*4.56,white);
+      box(g,.053,5.9,.06,1.8+s*.27,3.23,4.78,dark);
+    }
+    for(let y=.44;y<6.2;y+=.29)box(g,.58,.035,.04,1.8,y,4.78,steel);
+    box(g,5.3,3.8,8.88,0,3,0,dark);
+    box(g,1.22,1.84,.1,0,2.35,4.62,white);box(g,.08,.25,.1,.44,2.35,4.71,dark);
+    sign(g,'CT-'+(i+1),0,3.92,4.63,1.25);rail(g,5.5,9,5.1);
+    for(const j of [-3,0,3]){
+      cyl(g,1.36,.43,0,5.32,j,white,'y',1.45);cyl(g,1.26,.04,0,5.55,j,black);
+      rotor(g,0,5.61,j,1.22,i===1?2:0,true);
+      for(let r=.23;r<1.34;r+=.17)ring(g,r,.012,0,5.71,j,steel,true);
+      for(let k=0;k<8;k++)box(g,2.65,.025,.02,0,5.72,j,steel).rotation.y=k*PI/8;
+      box(g,2.8,.12,.25,0,5.81,j,dark);cyl(g,.23,.77,0,6.21,j,blue);
+      for(let k=0;k<9;k++)cyl(g,.26,.034,0,5.95+k*.07,j,navy);
+      tube(g,[[2,.8,j],[2.9,.63,j],[3.27,.45,j],[3.27,-.45,j]],.185,green);
+      cyl(g,.24,.12,2.67,.67,j,forest,'x');box(g,.25,.18,.24,2.67,.93,j,red);
+      for(let k=0;k<6;k++){
+        const m=cyl(g,.014,.23,-1+k*.36,.6,j,water);drops.push({m,i});dynamic.push(m);
+      }
+    }
+  }
+  const serviceBasin=system(-5.4,6,6,[1],'',3);
+  box(serviceBasin,5.55,.18,9,0,.85,0,white);
+  for(const s of [-1,1]){
+    box(serviceBasin,.13,.65,9,s*2.7,1.1,0,white);
+    box(serviceBasin,5.5,.45,.12,0,1.04,s*4.45,steel);
+  }
+  const pool=box(serviceBasin,5.22,.04,8.72,0,1.1,0,water);dynamic.push(pool);
+  for(const x of [-1.7,-1]){
+    cyl(serviceBasin,.21,.38,x,1.11,3,steel);
+    for(let i=0;i<6;i++)cyl(serviceBasin,.215,.024,x,.98+i*.055,3,dark);
+  }
+  for(const z of [-2.6,.4,3])for(const x of [-.3,.75]){
+    box(serviceBasin,.62,.02,1.1,x,.95,z,red);
+    if(x>0)continue;
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14),steel);ball.position.set(x,1.12,z+.2);serviceBasin.add(ball);
+    rod(serviceBasin,[x,1.15,z+.2],[x,1.42,z-.4],.012,steel);cyl(serviceBasin,.045,.5,x,1.19,z-.4,brass);
+    cyl(serviceBasin,.07,.36,-2.2,1.12,z,blue);
+  }
+  cyl(serviceBasin,.06,1.4,2.1,1.4,3,green,'x');cyl(serviceBasin,.16,.25,1.35,1.4,3,brass,'x');
+  cabinet(serviceBasin,3.6,3.4,1,1.85);sign(serviceBasin,'pH · Dosing',3.6,1.67,3.74,.83);
+  const pipes=system(0,0,0,[],'',0);
+  function flow(g,a,b,mat,r){
+    rod(g,a,b,r,mat);
+    const pulse=cyl(g,r+.013,.34,0,0,0,light);
+    pulse.quaternion.setFromUnitVectors(new V(0,1,0),new V(...b).sub(new V(...a)).normalize());
+    pulses.push({pulse,a:new V(...a),b:new V(...b)});dynamic.push(pulse);
+  }
+  [green,forest,blue,navy].forEach((m,i)=>{
+    const x=-7+i*.63, y=4.8-i*.56;
+    flow(pipes,[x,y,-11],[x,y,11],m,.23);
+    flow(pipes,[x,y,11],[x,i<2?6:-9,11],m,.2);
+    flow(pipes,[x,i<2?5.75:-6.2,11],[6,i<2?5.75:-6.2,11],m,.15);
+    for(let z=-9;z<=9;z+=4.5){cyl(pipes,.3,.05,x,y,z-.03,m,'z');cyl(pipes,.3,.05,x,y,z+.03,m,'z')}
+    sign(pipes,['CWS →','CWR ←','CHWS →','CHWR ←'][i],x,y,11.25,.83);
+    for(const z of [8,0,-7]){
+      // Branches enter at the nozzle end of each chiller.
+      const n=[2.7,2.3,1.45,.85][i],nozzle=[2.95,2.35,1.45,.85][i],nx=i<2?2:.25,r=z-3.25-i*.36;
+      tube(pipes,[[x,y-.1,r],[x,n+.42,r],[x+.1,n+.1,r],[x+.42,n,r],[nx-.42,n,r],[nx-.1,n,r+.1],[nx,(n+nozzle)/2,r+.36],[nx,nozzle,z-2.8]],.15,m);
+      cyl(pipes,.21,.1,-1,n,r,dark,'x');
+      box(pipes,.24,.18,.2,-1,n+.27,r,red);
+    }
+  });
+  const chillers=system(0,0,0,[1,4],'Chillers',5),panels=group(chillers);
+  dynamic.push(panels);
+  for(const [i,z] of [8,0,-7].entries()){
+    const g=group(chillers,2,0,z), wall=i?g:panels;
+    const x0=(i?0:2)-.7,z0=(i?0:8)+.18;
+    if(!i)build19DV(THREE,g,{box,cyl,tube,rod,ring,sign,std,steel,dark,black,low});
+    for(const s of [-1,1]){
+      box(wall,.11,4.55,5.75,x0+s*2.35,2.28,z0,white);
+      for(let j=-2;j<=2;j++){
+        box(wall,.92,4.55,.14,x0+j*.945,2.28,z0+s*2.81,white);
+        for(let k=.4;k<4.5;k+=.86)box(wall,.11,.06,.055,x0+j*.945+.36,k,z0+s*2.9,black);
+      }
+    }
+    box(wall,4.81,.1,5.76,x0,4.57,z0,white);
+    box(wall,1.1,2.3,.09,x0,1.19,z0+2.93,steel);
+    box(wall,1,2.2,.06,x0,1.19,z0+2.99,white);
+    box(wall,.06,.3,.07,x0+.36,1.28,z0+3.05,dark);
+    for(let k=0;k<8;k++)box(wall,.86,.04,.06,x0,3.5+k*.075,z0+2.91,dark);
+    sign(wall,'CH-'+(i+1),x0,2.9,z0+2.94,1.12);
+  }
+  batchRigid(panels);
+  const mcc=system(8,0,7,[1],'',5);
+  for(let i=0;i<6;i++)cabinet(mcc,i*1.11,0,1.1,2.3);
+  sign(mcc,'MCC',.01,2.05,.34,.72);
+  function gauge(g,x,y,z){
+    cyl(g,.18,.08,x,y,z,black,'z');cyl(g,.16,.02,x,y,z+.05,white,'z');
+    for(let i=-5;i<=5;i++){
+      const a=i*.46;
+      box(g,.012,.031,.01,x+.128*Math.sin(a),y+.128*Math.cos(a),z+.07,dark).rotation.z=-a;
+    }
+    rod(g,[x,y,z+.082],[x-.07,y+.075,z+.082],.009,red);
+  }
+  const pumps=system(-3,0,9,[3,4],'Pumps',4);
+  const basket=group(pumps,1.4,.68,.04), cap=group(pumps);
+  dynamic.push(basket,cap);
+  for(const [i,z] of [0,-3,-6,-9,-12,-15].entries()){
+    const g=group(pumps,0,0,z),m=i<3?green:blue;
+    box(g,3,.24,1.5,0,.13,0,steel);box(g,2.8,.16,1.36,0,.32,0,black);
+    cyl(g,.4,1.45,-.44,.85,0,black,'x');
+    for(let j=0;j<12;j++)cyl(g,.43,.038,-1.06+j*.1,.85,0,dark,'x');
+    cyl(g,.46,.49,.56,.85,0,black,'x');
+    cyl(g,.19,1,.58,1.42,0,m);cyl(g,.26,.1,.58,1.59,0,dark);
+    cyl(g,.18,1.33,1.37,.85,0,m,'x');cyl(g,.31,.63,1.41,.73,0,navy);
+    cyl(g,.36,.08,1.41,1.05,0,blue);
+    cyl(g,.025,.41,.08,1.38,.15,brass);gauge(g,.08,1.69,.15);
+    if(i===0){
+      rotor(g,-.82,.86,.37,.32,4);
+      cyl(cap,.36,.1,-.82,.86,.46,black,'z');
+      for(let k=-3;k<=3;k++)box(cap,.5,.016,.02,-.82,.86+k*.063,.52,steel);
+    }
+  }
+  for(let j=0;j<10;j++)ring(basket,.219,.012,0,j*.048,0,steel,true);
+  for(let j=0;j<16;j++)cyl(basket,.009,.45,.22*Math.cos(j*PI/8),.22,.22*Math.sin(j*PI/8),steel);
+  batchRigid(basket);batchRigid(cap);
+  const press=system(-3,0,6,[3],'',4);
+  for(const x of [-1.5,0]){
+    cabinet(press,x,0,1.26,2.33);
+    box(press,.94,1.01,.12,x,.66,.35,green);
+    cyl(press,.29,.65,x,.63,.48,forest);
+    sign(press,'Pressurisation',x,2.08,.35,1.08);
+  }
+  cyl(press,.47,1.95,1.37,1,0,red);
+  const dosing=system(-6,0,2,[1],'',3);
+  cabinet(dosing,0,0,1.1,2.23);sign(dosing,'Dosing',0,1.99,.34,.82);
+  const ahu=system(0,-5,8,[2],'AHU',8), fcu=system(0,-10,8,[2],'FCU',9), mv=system(11,-5,8,[3],'MV fan',10);
+  box(ahu,6.4,3.2,.15,0,1.6,-1,steel);
+  for(const y of [.1,3.12])box(ahu,6.45,.18,2.2,0,y,0,white);
+  for(const x of [-3.1,-1.31,.56,3.1])box(ahu,.11,3,.15,x,1.6,.97,steel);
+  for(let i=0;i<2;i++)for(let j=0;j<3;j++){
+    const x=-2.62+i*.84,y=.68+j*.91;
+    box(ahu,.83,.9,.14,x,y,.78,white);
+    box(ahu,.74,.81,.05,x,y,.88,steel);
+    for(let k=-3;k<=3;k++)box(ahu,.029,.8,.02,x+.095*k,y,.92,dark);
+  }
+  box(ahu,1.72,2.79,.15,-.38,1.6,.72,navy);
+  for(let i=0;i<60;i++)box(ahu,.021,2.7,.06,-1.19+i*.028,1.6,.84,steel);
+  for(let j=0;j<10;j++)box(ahu,1.72,.022,.02,-.38,.42+j*.26,.883,dark);
+  cyl(ahu,.91,1.13,1.66,1.89,-.08,black,'z');rotor(ahu,1.66,1.89,.56,.85,8);
+  cyl(ahu,.35,.97,2.45,.61,.26,black,'z');
+  for(const [x,y] of [[2.45,.61],[1.66,1.89]]){
+    cyl(ahu,.205,.18,x,y,.84,yellow,'z');cyl(ahu,.09,.06,x,y,.96,black,'z');
+  }
+  for(const d of [-.18,.18])rod(ahu,[1.66+d,1.89,.86],[2.45+d,.61,.86],.036,black);
+  box(ahu,.31,1.52,.055,2.05,1.25,.98,yellow).rotation.z=.55;
+  cabinet(ahu,3.78,.37,1,2.37);sign(ahu,'VSD',3.78,2.11,.74,.58);
+  box(fcu,6,.48,.92,0,3.76,-.73,steel);
+  box(fcu,2.6,.76,1.4,0,3.26,.4,white);
+  for(let i=-10;i<=10;i++)box(fcu,.07,.42,.08,i*.106,3.24,1.11,dark);
+  for(const s of [-1,1]){
+    cyl(fcu,.014,1.15,s*1.16,4.12,.86,dark);
+    tube(fcu,[[s*1.19,3.33,.36],[s*1.98,3.39,.34],[s*2.63,3.21,1.1],[s*2.63,2.89,1.1]],.23,steel);
+    for(let k=0;k<5;k++)box(fcu,1-k*.15,.05,1-k*.15,s*2.63,2.79-k*.05,1.1,k%2?dark:white);
+  }
+  [blue,navy,red].forEach((m,i)=>cyl(fcu,.064,8,0,4.02+i*.2,.45,m,'x'));
+  cabinet(fcu,3.72,.5);gauge(fcu,2.98,1.67,.85);
+  box(fcu,.3,.39,.08,2.97,1.15,.83,white);
+  box(fcu,.52,2.04,.11,2.97,1.02,.74,steel);
+  box(fcu,.19,.09,.025,2.97,1.18,.88,black);
+  tube(fcu,[[-1.2,2.91,1.04],[-1.55,2.88,1.04],[-1.63,2.77,1.04],[-1.63,2.41,1.04]],.047,white);
+  box(fcu,2.62,.08,.13,0,2.91,1.04,steel);
+  for(const x of [-1,1])cyl(fcu,.04,.52,x,3.79,.45,blue);
+  for(const i of [-1,1])box(mv,.17,.7,.44,i*.58,.35,.42,dark);
+  const lift=group(fcu);dynamic.push(lift);
+  box(lift,1.85,.31,1.13,0,.24,1.82,red);
+  for(const s of [-1,1])for(const k of [-1,1]){
+    cyl(lift,.16,.1,s*.68,.16,1.82+k*.53,black,'z');
+    rod(lift,[s*.71,.36,1.82+k*.45],[-s*.71,1.57,1.82+k*.45],.068,red);
+    cyl(lift,.03,.96,s*.78,2.08,1.82+k*.49,red);
+  }
+  box(lift,1.78,.12,1.18,0,1.58,1.82,red);
+  box(lift,1.62,.06,.055,0,2.56,2.31,red);batchRigid(lift);
+  for(const z of [-1.6,1.6]){
+    cyl(mv,.82,1.74,0,1.22,z,white,'z');cyl(mv,.89,.11,0,1.22,z*.55,steel,'z');
+    for(const x of [-.53,.53])box(mv,.16,.78,.54,x,.4,z,dark);
+  }
+  cyl(mv,.9,1.49,0,1.22,0,steel,'z');cyl(mv,.82,.03,0,1.22,.77,black,'z');
+  rotor(mv,0,1.22,.84,.79,10);box(mv,.52,.52,.4,.93,1.42,.53,dark);
+  for(let i=0;i<4;i++)cyl(mv,.04,.16,.77+i*.1,1.42,.78,brass,'z');
+  const frontDuct=group(mv); // Retract the outlet section to expose the impeller.
+  for(const m of [...mv.children])if(m!==frontDuct && m.position.z>.87 && m.isMesh)frontDuct.add(m);
+  dynamic.push(frontDuct);
+
+  box(mv,9,.22,9,0,-.11,-1,steel);
+  box(mv,8,1.84,1,0,1.22,-2.8,white);
+  box(mv,1.87,1.3,1.6,0,.65,-3.7,white);
+  for(const x of [-2.65,2.65]){
+    cyl(mv,.9,1.49,x,1.22,0,steel,'z');
+    cyl(mv,.82,4.8,x,1.22,0,steel,'z');
+    // Open discharge with a flange and a guard.
+    ring(mv,.83,.035,x,1.22,2.4,steel);cyl(mv,.79,.02,x,1.22,2.405,black,'z');
+    for(let i=-9;i<=9;i++){
+      const o=i*.082,half=Math.sqrt(.79*.79-o*o);
+      box(mv,.009,half*2,.009,x+o,1.22,2.43,steel);box(mv,half*2,.009,.009,x,1.22+o,2.437,steel);
+    }
+    for(const z of [1.35,1.95])cyl(mv,.835,.03,x,1.22,z,steel,'z');
+    for(const d of [-.78,.78])cyl(mv,.92,.13,x,1.22,d,dark,'z');
+    for(const d of [-.57,.57])box(mv,.17,.8,.5,x+d,.4,.36,dark);
+  }
+  box(mv,16,.16,16,0,-.09,-12,forest);
+  for(let i=-80;i<=80;i++)box(mv,.016,6,.016,i*.1,3,-5,black);
+  for(let i=0;i<=60;i++)box(mv,16,.016,.016,0,i*.1,-5,black);
+  // Condenser water box, local origin at the centre of the tube sheet.
+  const end=group(chillers,2,2.65,10.48), rig=group(end), dome=group(end);
+  dynamic.push(end);
+  const coating=std(0x96502e,.64,.18), lining=std(0x9b5335,.59,.18);
+  const shell=std(0xa3afaa,.5,.16);
+  cyl(end,.86,.1,0,0,0,shell,'z');cyl(end,.758,.03,0,0,.065,coating,'z');
+  const sheet=group(end);
+  for(let j=-9;j<=9;j++)for(let i=-11;i<=11;i++){
+    const x=(i+(j%2)*.5)*.064,y=Math.sign(j)*(.045+Math.abs(j)*.064);
+    if(!j || x*x+y*y>.698**2)continue;
+    cyl(sheet,.026,.012,x,y,.084,brass,'z');cyl(sheet,.0205,.009,x,y,.095,black,'z');
+  }
+  box(sheet,1.48,.042,.044,0,0,.095,coating);
+  const bolts=group(end);
+  for(let i=0;i<32;i++){
+    const x=.808*Math.sin(i*PI/16),y=.808*Math.cos(i*PI/16);
+    cyl(sheet,.026,.014,x,y,.062,black,'z');
+    cyl(bolts,.035,.092,x,y,.173,steel,'z');
+  }
+  batchRigid(sheet);batchRigid(bolts);
+  const gasket=ring(end,.764,.025,0,0,.098,black);
+  cyl(dome,.86,.084,0,0,0,shell,'z');
+  const bowl=new THREE.Mesh(new THREE.SphereGeometry(.765,48,24,0,PI),shell);
+  bowl.scale.z=.47;dome.add(bowl);
+  cyl(dome,.744,.025,0,0,-.05,lining,'z');
+  ring(dome,.762,.02,0,0,-.059,steel);
+  // Lifting frame bolts to the tube sheet, with one free-standing leg.
+  for(const s of [-1,1]){
+    cyl(rig,.13,.05,s*.82,.82,.02,blue,'z');cyl(rig,.045,.08,s*.82,.82,.05,steel,'z');
+    rod(rig,[s*.82,.82,.05],[s*.3,1.6,.9],.045,blue);
+  }
+  for(const z of [.2,1.56])rod(rig,[2.6,-2.63,z],[2.6,1.6,.9],.055,blue);
+  box(rig,.21,.12,1.66,2.6,-2.53,.88,navy);
+  box(rig,3.1,.13,.14,1.12,1.61,.9,blue);
+  const hoist=group(rig);cyl(hoist,.135,.14,0,1.38,.91,red,'z');
+  const chain=rod(hoist,[0,1.34,.9],[0,.8,.9],.019,black);
+  for(let i=0;i<24;i++)ring(hoist,.031,.007,.095,1.31-i*.059,.98,steel).scale.y=1.46;
+  const ladder=group(rig,-.69,-2.65,.75);
+  for(const x of [-.32,.32])for(const z of [-.46,.46])rod(ladder,[x,0,z],[x,2.28,0],.034,white);
+  for(let i=1;i<8;i++)box(ladder,.67,.055,.19,0,i*.285,.46-i*.057,white);
+  batchRigid(ladder);
+  const drain=group(end);
+  const runoff=std(0x99501e,.22,.22);
+  for(let k=0;k<5;k++){
+    const x=(k-2)*.085;
+    tube(drain,[[x,-.55,.12],[x+.025,-.82,.16],[x-.022,-1.06,.26],[x,-1.36,.31]],.012,runoff);
+  }
+  const splashes=group(drain);
+  for(let i=0;i<12;i++)cyl(splashes,.009+.002*(i%3),1,-.2+i*.036,0,.29+i*.009,runoff);
+  const hose=group(end), hoseParts=[];
+  for(let i=0;i<20;i++)hoseParts.push(cyl(hose,.021,1,0,0,0,blue));
+  const brush=group(hose);
+  cyl(brush,.026,.15,0,0,0,steel,'z');
+  for(let i=0;i<8;i++)box(brush,.085,.011,.015,0,0,i*.018-.064,brass).rotation.z=i*.8;
+  batchRigid(brush);
+  const valve=group(end,0,-.95,.2);valve.scale.setScalar(.62);
+  cyl(valve,.075,.54,0,-.15,0,green);
+  ring(valve,.142,.019,0,0,.1,red);
+  box(valve,.27,.027,.035,0,0,.1,red);
+  box(valve,.027,.27,.035,0,0,.1,red);
+  const vent=group(end,0,.9,.16);vent.scale.setScalar(.5);
+  cyl(vent,.045,.24,0,.06,0,brass);
+  box(vent,.21,.043,.06,0,.2,0,red);
+  const {crew,harness,pose}=buildWorker(THREE,detail,{group,cyl,box,tube,sign,std,black,steel,orange,batchRigid,low});
+  const lance=cyl(detail,.023,1,0,0,0,black),pad=box(detail,.18,.12,.065,0,0,0,white);
+  const spray=new THREE.MeshBasicMaterial({color:0xa1edff,transparent:true,opacity:.79,depthWrite:false});
+  const jet=Array.from({length:24},()=>cyl(detail,.013,1,0,0,0,spray));
+  const stream=cyl(detail,.017,1,0,0,0,spray);
+  const nozzle=cyl(detail,.044,1,0,0,0,blue);
+  const vac=tube(detail,[[0,0,0],[.07,-.55,.1],[.23,-1.25,.4],[.94,-1.28,.38]],.042,black).mesh;
+  function work(x,y,z,tx,ty,tz,tool,time){
+    const hit=new V(tx,ty,tz), hand=hit.clone();
+    if(tool==='wash') hand.lerp(new V(x,y+1.23,z),.63);
+    if(tool==='grease')hand.z+=.23;
+    if(tool==='vacuum')hand.z+=.21;
+    vac.visible=tool==='vacuum';vac.position.copy(hand);
+    if(vac.visible)vac.scale.y=(hand.y-y)/1.3;
+    if(tool==='brush')hand.z+=.31;
+    if(tool==='wipe'||tool==='paint')hand.z+=.05;
+    pose(x,y,z,hand,time);
+    pad.visible=['wipe','paint','grease'].includes(tool);pad.position.copy(hit);
+    pad.material=tool==='paint'?red:tool==='grease'?brass:white;
+    lance.visible=['wash','grease','vacuum'].includes(tool);
+    const tip=hand.clone().lerp(hit,tool==='wash'?.43:1);
+    link(lance,hand.toArray(),tip.toArray());
+    stream.visible=nozzle.visible=tool==='wash';
+    if(stream.visible){
+      link(stream,tip.toArray(),hit.toArray());
+      link(nozzle,tip.toArray(),tip.clone().lerp(hand,.28).toArray());
+    }
+    jet.forEach((m,i)=>{
+      m.visible=tool==='wash';
+      if(!m.visible)return;
+      const p=(i/24+time*2.4)%1;
+      const splash=hit.clone().add(new V(.12*Math.sin(i*3),.12*Math.cos(i*3),.08*Math.cos(i)));
+      link(m,tip.clone().lerp(splash,p).toArray(),tip.clone().lerp(splash,p+.16).toArray());
+    });
+    return hand;
+  }
+  const overview={pos:CAM_HOME.toArray(),target:TARGET_HOME.toArray()};
+  function view(x,y,z,dx,dy,dz){return {target:[x,y,z],pos:[x+dx,y+dy,z+dz]}}
+  const fanView=view(-5.4,11.68,8.45,4.2,4.7,5.9), sideView=view(-2.2,8,7.2,2.1,.9,7.2);
+  const dosingView=view(-2.1,7.1,9.7,1.5,1.3,4.8);
+  const strainerView=view(-3,1.18,6.25,2,1,4.4);
+  const valveView=view(-1.1,1.75,4.5,-3.1,.95,3.1);
+  const mccView=view(8,1.4,7.3,2,.75,4.5);
+  const compressorView=view(.55,2.35,8.1,-5,3,5.8);
+  const inspection=view(1.55,1.75,9.4,4.3,2.1,8.1);
+  const close=view(2.68,2.58,10.81,.35,.66,5.54);
+  const pumpView=view(-2.68,.96,9,2.54,1.54,5.88),pumpPortrait=view(-2.3,.96,9,-.9,1.7,6);
+  const STAGE_VIEWS=[overview,fanView,view(-5.1,7.39,9,3.1,3.1,6.4),
+    pumpView,inspection,close,close,view(.57,-3.51,8.7,3.29,1.44,8.25),
+    view(.55,-7.94,9.1,3.47,1.18,9.25),view(11,-3.79,8.73,2.5,1.78,6.85),overview];
+  const scopes=['All','Monthly','Every 2 months','Half-yearly','Yearly'];
+  const quantities=['','3 chillers, 3 cooling towers + chemical water treatment.',
+    '30 AHUs, 175 FCUs.','3 chilled water pumps, 3 condenser water pumps, 2 pressurisation pumps, 226 MV fans.',
+    'Annual shutdown service for 3 chillers, cleaning of water tanks and 6 pumps.'];
+
+  const shade=low?null:contactShading(THREE,renderer,camera);
+  const filters=document.getElementById('filters'),scopeLine=document.getElementById('scope');
+  let filter=0,labelsOn=true;
+  for(const {g} of systems)batchRigid(g,dynamic);
+  const nav=campusNavigation(THREE,buildCampus(THREE,scene,group,low),group,view,reduced,selectFilter,setPlaying,goToStage);
+  camera.layers.enable(1);
+  scene.add(sun.target);
+  const offsets={8:[-18.65,-8.9,6.4],9:[-66,-6.6,.2],10:[-79.4,-19.78,-48.6]};
+  function selectFilter(index){
+    nav.reset();
+    filter=index;
+    [...filters.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    scopeLine.textContent=quantities[index];
+    listItems.forEach((li,i)=>li.classList.toggle('dim',!!index&&STAGES[i].dates!==scopes[index]));
+    nav.state.browse=true;
+    setPlaying(false);
+    lastView=null;
+  }
+  scopes.forEach((name,i)=>{
+    const b=document.createElement('button');b.textContent=name;b.type='button';
+    b.setAttribute('aria-pressed',String(!i));b.onclick=()=>selectFilter(i);
+    filters.insertBefore(b,scopeLine);
+  });
+  const report=document.getElementById('report');
+  let lastView;
+  function animate(t,time){
+    const idx=Math.min(11,Math.floor(t)),stage=Math.max(1,idx),progress=t-idx;
+    const campus=nav.frame(idx,progress,time,filter,labelsOn);
+    const wide=!!campus,annual=!wide&&(stage===6||stage===7);
+    const p=reduced||stage===6||stage===7?progress:seg(progress,.36,1);
+    detail.visible=!wide;
+    detail.position.fromArray(offsets[stage]||[0,0,0]);
+    renderer.toneMappingExposure=wide?1.02:1.3;
+    scene.environmentIntensity=wide?.6:.62;
+    scene.fog.density=wide?.0006:.0015;
+    yard.visible=!wide&&stage>=2&&stage<=7;frameTop.userData.on=yard.visible&&stage>3;
+    if(wide!==sun.userData.wide||stage!==sun.userData.stage){
+      sun.userData={wide,stage};
+      const extent=wide?147:24;
+      sun.target.position.copy(wide?new V(-20,-24,0):detail.position);
+      sun.position.copy(sun.target.position).add(wide?new V(-92,172,85):new V(13,18,10));
+      Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:wide?440:56});
+      sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true;
+    }
+    const wave=Math.sin(time*4),sweep=Math.sin(time*2.6);
+    const outside=stage===2&&p>.63;
+    const panelCheck=stage===5&&p>.81;
+    const actuator=stage===5&&p>.23&&p<.43;
+    const shot=campus|| (outside?sideView:panelCheck?mccView:actuator?valveView:stage===5&&p>=.43&&p<.58?compressorView:
+      stage===3&&p>.8?dosingView:stage===4&&p>.82?strainerView:STAGE_VIEWS[stage-1]);
+    if(lastView!==shot&&(camFollow||nav.state.browse||filter||!lastView)) aimAtStage(idx,shot,wide);
+    lastView=shot;
+    report.hidden=stage!==11||!!filter||nav.state.browse;
+    if(wide)return;
+    for(const {g,stage:n} of systems){
+      g.visible=n===stage||(n===5&&annual);
+    }
+    base.visible=wide||stage>=4&&stage<=7;
+    roof.visible=wide||stage===2||stage===3;
+    lower.visible=stage===8;
+    tenant.visible=wide||stage===9;
+    pipes.visible=wide||stage===4||stage===5||stage===7&&p>.87;
+    press.visible=wide||stage===4;
+    end.visible=!wide;
+    panels.visible=wide;
+    panels.scale.y=1;
+    if(stage===5&&!filter){
+      panels.visible=p<.21;
+      panels.scale.y=Math.max(.001,1-easeIO(seg(p,.06,.21)));
+    }
+
+    for(const {hub,stage:n} of spins)hub.rotation.z=(!wide&&(stage===n||n===2&&stage===3))?0:time*3;
+    for(const {m,i} of drops){m.visible=wide||i!==1;m.position.y=.8-(time*1.8+m.id*.17)%.68}
+    for(const {pulse,a,b} of pulses){
+      pulse.visible=wide||stage===7&&p>.94;pulse.position.lerpVectors(a,b,(time*.27+pulse.id*.23)%1);
+    }
+    pool.position.y=1.16-.3*(seg(p,0,.2)-seg(p,.66,.88));
+    basket.position.y=.65+(wide?0:.64)*(seg(p,.29,.46)-seg(p,.76,.9));
+    cap.position.y=wide?0:-.62*(seg(p,0,.16)-seg(p,.68,.87));
+    frontDuct.visible=wide;
+    lift.position.x=0;
+    lift.scale.y=wide?1:.54+.46*easeIO(seg(p,0,.23));
+    valve.rotation.z=stage===6?seg(p,0,.1)*PI/2:stage===7?(1-seg(p,.82,.98))*PI/2:0;
+    vent.rotation.y=stage===7?seg(p,.87,.97)*PI:0;
+    const removal=annual?(stage===6?easeIO(seg(p,.09,.35)):1-easeIO(seg(p,.54,.77))):0;
+    const coated=stage===7?seg(p,0,.45):stage>7?1:0;
+    coating.color.setHex(0x95502d).lerp(red.color,coated);lining.color.copy(coating.color);
+    dome.position.set(1.55*removal,.12*removal,.14+.75*Math.min(1,removal*3));
+    dome.rotation.y=-PI*removal*.81;
+    hoist.position.x=dome.position.x;
+    link(chain,[0,1.34,.9],[0,.84+dome.position.y,dome.position.z],.02);
+    rig.visible=annual;bolts.visible=removal<.03;gasket.visible=stage===7&&p>.4;
+    drain.visible=annual&&stage===6&&(p<.16||p>.36);
+    splashes.children.forEach((m,i)=>{m.position.y=-1.04-(time*1.5+i*.12)%1.28;m.scale.y=.18+.14*Math.sin(i+time*5)});
+    crew.visible=!wide;harness.visible=[2,8,9,10].includes(stage);
+    hose.visible=annual&&stage===6&&p>.32;
+
+    function task(x,y,z,a,b,c,tool='wipe'){return work(x,y,z,a,b,c,tool,time)}
+    switch(stage){
+      case 2:
+        if(p<.25)task(-4.81,11.13,9.67,-5.21,12.25+wave*.19,9.18,'grease');
+        else if(outside)task(-1.61,6,7.55,-2.59,8.18+wave*.77,7+sweep,'wash');
+        else task(-4.04,11.13,9.45,-5.4+sweep*.54,11.77,9+wave*.24,'wash');
+        break;
+      case 3:
+        if(p>.8)task(-2.2,6,10.55,-1.8,7.33+wave*.1,9.75);
+        else if(p>.66)task(-4.46,6.95,9.62,-4.05,7.43+wave*.04,9.11,'grease');
+        else task(-6.88,6.95,9.76,-6.36+sweep*.33,7.24,9,p<.29?'wipe':'wash');
+        break;
+      case 4:
+        if(p>.82)task(-3.52,0,7.13,-3,1.4+wave*.1,6.34);
+        else if(p>.4)task(-2.49,0,10,-1.6,basket.position.y+.2+wave*.17,9.16,'wash');
+        else task(-3.66,0,10,p<.2?-3.84:-3.01,p<.2?.86+wave*.16:1.31,9.39,p<.2?'wipe':'grease');
+        break;
+      case 5:
+        if(actuator)task(-1.35,0,4.75,-1,1.74+wave*.06,4.13,'grease');
+        else if(panelCheck)task(7.62,0,8,8,1.47+wave*.16,7.34);
+        else if(p<.21)task(.86,0,11.82,1.3,1.26+wave*.14,11.24);
+        else task(2.95,0,10.98,3.25,p>.65?1.83+wave*.04:1.15+wave*.3,10.36);
+        break;
+      case 6:case 7:{
+        if(stage===6&&p<.1){task(1.45,.1,11.4,1.95,1.72+.05*wave,10.76,'grease');break}
+        if(stage===7&&p>.87){task(1.31,1.73,11.4,1.93,3.56+.04*wave,10.74,'grease');break}
+        if(stage===7&&p>.73){
+          const angle=Math.PI*2*seg(p,.73,.87);
+          task(1.31,1.45,11.4,2-.8*Math.cos(angle*.36),2.65+.8*Math.sin(angle*.36),10.7,'grease');break;
+        }
+        const brushing=hose.visible, j=2+Math.floor(p*9)%3;
+        const x=brushing?-.064*3+(j%2)*.032:-.24+.19*sweep;
+        const y=brushing?.045+.064*j:.32*wave;
+        const depth=brushing?.06+.21*(1+Math.sin(time*4)):.14;
+        const hand=task(1.31,1.45,11.4,2+x,2.65+y,10.48+depth,brushing?'brush':stage===7&&removal>.7?'paint':'grease');
+        if(brushing){
+          brush.position.set(x,y,depth);brush.rotation.z=time*13;
+          const curve=new THREE.CatmullRomCurve3([brush.position.clone(),new V(x,y,depth+.19),
+            hand.sub(new V(2,2.65,10.48)),new V(-.44,-.61,1.25),new V(-.37,-2.56,1.52),new V(.83,-2.59,1.86)]);
+          hoseParts.forEach((m,i)=>link(m,curve.getPoint(i/20).toArray(),curve.getPoint((i+1)/20).toArray()));
+        }
+        break;
+      }
+      case 8:
+        if(p<.26)task(-2.65,-5,9.62,-2.22+sweep*.34,-3.59+wave*.35,8.93,p<.15?'vacuum':'wash');
+        else if(p<.64)task(-1.22,-5,10.18,-.33+sweep*.65,-3.52+wave*.83,8.92,'wash');
+        else if(p<.86)task(1.42,-5,9.72,1.86,-3.36+wave*.19,9,'grease');
+        else task(3.28,-5,9.35,3.79,-3.35+wave*.1,8.72);
+        break;
+      case 9:
+        lift.position.x=-1.24*(seg(p,.4,.5)-seg(p,.68,.74));
+        if(p<.23)task(-.31,-10+1.64*lift.scale.y,9.82,.08,-10+1.64*lift.scale.y+1,10.29,'wipe');
+        else if(p<.74)task(lift.position.x-.14,-10+1.64*lift.scale.y,9.82,lift.position.x+(p>.48?-.26:.12+sweep*.47),p>.48?-7.17:-6.82,9.14);
+        else if(p<.88)task(2.62,-10,9.54,2.97,p<.81?-8.81:-8.33,8.93);
+        else task(3.06,-10,9.56,3.49,-8.62+wave*.24,8.88);
+        break;
+      case 10:
+        if(p>.63)task(11.61,-5,9.49,11.93+.14*sweep,-3.58,8.87,'grease');
+        else task(10.58,-5,9.55,11+.31*sweep,-3.71+wave*.22,8.93,p<.21?'grease':'wipe');
+        break;
+    }
+  }
+  /* ---------- timeline state + UI ---------- */
+  // t is continuous, while stage links use the numbers printed in the stage list.
+  var _qsStage = query.has("t") ? parseFloat(query.get("t")) : parseInt(query.get("stage"),10) - .45;
+  var home = query.get("home") === "1", autoplay = query.get("autoplay") === "1";
+  document.body.classList.toggle("home", home);
+  if (home) labelsOn = false;
+  var exact = Number.isFinite(_qsStage) && _qsStage >= 0 && _qsStage <= N_STAGES;
+  var t = exact ? _qsStage : autoplay && !reduced ? 0 : .65, playing = false;
+
+  var playBtn = document.getElementById("playBtn");
+  var scrub = document.getElementById("scrub");
+  var pct = document.getElementById("pct");
+  var stageKicker = document.getElementById("stageKicker");
+  var stageTitle = document.getElementById("stageTitle");
+  var stageDesc = document.getElementById("stageDesc");
+  var stageList = document.getElementById("stageList");
+  var listItems = STAGES.map(function (s, i) {
+    var li = document.createElement("li");
+    li.innerHTML = "<span class='n'>" + (i + 1) + "</span><span>" + s.title + "</span><span class='d'>" + s.dates + "</span>";
+    li.setAttribute("role", "button");
+    li.tabIndex = 0;
+    li.onkeydown = e => { if (["Enter"," "].includes(e.key)) { e.preventDefault(); goToStage(i); } };
+    li.title = "Go to stage " + (i + 1) + " (" + s.dates + ")";
+    li.addEventListener("click", function () { goToStage(i); });
+    if([2,9,10].includes(i)){
+      const heading=document.createElement("li");heading.className="chapter";
+      heading.textContent=nav.chapter(i).split(" · ")[0];stageList.append(heading);
+    }
+    stageList.appendChild(li);
+    return li;
+  });
+
+  /* ---------- stage photos + lightbox ---------- */
+  var thumbsEl = document.getElementById("thumbs");
+  var photoCaption = document.getElementById("photoCaption");
+  var photoCount = document.getElementById("photoCount");
+  var lightbox = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lbImg");
+  var lbCaption = document.getElementById("lbCaption");
+  var lbMeta = document.getElementById("lbMeta");
+  var lbStage = 0, lbIndex = 0;
+
+  function renderPhotos(idx) {
+    var photos = STAGES[idx].photos || [];
+    thumbsEl.innerHTML = "";
+    photoCount.textContent = photos.length ? photos.length + (photos.length === 1 ? " photo" : " items") : "";
+    photoCaption.textContent = photos.length ? photos[0].cap : "";
+    photos.forEach(function (ph, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      if (ph.video) btn.className="clip";
+      btn.title = ph.cap;
+      btn.setAttribute("aria-label", "Open: " + ph.cap);
+      var img = document.createElement("img");
+      img.src = ph.src; img.alt = ph.cap; img.loading = "lazy";
+      btn.appendChild(img);
+      btn.addEventListener("mouseenter", function () { photoCaption.textContent = ph.cap; });
+      btn.addEventListener("focus", function () { photoCaption.textContent = ph.cap; });
+      btn.addEventListener("click", function () { openLightbox(idx, i); });
+      thumbsEl.appendChild(btn);
+    });
+  }
+  const video = document.getElementById("lbVideo");
+  function unload() {
+    video.pause(); video.removeAttribute("src"); video.load(); video.hidden = true;
+  }
+  function showLightboxPhoto() {
+    var photos = STAGES[lbStage].photos;
+    var ph = photos[lbIndex];
+    unload();
+    lbImg.style.display = ph.video ? "none" : "block";
+    if (ph.video) { video.poster = ph.src; video.src = ph.video; video.hidden = false; }
+    else { lbImg.src = ph.src; lbImg.alt = ph.cap; }
+    lbCaption.textContent = ph.cap;
+    lbMeta.textContent = "Stage " + (lbStage + 1) + " — " + STAGES[lbStage].title +
+      " (" + STAGES[lbStage].dates + ") · Item " + (lbIndex + 1) + " of " + photos.length;
+    document.getElementById("lbPrev").style.visibility = photos.length > 1 ? "visible" : "hidden";
+    document.getElementById("lbNext").style.visibility = photos.length > 1 ? "visible" : "hidden";
+  }
+  function openLightbox(stage, i) {
+    lbStage = stage; lbIndex = i;
+    showLightboxPhoto();
+    lightbox.classList.add("open");
+    document.getElementById("lbClose").focus();
+  }
+  function closeLightbox() { unload(); lightbox.classList.remove("open"); lbImg.removeAttribute("src"); }
+  function stepLightbox(d) {
+    var n = STAGES[lbStage].photos.length;
+    lbIndex = (lbIndex + d + n) % n;
+    showLightboxPhoto();
+  }
+  document.getElementById("lbClose").addEventListener("click", closeLightbox);
+  document.getElementById("lbPrev").addEventListener("click", function () { stepLightbox(-1); });
+  document.getElementById("lbNext").addEventListener("click", function () { stepLightbox(1); });
+  lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", function (e) {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") stepLightbox(-1);
+    if (e.key === "ArrowRight") stepLightbox(1);
+  });
+
+  function setPlaying(p) {
+    playing = p;
+    playBtn.innerHTML = p ? "❚❚&nbsp; Pause" : (t >= N_STAGES - 0.001 || (!exact && t === .65) ? "▶&nbsp; Play walkthrough" : "▶&nbsp; Resume");
+  }
+  playBtn.addEventListener("click", function () {
+    if(filter)selectFilter(0);
+    nav.reset();lastView=null;
+    if (playing) { setPlaying(false); return; }
+    camFollow=true;camBtn.setAttribute("aria-pressed","true");
+    if (t >= N_STAGES - 0.001 || (!exact && t === .65)) t = 0;
+    if (camFollow) {
+      aimAtStage(Math.min(N_STAGES - 1, Math.floor(t)));
+    }
+    setPlaying(true);
+  });
+  scrub.addEventListener("input", function () {
+    if(filter)selectFilter(0);
+    nav.reset();lastView=null;
+    t = Number(scrub.value) / 100;
+    setPlaying(false);
+  });
+  function goToStage(i) {
+    setPlaying(false);
+    if(filter)selectFilter(0);
+    nav.reset();lastView=null;
+    t = i + .65;
+    camFollow=true;camBtn.setAttribute("aria-pressed","true");
+    if (camFollow) aimAtStage(i);
+  }
+
+  var labelBtn = document.getElementById("labelBtn");
+  labelBtn.addEventListener("click", function () {
+    labelsOn = !labelsOn;
+    labelBtn.setAttribute("aria-pressed", String(labelsOn));
+  });
+  var camFollow = true;
+  var camDesiredPos = CAM_HOME.clone(), camDesiredTarget = TARGET_HOME.clone();
+  var camAnimating = false;
+  var camBtn = document.getElementById("camBtn");
+  camBtn.setAttribute("aria-pressed", String(camFollow));
+  camBtn.addEventListener("click", function () {
+    camFollow = !camFollow;
+    camBtn.setAttribute("aria-pressed", String(camFollow));
+    if (camFollow) {
+      aimAtStage(shownStage);
+    } else {
+      camAnimating = false;
+    }
+  });
+  var dragging = false;
+  controls.addEventListener("end", function () { dragging = false; });
+  controls.addEventListener("start", function () {
+    dragging = true;
+    camAnimating = false;
+    if (camFollow) {
+      camFollow = false;
+      camBtn.setAttribute("aria-pressed", "false");
+    }
+  });
+
+  var rotateBtn = document.getElementById("rotateBtn");
+  rotateBtn.setAttribute("aria-pressed", String(rotateOn));
+  rotateBtn.addEventListener("click", function () {
+    rotateOn = !rotateOn;
+    rotateBtn.setAttribute("aria-pressed", String(rotateOn));
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    aimAtStage(shownStage);
+  });
+
+  var shownStage = -1;
+  function updateStageUI() {
+    var idx = Math.min(N_STAGES - 1, Math.floor(t));
+    if (t >= N_STAGES - 0.001) idx = N_STAGES - 1;
+    if (idx !== shownStage) {
+      shownStage = idx;
+      stageKicker.textContent = "STAGE " + (idx + 1) + " OF " + N_STAGES + " · " + nav.chapter(idx).toUpperCase() + STAGES[idx].dates.toUpperCase();
+      stageTitle.textContent = STAGES[idx].title;
+      stageDesc.textContent = STAGES[idx].desc;
+      listItems.forEach(function (li, i) {
+        li.className = i === idx ? "now" : (i < idx ? "done" : "");
+      });
+      var nowLi = listItems[idx];
+      if (nowLi && stageList.scrollHeight > stageList.clientHeight)
+        stageList.scrollTop = Math.max(0, nowLi.offsetTop - stageList.offsetTop - (stageList.clientHeight - nowLi.offsetHeight) / 2);
+      if (!home) renderPhotos(idx);
+      if (camFollow) {
+        aimAtStage(idx);
+      }
+    }
+    pct.textContent = Math.round(t / N_STAGES * 100) + "%";
+    if (playing || document.activeElement !== scrub) scrub.value = String(Math.round(t * 100));
+  }
+
+  /* ---------- per-frame ---------- */
+  var lastNow = performance.now();
+  var elapsed = 0;
+  function aimAtStage(index, shot, wide) {
+    if(!shot){lastView=null;return}
+    var view=shot;
+    if(view===close && camera.aspect<.75)view={pos:[2.81,3.09,15.77],target:[2.46,2.43,10.81]};
+    // Tall screens stand further back, so turn past the roof column beside the pump.
+    if(view===pumpView && camera.aspect<.75)view=pumpPortrait;
+    camDesiredTarget.fromArray(view.target);
+    camDesiredPos.fromArray(view.pos).sub(camDesiredTarget)
+      .multiplyScalar(Math.max(1, (home ? .83 : 1.08) / camera.aspect)).add(camDesiredTarget);
+    if(!wide){camDesiredTarget.add(detail.position);camDesiredPos.add(detail.position)}
+    camAnimating = true;
+    if(!wide&&playing&&lastView&&camera.position.distanceTo(camDesiredPos)>12){
+      // Approach through the open service face even after crossing the campus.
+      const distance=Math.min(36,camera.position.distanceTo(camDesiredPos));
+      camera.position.copy(camDesiredPos).sub(camDesiredTarget).normalize().multiplyScalar(distance).add(camDesiredTarget);
+      controls.target.copy(camDesiredTarget);
+    }
+    if(reduced||!lastView&&!inView){
+      camera.position.copy(camDesiredPos);controls.target.copy(camDesiredTarget);camAnimating=false;
+    }
+  }
+  var inView = false, lost = false, raf = 0, nextFrame = 0, nextShadow = 0;
+  var sampleMs = 0, sampleFrames = 0;
+  function adapt(ms) {
+    sampleMs += ms;
+    sampleFrames++;
+    if (sampleMs < 2000) return;
+    // Allow for the 33.3 ms frame cap and normal display scheduling jitter.
+    if (sampleMs / sampleFrames > 36) {
+      if (quality.ratio > 1) {
+        quality.ratio = Math.max(1, quality.ratio - 0.25);
+        renderer.setPixelRatio(quality.ratio);
+      } else {
+        quality.freezeShadows = true;
+        sun.shadow.intensity = 0; // A stale map would leave shadows behind moving equipment.
+      }
+    }
+    sampleMs = sampleFrames = 0;
+  }
+  function resume() {
+    cancelAnimationFrame(raf);
+    lastNow = performance.now();
+    sampleMs = sampleFrames = nextFrame = 0;
+    if (!lost && inView && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange", resume);
+  new IntersectionObserver(function (entries) {
+    inView = entries[0].isIntersecting;
+    resume();
+  }).observe(container);
+  function frame() {
+    raf = requestAnimationFrame(frame);
+    try {
+      var nowMs = performance.now();
+      if (low) {
+        var active = playing || dragging || camAnimating;
+        var interval = 1000 / (active ? 30 : 12);
+        if (nowMs + 1 < nextFrame) return;
+        nextFrame = Math.max(nextFrame + interval, nowMs + interval * 0.5);
+        if (playing && !quality.freezeShadows) adapt(nowMs - lastNow);
+        else sampleMs = sampleFrames = 0;
+        if (!quality.freezeShadows && nowMs >= nextShadow) {
+          renderer.shadowMap.needsUpdate = true;
+          nextShadow = nowMs + (active ? 100 : 300);
+        }
+      }
+      var dt = (nowMs - lastNow) / 1000;
+      if (!low) dt = Math.min(dt, 0.05);
+      lastNow = nowMs;
+      elapsed += dt;
+
+      if (playing) {
+        var speed = STAGE_SPEED[Math.min(N_STAGES - 1, Math.floor(t))];
+        t += dt * speed * Number(document.getElementById("speed").value);
+        if (t >= N_STAGES) {
+          if (autoplay && !reduced) t = 0;
+          else { t = N_STAGES; setPlaying(false); }
+        }
+      }
+      updateStageUI();
+      animate(t, reduced && !playing ? 0 : elapsed);
+      if (camAnimating) {
+        var damp = 1 - Math.exp(-dt * 8);
+        camera.position.lerp(camDesiredPos, damp);
+        controls.target.lerp(camDesiredTarget, damp);
+        if (camera.position.distanceTo(camDesiredPos) < 0.04 && controls.target.distanceTo(camDesiredTarget) < 0.04) {
+          camAnimating = false;
+        }
+      }
+      controls.autoRotate = rotateOn && !playing && !camAnimating;
+      controls.update();
+      camera.updateMatrixWorld();nav.project(camera);
+      // Views from above the roof steel look straight through it.
+      frameTop.visible=!!frameTop.userData.on&&camera.position.y<5.3;
+      if(shade)shade(scene,nav.dim?.45:1);else renderer.render(scene, camera);
+    } catch (e) {
+      showErr(e && e.message ? e.message : String(e));
+    }
+  }
+  updateStageUI();
+  function framePortrait() {
+    camera.clearViewOffset();
+    if (!home && camera.aspect < 0.75) {
+      var w = window.innerWidth, h = window.innerHeight;
+      camera.setViewOffset(w, h, 0, h * (document.body.classList.contains("embed") ? 0.17 : 0.105), w, h);
+    }
+  }
+  framePortrait();
+  animate(t,0);
+  camera.position.copy(camDesiredPos); controls.target.copy(camDesiredTarget);
+  setPlaying(autoplay && !reduced);
+
+  window.addEventListener("resize", function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    framePortrait();
+    camera.updateProjectionMatrix();
+    if(camFollow)aimAtStage(shownStage);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+});
+</script>
+</body>
+</html>

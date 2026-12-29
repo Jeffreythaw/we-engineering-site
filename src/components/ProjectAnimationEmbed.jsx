@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Box, Maximize2 } from "lucide-react";
 
 /**
- * Reusable iframe host for interactive 3D project construction animations.
+ * Reusable iframe host for interactive 3D project animations.
  * Adding a new project animation only requires placing static assets under
  * `/public/animations/<project-key>/` and adding an `animation` config in
  * `src/data/projects.js`.
@@ -115,8 +115,8 @@ const ProjectAnimationEmbed = ({ animation, projectName, mode = "embedded" }) =>
         : "flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-primary-dark px-4 py-3 text-on-primary"}>
         {home ? (
           <div>
-            <h3 className="text-card font-semibold text-ink">{projectName} · 3D Construction Animation</h3>
-            <p className="mt-1 text-sm text-muted">Follow the chiller installation from the first concrete pour to handover.</p>
+            <h3 className="text-card font-semibold text-ink">{projectName} · {animation.label}</h3>
+            <p className="mt-1 text-sm text-muted">{animation.homeSummary}</p>
           </div>
         ) : (
           <div className="flex min-w-0 items-center gap-2.5">

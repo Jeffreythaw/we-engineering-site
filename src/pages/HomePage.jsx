@@ -17,7 +17,8 @@ const workheadIcons = {
 const HomePage = () => {
   const projects = publishableProjects();
   const previewProjects = projects.slice(0, 3);
-  const featured = projects.find((project) => project.animation);
+  const [selected, setSelected] = React.useState("woodlands-spectrum-01-18");
+  const featured = projects.find((project) => project.key === selected && project.animation);
 
   return (
     <div className="w-full bg-bg">
@@ -182,8 +183,18 @@ const HomePage = () => {
               <ArrowRight size={16} />
             </Link>
           </div>
+          <div role="group" aria-label="Project walkthrough" className="mb-4 flex flex-wrap gap-2">
+            {projects.filter(project => project.animation).map(project => (
+              <button key={project.key} type="button" aria-pressed={selected === project.key}
+                className={selected === project.key ? "we-btn we-btn-primary" : "we-btn we-btn-secondary"}
+                onClick={() => setSelected(project.key)}>
+                {project.key === "woodlands-spectrum-01-18" ? "Construction · Woodlands Spectrum" : "Maintenance · HarbourLink InnoHub"}
+              </button>
+            ))}
+          </div>
           {featured && (
             <ProjectAnimationEmbed
+              key={featured.key}
               mode="home"
               animation={featured.animation}
               projectName={featured.name}
