@@ -12,26 +12,26 @@ const activityVideos = [
     poster: "/activities/woodlands-spectrum-01-18/chiller-positioning-highlight.jpg",
   },
   {
-    title: "Cooling Tower Overhaul Preparation",
-    project: "HarbourLink Innohub",
+    title: "Condenser Tube Brushing",
+    project: "HarbourLink InnoHub",
     src: "/activities/harbour-link-innohub/cooling-tower-overhaul-01.mp4",
     poster: "/activities/harbour-link-innohub/cooling-tower-overhaul-01.jpg",
   },
   {
-    title: "Cooling Tower Refurbishment Works",
-    project: "HarbourLink Innohub",
+    title: "Condenser Tube Flushing",
+    project: "HarbourLink InnoHub",
     src: "/activities/harbour-link-innohub/cooling-tower-overhaul-02.mp4",
     poster: "/activities/harbour-link-innohub/cooling-tower-overhaul-02.jpg",
   },
   {
-    title: "Cooling Tower Maintenance Progress",
-    project: "HarbourLink Innohub",
+    title: "Tube Cleaning Close-up",
+    project: "HarbourLink InnoHub",
     src: "/activities/harbour-link-innohub/cooling-tower-overhaul-03.mp4",
     poster: "/activities/harbour-link-innohub/cooling-tower-overhaul-03.jpg",
   },
   {
-    title: "Cooling Tower Reassembly",
-    project: "HarbourLink Innohub",
+    title: "Condenser Tube Sheet Inspection",
+    project: "HarbourLink InnoHub",
     src: "/activities/harbour-link-innohub/cooling-tower-overhaul-04.mp4",
     poster: "/activities/harbour-link-innohub/cooling-tower-overhaul-04.jpg",
   },
@@ -102,6 +102,9 @@ const ActivitiesPage = () => (
                 <h2 className="mt-2 text-card font-semibold text-ink">
                   {video.title}
                 </h2>
+                {video.project === "HarbourLink InnoHub" && (
+                  <Link className="text-accent underline" to="/projects/harbourlink-innohub/3d">See it in 3D</Link>
+                )}
               </div>
             </article>
           ))}

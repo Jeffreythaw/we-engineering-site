@@ -37,7 +37,7 @@ const ProjectAnimationPage = () => {
               3D animation unavailable
             </h1>
             <p className="mt-3 text-sm leading-7 text-muted">
-              This project does not have a published 3D construction animation yet.
+              This project does not have a published 3D walkthrough yet.
             </p>
             <Link to="/projects" className="we-btn we-btn-primary mt-6">
               <ArrowLeft size={16} />

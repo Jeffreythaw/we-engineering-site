@@ -72,7 +72,7 @@ const ProjectsViewer = () => {
             3D walkthroughs &amp; site delivery records
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted">
-            Interactive construction animations and site photos from confirmed WE
+            Interactive 3D walkthroughs and site photos from confirmed WE
             Engineering contracts. Client branding is omitted unless cleared for
             publication.
           </p>

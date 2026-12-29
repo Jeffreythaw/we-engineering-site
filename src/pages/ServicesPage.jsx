@@ -44,6 +44,7 @@ const ServicesPage = () => (
           <article key={service.key} className="we-card p-6">
             <h2 className="text-card font-semibold text-ink">{service.title}</h2>
             <p className="mt-3 text-sm leading-7 text-muted">{service.description}</p>
+            {service.walkthrough && <Link className="text-accent underline" to={service.walkthrough}>3D Maintenance Walkthrough</Link>}
             <h3 className="mt-5 text-sm font-semibold text-ink">What is included</h3>
             <ul className="mt-2 space-y-2 text-sm leading-6 text-muted">
               {service.includes.map((item) => (
