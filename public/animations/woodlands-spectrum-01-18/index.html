@@ -167,6 +167,14 @@
       padding: 10px 12px 9px;
     }
   }
+  body.home #head, body.home #stageDesc, body.home #stageList, body.home #photoBox,
+  body.home #controls > :last-child, body.home #stageKicker { display:none }
+  body.home #stageCard { inset:14px auto auto 14px; width:auto; max-width:calc(100% - 28px); padding:9px 14px }
+  body.home #stageTitle { font-size:15px; margin:0 }
+  body.home #controls { inset:auto auto 12px 50%; transform:translateX(-50%); width:min(96%,540px); padding:6px 10px }
+  body.home #controls > :first-child { display:flex; gap:8px; align-items:center }
+  body.home #playBtn { min-width:0; font-size:12px; padding:6px 10px }
+  body.home #scrub { flex:1; min-width:30px; width:auto }
 </style>
 </head>
 <body>
@@ -241,80 +249,80 @@
 
   /* Real construction sequence (site records, Jun–Oct 2026): the chiller
      arrives LAST, onto plant already piped, wired and pressure-tested.
-     To add site photos later: copy the image into assets/ and add a
+     To add site photos later: copy the image into photos/ and add a
      { src, cap } entry to the matching stage's photos list below. */
   var STAGES = [
     { title: "Plinth cast in two halves", dates: "29 Jun – 1 Jul",
       desc: "Grass strip levelled beside the running existing CH-1, formwork set, and the new concrete plinth — 10,000 × 2,550 × 150 mm — cast in two halves, cured, then spray-tested for ponding.",
       photos: [
-        { src: "./photos/01-plinth-cast.jpg", cap: "New concrete plinth cast beside the building, existing CH-1 fenced beyond the far end of the plinth (1 Jul 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/01-plinth-cast.jpg", cap: "New concrete plinth cast beside the building, existing CH-1 fenced beyond the far end of the plinth (1 Jul 2026)" }
       ] },
     { title: "Pipe supports & scaffold", dates: "17 – 25 Jul",
       desc: "Galvanised H-beam pipe support frames erected tight against the building wall, with access scaffold along the wall rack and a tall scaffold tower against the risers.",
       photos: [
-        { src: "./photos/01b-hbeam-supports-plinth.jpg", cap: "Galvanised H-beam pipe support posts anchored on the concrete plinth with insulated pipe sections staged nearby (17 Jul 2026)" },
-        { src: "./photos/01c-access-scaffold-risers.jpg", cap: "Access scaffold erected alongside the existing plant and building risers (22 Jul 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/01b-hbeam-supports-plinth.jpg", cap: "Galvanised H-beam pipe support posts anchored on the concrete plinth with insulated pipe sections staged nearby (17 Jul 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/01c-access-scaffold-risers.jpg", cap: "Access scaffold erected alongside the existing plant and building risers (22 Jul 2026)" }
       ] },
     { title: "Piping installation", dates: "20 – 28 Jul",
       desc: "Red-primer pipe spools carried in, lifted onto the wall supports and welded piece by piece — CHWS/CHWR and the smaller dry-coil DCS/DCR headers all hugging the building wall, with flanged joints and the flow-meter spool in the wall header.",
       photos: [
-        { src: "./photos/01d-piping-spool-welding.jpg", cap: "Welding flanged red-primer chilled-water pipe spools on site (20 Jul 2026)" },
-        { src: "./photos/01e-red-primer-headers-valves.jpg", cap: "Red-primer chilled-water headers, valves, and strainer mounted on the overhead H-beam rack (21 Jul 2026)" },
-        { src: "./photos/01f-overhead-pipes-wall-rack.jpg", cap: "Overhead headers and aluminium-jacketed chilled-water pipes supported along the building wall (25 Jul 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/01d-piping-spool-welding.jpg", cap: "Welding flanged red-primer chilled-water pipe spools on site (20 Jul 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/01e-red-primer-headers-valves.jpg", cap: "Red-primer chilled-water headers, valves, and strainer mounted on the overhead H-beam rack (21 Jul 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/01f-overhead-pipes-wall-rack.jpg", cap: "Overhead headers and aluminium-jacketed chilled-water pipes supported along the building wall (25 Jul 2026)" }
       ] },
     { title: "Pumps rolled in", dates: "28 Jul",
       desc: "New chilled-water pumps CHWP-3,4 (332 kg each) delivered, rolled along the plinth and set in line on neoprene pads; suction and discharge pipes dropped and bolted up with gaskets.",
       photos: [
-        { src: "./photos/02-pump-positioning.jpg", cap: "Chilled-water pump being manhandled into position on the plinth (28 Jul 2026)" },
-        { src: "./photos/03-pump-wrapped.jpg", cap: "Chilled-water pump installation, still wrapped for protection" },
-        { src: "./photos/04-pump-motor-alignment.jpg", cap: "Later pump motor alignment check on its base (7 Sep 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/02-pump-positioning.jpg", cap: "Chilled-water pump being manhandled into position on the plinth (28 Jul 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/03-pump-wrapped.jpg", cap: "Chilled-water pump installation, still wrapped for protection" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/04-pump-motor-alignment.jpg", cap: "Later pump motor alignment check on its base (7 Sep 2026)" }
       ] },
     { title: "Pressure test — 6 bar", dates: "29 – 30 Jul",
       desc: "The new chilled-water pipework filled and pressure-tested: gauge raised to 6 bar and held — a small leak found and rectified, then held with no drop and no leakage.",
       photos: [
-        { src: "./photos/05-pipe-pressure-test-6bar.jpg", cap: "Chilled-water pipework pressure test — gauge holding at about 6 bar (29 Jul 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/05-pipe-pressure-test-6bar.jpg", cap: "Chilled-water pipework pressure test — gauge holding at about 6 bar (29 Jul 2026)" }
       ] },
     { title: "Electrical, VSD & BMS", dates: "31 Jul – 18 Aug",
-      desc: "Orange cable tray run along the building wall, cables pulled in and dropped to the pump motors and isolators, main power cables laid to the empty chiller position. The VSD and pump/valve control panels are indoors in the electrical room — shown as a cutaway vignette.",
+      desc: "Orange cable tray run along the building wall, cables pulled in and dropped to the pump motors and isolators, main power cables laid to the empty chiller position. The VSD and pump/valve control panels are indoors in the electrical room. See the site photos.",
       photos: [
-        { src: "./photos/06-electrical-room-vsd-panels.jpg", cap: "Indoor electrical room — chilled-water pump and valve control panels with VSD above" },
-        { src: "./photos/07-distribution-panel-terminations.jpg", cap: "Tightening cable terminations in the distribution panel" },
-        { src: "./photos/08-outgoing-cables-mcbs.jpg", cap: "Outgoing cables terminated — pump MCBs and RCCBs" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/06-electrical-room-vsd-panels.jpg", cap: "Indoor electrical room — chilled-water pump and valve control panels with VSD above" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/07-distribution-panel-terminations.jpg", cap: "Tightening cable terminations in the distribution panel" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/08-outgoing-cables-mcbs.jpg", cap: "Outgoing cables terminated — pump MCBs and RCCBs" }
       ] },
     { title: "Shutdown tie-in", dates: "9 Aug",
       desc: "During the chilled-water shutdown the new headers were welded into the existing riser cluster at the far end of the plant, a pipe-freezing collar holding the live side, four motorised valves left normally open at the junction; silver cladding wrapped the long wall runs, blue cladding the risers and drops, with flow labels and arrows.",
       photos: [
-        { src: "./photos/09-pipework-tie-in-weld.jpg", cap: "New chilled-water pipework welded into the existing lines (9 Aug 2026)" },
-        { src: "./photos/10-pipe-freezing-risers.jpg", cap: "Pipe freezing at the existing risers during the shutdown tie-in (9 Aug 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/09-pipework-tie-in-weld.jpg", cap: "New chilled-water pipework welded into the existing lines (9 Aug 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/10-pipe-freezing-risers.jpg", cap: "Pipe freezing at the existing risers during the shutdown tie-in (9 Aug 2026)" }
       ] },
     { title: "Chiller delivery — night move", dates: "19 – 20 Aug",
-      desc: "Only now does the chiller arrive: by lorry in the evening under a green tarp, offloaded by crane, re-wrapped in blue tarp and skated on rollers over steel plates into its final position at night, under floodlights, onto neoprene pads — 5,591 kg.",
+      desc: "In the car park, the crew pulls off the green tarp. A separate loader crane lifts the 5,591 kg chiller, already wrapped in blue film, onto skates. Under floodlights the crew rolls it along the footpath, then sideways across steel plates onto the plinth and neoprene pads.",
       photos: [
-        { src: "./photos/11-night-positioning-rollers.jpg", cap: "Night positioning — chiller under blue tarp on rollers and steel plates, lifting supervisor in attendance (19–20 Aug 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/11-night-positioning-rollers.jpg", cap: "Night positioning — chiller in blue film on rollers and steel plates, lifting supervisor in attendance (19–20 Aug 2026)" }
       ] },
     { title: "Connection & water charge", dates: "20 Aug",
-      desc: "Tarp off to reveal the five V-coil bays and ten fans; chilled-water pipes bolted to the evaporator flanges and the system charged with water.",
+      desc: "Blue film removed to reveal the five V-coil bays and ten fans; chilled-water pipes bolted to the evaporator flanges and the system charged with water.",
       photos: [
-        { src: "./photos/12-chiller-set-on-plinth.jpg", cap: "SMARDT chiller set on its plinth — control cabinets at the far (north) end (22 Aug 2026)" },
-        { src: "./photos/13-chiller-connected-insulated-pipes.jpg", cap: "Chiller connected to the blue insulated pipework beside the building (22 Aug 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/12-chiller-set-on-plinth.jpg", cap: "SMARDT chiller set on its plinth — control cabinets at the far (north) end (22 Aug 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/13-chiller-connected-insulated-pipes.jpg", cap: "Chiller connected to the blue insulated pipework beside the building (22 Aug 2026)" }
       ] },
     { title: "Testing & commissioning", dates: "21 – 25 Aug",
       desc: "Nitrogen holding charge checked at 150 kPa, circuit vacuumed to 294 microns and held at 350, R1234ze charged, LEW mega test and power turn-on, then pump/VSD test runs and T&C with the SMARDT team.",
       photos: [
-        { src: "./photos/14-lew-mega-test.jpg", cap: "LEW carrying out the insulation (mega) test before power turn-on (22 Aug 2026)" },
-        { src: "./photos/15-refrigerant-vacuuming.jpg", cap: "Vacuuming the refrigerant circuit at the chiller" },
-        { src: "./photos/16-vacuum-hold-350-micron.jpg", cap: "Vacuum gauge holding at 350 micron (22 Aug 2026)" },
-        { src: "./photos/17-r1234ze-charging.jpg", cap: "Charging R1234ze refrigerant from 50 kg cylinders" },
-        { src: "./photos/18-electrical-room-power-on.jpg", cap: "Power turn-on in the indoor electrical room — control panels live and checked" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/14-lew-mega-test.jpg", cap: "LEW carrying out the insulation (mega) test before power turn-on (22 Aug 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/15-refrigerant-vacuuming.jpg", cap: "Vacuuming the refrigerant circuit at the chiller" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/16-vacuum-hold-350-micron.jpg", cap: "Vacuum gauge holding at 350 micron (22 Aug 2026)" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/17-r1234ze-charging.jpg", cap: "Charging R1234ze refrigerant from 50 kg cylinders" },
+        { src: "/animations/woodlands-spectrum-01-18/photos/18-electrical-room-power-on.jpg", cap: "Power turn-on in the indoor electrical room — control panels live and checked" }
       ] },
     { title: "Fencing & handover", dates: "25 Aug – 13 Oct",
       desc: "1.8 m mesh fencing and access door erected around the new plant, BMS testing completed, and operator training carried out — CH-2 running beside the existing CH-1.",
       photos: [
-        { src: "./photos/19-completed-chiller-in-operation.jpg", cap: "Completed SMARDT chiller in operation — V-coil bays along the plant (21 Dec 2026)" }
+        { src: "/animations/woodlands-spectrum-01-18/photos/19-completed-chiller-in-operation.jpg", cap: "Completed SMARDT chiller in operation — V-coil bays along the plant (21 Dec 2026)" }
       ] }
   ];
   var N_STAGES = STAGES.length;              // 11, timeline t = 0..11
-  var STAGE_SPEED = [0.45, 0.45, 0.42, 0.45, 0.45, 0.42, 0.40, 0.23, 0.45, 0.35, 0.42];
+  var STAGE_SPEED = STAGES.map(function (_, i) { return 1 / (i === 7 ? 20 : 7); });
 
   /* ---------- renderer / scene / camera ---------- */
   var container = document.getElementById("scene");
@@ -477,7 +485,7 @@
     motorGrey: std(0x45525c, 0.36, 0.5),
     yellow: std(0xdfa91f, 0.48, 0.18),
     orange: std(0xd96a1e, 0.46, 0.34),
-    crane: std(0xc9681b, 0.42, 0.46),
+    crane: std(0xb41917, 0.42, 0.46),
     wall: std(0xd9d6ce, 0.9, 0.0),
     silverClad: std(0xcbd4da, 0.26, 0.76),
     silhouette: std(0x1c2831, 1, 0.0),
@@ -615,10 +623,10 @@
   }
 
   /* ---------- build helpers + timeline registry ---------- */
-  var items = [];     // simple entrances: {obj, base, offset, at, dur}
+  var items = [];     // in-place assembly
   var updaters = [];  // fn(t, dt, elapsed) for real movement
-  function register(obj, at, offset, dur) {
-    items.push({ obj: obj, base: obj.position.clone(), offset: offset || new THREE.Vector3(0, 2.2, 0), at: at, dur: dur || 0.55 });
+  function register(obj, at, dur) {
+    items.push({ obj: obj, at: at, dur: dur });
     return obj;
   }
   function onUpdate(fn) { updaters.push(fn); }
@@ -627,7 +635,20 @@
   function ease(p) { return 1 - Math.pow(1 - p, 3); }
   function easeIO(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
   function lerp(a, b, p) { return a + (b - a) * p; }
-  function win(obj, a, b) { onUpdate(function (t) { obj.visible = t >= a && t < b; }); return obj; }
+  function win(obj, a, b) {
+    var start = obj.position.clone(), facing = obj.rotation.y;
+    onUpdate(function (t) {
+      obj.visible = t >= a && t < b;
+      if (!obj.visible || !obj.userData.legs) return;
+      var span = Math.min(0.13, (b - a) / 3);
+      var enter = seg(t, a, a + span), exit = seg(t, b - span, b);
+      var away = 1 - enter + exit;
+      obj.position.z = start.z + away * (start.y > 1 ? 0.65 : 4);
+      obj.position.y = start.y * (1 - away);
+      obj.rotation.y = lerp(facing, exit ? 0 : Math.PI, Math.min(1, away * 5));
+    });
+    return obj;
+  }
   /* slide a prop in from +z, hold, slide back out */
   function propMove(obj, baseZ, tIn, tHold, tOut, tGone, dist) {
     onUpdate(function (t) {
@@ -779,7 +800,7 @@
     return sp;
   }
 
-  /* ---------- environment: ground, road, building, backdrop ---------- */
+  /* ---------- environment: ground, path, building, backdrop ---------- */
   /* Layout per as-built + photos: one narrow plant strip between the
      building wall (east, z = -1.75) and fence/grass (west, z > 1.9).
      Scene +x runs north -> south along the wall: CH-2, CHWP-3,4, fence
@@ -787,16 +808,41 @@
   var ground = new THREE.Mesh(new THREE.CircleGeometry(85, 64), M.grass);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.03; ground.receiveShadow = true;
   scene.add(ground);
-  /* site access road along z = 5.4 (where lorry & crane operate) + concrete curb */
-  var road = box(scene, 78, 0.04, 5.2, 4.5, -0.015, 6.2, std(0x32383e, 0.9, 0.04)); road.castShadow = false;
-  var curb = box(scene, 78, 0.11, 0.22, 4.5, 0.025, 3.65, M.concrete); curb.castShadow = false;
-  var dirt = box(scene, 30, 0.035, 1.8, 4.5, -0.008, 2.65, std(0x6d5b42, 0.98, 0)); dirt.castShadow = false;
+  /* Concrete path meets the parking apron at x=21. */
+  box(scene, 35, 0.05, 3.2, 3.5, -0.015, 7.4, M.concrete);
+  box(scene, 21, 0.05, 13, 31.5, -0.015, 9.5, std(0x393e42, 0.93, 0));
+  var white = std(0xf1f1e9, 0.75, 0);
+  for (var bay = 22; bay <= 42; bay += 2.5)
+    box(scene, 0.09, 0.008, 4.7, bay, 0.015, 13.5, white);
+  box(scene, 21, 0.16, 0.2, 31.5, 0.06, 15.95, M.concrete);
+  box(scene, 21, 0.16, 0.2, 31.5, 0.06, 3, M.concrete);
+  box(scene, 19, 0.14, 3.1, 32, 3.2, 1.3, M.steel);
+  box(scene, 19, 0.35, 0.12, 32, 3.15, 2.85, M.yellow);
+  for (var sx = 23; sx <= 41; sx += 4.5)
+    box(scene, 0.13, 3.2, 0.13, sx, 1.6, 1.6, M.galv);
+  [22, 40].forEach(function (x) {
+    cyl(scene, 0.075, 6, x, 3, 16.2, M.galv, "y");
+    box(scene, 0.12, 0.1, 1.5, x, 6, 15.5, M.galv);
+    box(scene, 0.45, 0.12, 0.85, x, 5.9, 14.9, new THREE.MeshBasicMaterial({color: 0xfff2ce}));
+  });
+  var soil = std(0x72533b, 1, 0);
+  for (var patch = 0; patch < 22; patch++) {
+    var spot = new THREE.Mesh(new THREE.CircleGeometry(1, 12), soil);
+    spot.rotation.x = -Math.PI / 2;
+    spot.position.set(-5 + patch * 0.49, -0.024, 2.3 + Math.sin(patch * 4) * 0.65);
+    spot.scale.set(0.67, 0.28 + 0.16 * Math.cos(patch), 1); scene.add(spot);
+  }
   /* concrete perimeter walkway + slotted drain along building wall (per site photos) */
   var drainWalk = box(scene, 36, 0.04, 0.72, 4.0, 0.002, -1.42, M.concrete); drainWalk.castShadow = false;
   for (var ds = -10; ds <= 18; ds += 1.2) {
     box(scene, 0.28, 0.015, 0.07, ds, 0.025, -1.42, M.concreteDark).castShadow = false;
   }
-  var strip = box(scene, 30, 0.035, 3.2, 4.5, -0.008, 0.25, std(0x7c715c, 0.98, 0)); strip.castShadow = false;
+  box(scene, 13.5, 0.035, 3.2, 12, -0.008, 0.25, soil);
+  var dig = box(scene, 10.5, 0.04, 3.4, 0, -0.012, 0.18, soil);
+  onUpdate(function (t) {
+    dig.scale.x = Math.max(0.001, seg(t, 0.02, 0.14));
+    dig.position.x = 5.25 * (dig.scale.x - 1);
+  });
 
   var building = new THREE.Group(); scene.add(building);
   box(building, 44, 11.4, 0.7, 2, 5.7, -2.1, M.wall);
@@ -828,17 +874,40 @@
   box(building, 44, 0.55, 1.0, 2, 11.4, -2.05, M.concreteDark);
 
   /* organic multi-canopy tropical trees + wind-swaying palm by the risers */
+  var leafCardMat = (function () {   // leaf cluster drawn once, reused on every card
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var g = c.getContext("2d");
+    var tones = ["#35562a", "#446b34", "#557f3f", "#2b4824", "#648c49"];
+    for (var i = 0; i < 95; i++) {
+      var a = i * 2.39996, d = 104 * Math.sqrt(i / 95);
+      g.save(); g.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); g.rotate(a + (i % 3) * 0.7);
+      g.fillStyle = tones[i % tones.length];
+      g.beginPath(); g.ellipse(0, 0, 17, 6.5, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+    var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 });
+  })();
   var treeSwayers = [];
   var leafMats = [std(0x34542a, 0.92, 0), std(0x416632, 0.9, 0), std(0x4f743b, 0.9, 0)];
-  [[-8.6, 5.2, 1.3], [19.0, 3.6, 1.05], [-12.2, 1.4, 0.95], [22.0, 6.2, 1.2]].forEach(function (p, ti) {
+  [[-9.5, 4, 1.3], [19, 3, 1.05], [-12.2, 1.4, 0.95], [12, 21, 1]].forEach(function (p, ti) {
     var g = new THREE.Group(); g.position.set(p[0], 0, p[1]); g.scale.setScalar(p[2]); scene.add(g);
     cyl(g, 0.11, 2.6, 0, 1.3, 0, M.wood, "y", 0.17);
     var canopy = new THREE.Group(); canopy.position.y = 2.6; g.add(canopy);
-    [[0, 0.95, 0, 1.35], [0.9, 0.45, 0.35, 0.95], [-0.85, 0.5, -0.3, 1.0], [0.25, 0.55, -0.85, 0.9], [-0.3, 1.35, 0.45, 0.85]].forEach(function (c, ci) {
-      var puff = new THREE.Mesh(new THREE.DodecahedronGeometry(c[3], 1), leafMats[(ci + ti) % 3]);
-      puff.position.set(c[0], c[1], c[2]); puff.scale.set(1.08, 0.82, 1.04);
-      puff.castShadow = true; puff.receiveShadow = true; canopy.add(puff);
+    [[1.0, 0.75, 0.3], [-0.95, 0.85, 0.35], [0.15, 0.95, -0.95], [-0.2, 1.3, 0.75]].forEach(function (b) {
+      tube(g, [[0, 2.0, 0], [b[0] * 0.45, 2.5, b[2] * 0.45], [b[0], 2.6 + b[1], b[2]]], 0.045, M.wood);
     });
+    var leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), leafCardMat, 420);
+    var cluster = new THREE.Object3D();
+    for (var k = 0; k < leaves.count; k++) {
+      var a = k * 2.39996, v = 1 - 2 * ((k * 0.618) % 1), ring = Math.sqrt(1 - v * v);
+      var rad = (0.62 + 0.38 * ((k * 0.7548) % 1)) * (1 + 0.16 * Math.sin(a * 3 + v * 5 + ti));
+      cluster.position.set(Math.cos(a) * ring * 1.75 * rad, 1.05 + v * 1.25 * rad, Math.sin(a) * ring * 1.75 * rad);
+      cluster.rotation.set(k * 1.7, a, k * 0.9);
+      cluster.scale.setScalar(0.72 + (k % 5) * 0.1); cluster.updateMatrix();
+      leaves.setMatrixAt(k, cluster.matrix);
+      leaves.setColorAt(k, new THREE.Color().setScalar((0.5 + 0.42 * rad) * (0.8 + 0.2 * v) + (k % 4) * 0.05));
+    }
+    leaves.castShadow = true; canopy.add(leaves);
     contactShadow(g, 3.4, 3.4, 0, 0.01, 0, 0.45);
     treeSwayers.push({ obj: canopy, phase: ti * 1.4, amp: 0.018 });
   });
@@ -868,6 +937,13 @@
         blade.castShadow = false;
       }
     }
+    [ [16, 3.65], [17.8, 20.5] ].forEach(function (p) {
+      var palm = g.clone(); palm.position.set(p[0], 0, p[1]); scene.add(palm);
+      var shrubs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.38, 0), leafMats[1], 35);
+      for (var i = 0; i < 35; i++)
+        shrubs.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p[0] - i * 0.11, 0.24 + 0.09 * Math.sin(i), p[1] + Math.cos(i) * 0.33));
+      scene.add(shrubs);
+    });
     treeSwayers.push({ obj: palmCrown, phase: 2.3, amp: 0.032 });
   })();
   onUpdate(function (t, dt, elapsed) {
@@ -883,7 +959,18 @@
      as-built plan: CH-2, then CHWP-3,4, then existing CH-1, then CHWP-1,2.
      Same orientation, long axes parallel — not in front of / behind CH-2. */
   var existing = new THREE.Group(); existing.position.set(8.9, 0, 0); scene.add(existing);
-  var greyMat = std(0x646e76, 0.85, 0.1), greyDark = std(0x454f57, 0.85, 0.1);
+  var greyMat = std(0xd4dada, 0.85, 0.1), greyDark = std(0x454f57, 0.85, 0.1);
+  var hoodShape = new THREE.Shape();   // profile across the unit: wall side is -z
+  hoodShape.moveTo(0.92, 2.2); hoodShape.lineTo(0.92, 3.42);
+  hoodShape.quadraticCurveTo(0.86, 3.72, 0.55, 3.6);
+  hoodShape.lineTo(-1.1, 2.62); hoodShape.lineTo(-1.1, 2.2); hoodShape.closePath();
+  var hood = new THREE.Mesh(new THREE.ExtrudeGeometry(hoodShape, { depth: 7.3, bevelEnabled: false, curveSegments: 6 }), white);
+  hood.rotation.y = Math.PI / 2; hood.position.x = -3.65;
+  hood.castShadow = hood.receiveShadow = true; existing.add(hood);
+  [-2.43, -1.22, 0, 1.22, 2.43].forEach(function (x) {   // panel joints on the slope
+    var joint = box(existing, 0.025, 0.02, 1.92, x, 3.125, 0.28, greyDark);
+    joint.rotation.x = 0.535; joint.castShadow = false;
+  });
   box(existing, 10.4, 0.16, 2.5, 1.1, 0.08, 0, M.concreteDark);
   box(existing, 7.2, 0.85, 2.15, 0, 0.6, 0, greyMat);
   var existingRotors = [];
@@ -1003,10 +1090,10 @@
     box(formwork, 0.07, 0.4, 0.07, -4.6 + fw * 1.2, 0.2, -1.5, M.wood);
   }
   onUpdate(function (t) {
-    formwork.visible = t < 1.0;
-    var out = seg(t, 0.8, 0.98);
-    formwork.position.y = -out * 0.3;
-    formwork.scale.set(1 + out * 0.06, 1, 1 + out * 0.35);
+    var built = seg(t, 0.08, 0.15) * (1 - seg(t, 0.87, 1));
+    formwork.visible = built > 0;
+    formwork.scale.x = Math.max(0.001, built);
+    formwork.position.x = -4.95 * (1 - built);
   });
   var slabMat = new THREE.MeshStandardMaterial({ map: slabTexture(), roughness: 0.92, metalness: 0 });
   var wetMat = std(0x5d666e, 0.55, 0.0);
@@ -1036,7 +1123,7 @@
   onUpdate(function (t) {
     var p = seg(t, 0.46, 0.56) * (1 - seg(t, 0.72, 0.84));
     cureCover.visible = p > 0.01;
-    cureCover.position.x = -2.3 - (1 - p) * 1.6;
+    cureCover.scale.x = p; cureCover.position.x = -4.8 + 2.5 * p;
     cureCover.material.opacity = 0.92 * p;
   });
   /* water-spray sheen test */
@@ -1057,15 +1144,78 @@
   [[0.1, 2.3, 11.6, 0], [-5.7, 0.42, 3.75, 1], [5.9, 0.42, 3.75, 1]].forEach(function (b) {
     var tape = b[3] ? box(barrier, 0.02, 0.09, b[2], b[0], 0.88, b[1], M.orange)
                     : box(barrier, b[2], 0.09, 0.02, b[0], 0.88, b[1], M.orange);
+    tape.material = M.valveRed;
     tape.castShadow = false;
+    var stripes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 0.092, 0.024), white, Math.floor(b[2] / 0.48));
+    for (var j = 0; j < stripes.count; j++)
+      stripes.setMatrixAt(j, new THREE.Matrix4().makeTranslation(0.24 + j * 0.48 - b[2] / 2, 0, 0));
+    stripes.position.copy(tape.position); stripes.rotation.y = b[3] * Math.PI / 2; barrier.add(stripes);
   });
-  win(barrier, 0, 1.08);
+  win(barrier, 0, 1);
+  var spoil = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), soil, 32);
+  scene.add(spoil);
+  for (var n = 0; n < 32; n++) {
+    var mound = new THREE.Matrix4().makeScale(0.42, 0.14 + 0.07 * Math.cos(n), 0.25);
+    mound.setPosition(-4.6 + n * 0.29, 0, 2.73 + 0.12 * Math.sin(n * 5));
+    spoil.setMatrixAt(n, mound);
+  }
+  onUpdate(function (t) {
+    spoil.count = Math.floor(32 * seg(t, 0.02, 0.14) * (1 - seg(t, 0.76, 0.98)));
+  });
   var sprayWorker = worker(scene, 3.4, 0, 2.05, M.hivis, M.yellow, "forward");
   sprayWorker.rotation.y = -0.7;
   win(sprayWorker, 0.8, 1.05);
   var pourWorker = worker(scene, -3.6, 0, 1.95, M.vestOrange, M.yellow, "forward");
   pourWorker.rotation.y = 2.8;
-  win(pourWorker, 0.1, 0.78);
+  var barrow = new THREE.Group(); scene.add(barrow);
+  box(barrow, 0.68, 0.32, 0.64, 0, 0.62, 0, M.galv);
+  cyl(barrow, 0.19, 0.12, 0, 0.19, -0.3, bootMat, "x");
+  [-0.26, 0.26].forEach(function (x) {
+    box(barrow, 0.04, 0.04, 1.35, x, 0.49, 0.26, M.wood).rotation.x = -0.28;
+    box(barrow, 0.04, 0.55, 0.04, x, 0.27, 0.26, M.steel);
+  });
+  var stream = cyl(barrow, 0.08, 0.47, 0, 0.38, -0.43, wetMat, "y");
+  var mixer = new THREE.Group(); scene.add(mixer);
+  box(mixer, 0.85, 0.09, 0.65, 0, 0.43, 0, M.steel);
+  [-0.32, 0.32].forEach(function (z) {
+    cyl(mixer, 0.21, 0.1, 0, 0.21, z, bootMat, "z");
+    box(mixer, 0.06, 0.58, 0.06, 0, 0.71, z, M.steel);
+  });
+  var drum = cyl(mixer, 0.29, 0.76, 0, 1, 0, M.orange, "y", 0.45);
+  drum.rotation.z = 0.94;
+  cyl(drum, 0.25, 0.02, 0, 0.38, 0, M.bodyDark, "y");
+  var finish = worker(scene, 0, 0, 0, M.hivis, M.yellow, "forward");
+  box(finish, 0.38, 0.035, 0.15, 0, 0.18, 0.72, M.steel);
+  cyl(finish, 0.021, 0.84, 0, 0.57, 0.59, M.wood, "y").rotation.x = -0.32;
+  onUpdate(function (t) {
+    var x = -4.8 + 5 * (seg(t, 0.14, 0.44) + seg(t, 0.46, 0.72));
+    var away = 1 - seg(t, 0, 0.14) + seg(t, 0.72, 0.89);
+    mixer.visible = barrow.visible = pourWorker.visible = finish.visible = t < 0.89;
+    mixer.position.set(-4.6, 0, 3.3 + 5 * seg(t, 0.72, 0.89));
+    barrow.position.set(x, 0, 1.17 + away * 4);
+    barrow.rotation.x = -0.36 * (1 - away);
+    stream.visible = away === 0;
+    pourWorker.position.set(x, 0, 1.97 + away * 4);
+    finish.position.set(x - 0.95, 0, 1.73 + away * 4);
+    finish.rotation.y = pourWorker.rotation.y = Math.PI;
+  });
+
+  function hoarding(x, z, length, angle) {
+    var g = new THREE.Group(); scene.add(g); g.position.set(x, 0, z); g.rotation.y = angle;
+    for (var j = 0; j <= 3; j++) cyl(g, 0.032, 1.9, length * j / 3, 0.95, 0, M.galv, "y");
+    for (var k = 0; k < 10; k++)
+      box(g, length, 0.174, 0.028, length / 2, 0.16 + k * 0.174, 0, k % 2 ? white : M.bluePipeOld);
+    onUpdate(function (t) {
+      g.scale.x = Math.max(0.001, seg(t, 1, 1.15) * (1 - seg(t, 9.85, 10)));
+      if (angle === 0) {
+        var open = seg(t, 6.7, 6.96) * (1 - seg(t, 8.12, 8.34));
+        g.scale.x *= 1 - 0.69 * open;
+      }
+      g.visible = g.scale.x > 0.001;
+    });
+  }
+  hoarding(-6.4, -1.45, 3.9, -Math.PI / 2);
+  hoarding(-6.4, 2.45, 2.45, 0);
 
   /* ---------- STAGE 2: H-beam supports + scaffold ---------- */
   /* Wall header rack: CHWS/CHWR at y 2.9, DCS/DCR below at y 2.55,
@@ -1073,15 +1223,36 @@
   var RACK_Z = -1.23, RACK_Y = 2.78, DC_Y = 2.44;
   var supportX = [-3.2, -1.4, 0.4, 2.2, 4.0, 6.2, 14.3, 15.6];
   supportX.forEach(function (x, i) {
+    var at = 1.02 + i * 0.084;
     var g = new THREE.Group(); g.position.set(x, 0, RACK_Z); scene.add(g);
-    [-0.32, 0.32].forEach(function (dz) {
+    [-0.32, -0.1].forEach(function (dz) {
       box(g, 0.16, RACK_Y, 0.16, 0, RACK_Y / 2, dz, M.galv);          // H-beam posts
       box(g, 0.34, 0.05, 0.34, 0, 0.025, dz, M.galv);
     });
     box(g, 0.18, 0.18, 1.05, 0, RACK_Y + 0.02, 0, M.galv);            // crossbeam
-    box(g, 0.14, 0.14, 1.05, 0, DC_Y - 0.12, 0, M.galv);
-    box(g, 0.07, 1.5, 0.07, 0, 1.15, 0, M.galv).rotation.x = 0.42;    // brace
-    register(g, 1.08 + i * 0.09, new THREE.Vector3(0, -RACK_Y - 0.4, 0), 0.42);
+    box(g, 0.14, 0.14, 0.37, 0, DC_Y - 0.12, -0.21, M.galv);
+    box(g, 0.07, 1.5, 0.07, 0, 1.15, -0.21, M.galv).rotation.x = 0.14;    // brace
+    onUpdate(function (t) {
+      var carry = easeIO(seg(t, at, at + 0.14));
+      var upright = easeIO(seg(t, at + 0.14, at + 0.27));
+      g.visible = t >= at;
+      g.rotation.x = i < 5 ? (1 - upright) * Math.PI / 2 : 0;
+      if (i < 5) g.position.set(x, (1 - upright) * 1.1, RACK_Z + (1 - carry) * 4.3);
+      else g.scale.x = Math.max(0.001, upright);
+    });
+    if (i >= 5) return;
+    [-0.45, 0.45].forEach(function (side) {
+      var hand = worker(scene, 0, 0, 0, M.hivis, M.yellow, "forward");
+      onUpdate(function (t) {
+        var age = t - at;
+        hand.visible = age >= 0 && age < 0.43;
+        if (!hand.visible) return;
+        var along = side < 0 ? 0.67 : 2.12;
+        var z = g.position.z + along * Math.sin(g.rotation.x) + 0.45 + 6 * seg(age, 0.25, 0.43);
+        hand.position.set(x + side, PLINTH_TOP * seg(1.4 - Math.abs(z), 0, 0.2), z);
+        hand.rotation.y = -side * Math.PI * (1 - seg(age, 0.23, 0.29));
+      });
+    });
   });
   function scaffoldTower(cx, cz, w, d, h, at) {
     var g = new THREE.Group(); g.position.set(cx, 0, cz); scene.add(g);
@@ -1099,24 +1270,28 @@
     }
     var diag = box(g, 0.04, Math.hypot(w, h / levels), 0.04, 0, h - h / levels / 2, d / 2, M.galv);
     diag.rotation.z = Math.atan2(w, h / levels);
-    register(g, at, new THREE.Vector3(0, -h - 0.5, 0), 0.5);
+    onUpdate(function (t) {
+      var p = Math.min(seg(t, at, at + 0.31), 1 - seg(t, 6.84, 7));
+      g.visible = p > 0;
+      g.children.forEach(function (part, index) {
+        if (index < 4) {
+          part.scale.y = p; part.position.y = h * p / 2;
+        } else {
+          part.scale.x = Math.max(0.001, clamp01((p - part.position.y / h) * levels + 1));
+          part.visible = part.scale.x > 0.001;
+        }
+      });
+    });
     return g;
   }
-  var scaffoldLow = scaffoldTower(0.6, -1.08, 7.6, 0.72, 1.75, 1.55);
-  var scaffoldTall = scaffoldTower(15.65, -0.95, 2.2, 0.95, 6.3, 1.68);
-  /* scaffold struck before the chiller delivery night */
-  onUpdate(function (t) {
-    var down = seg(t, 7.02, 7.3);
-    [scaffoldLow, scaffoldTall].forEach(function (g) {
-      if (down > 0) g.position.y = -down * 7;
-      if (down >= 1) g.visible = false;
-    });
-  });
-  var scaffoldWorker = worker(scene, -0.6, 1.72, -1.08, M.vestOrange, M.yellow, "up");
-  win(scaffoldWorker, 1.75, 3.05);
+  scaffoldTower(0.6, -1.08, 7.6, 0.72, 1.75, 1.55);
+  scaffoldTower(15.65, -0.95, 2.2, 0.95, 6.3, 1.68);
+
+  var scaffoldWorker = worker(scene, -0.6, 1.72, -0.94, M.vestOrange, M.yellow, "up");
+  win(scaffoldWorker, 1.84, 3.05);
   var towerWorker = worker(scene, 15.4, 4.55, -0.95, M.vestOrange, M.yellow, "forward");
   towerWorker.rotation.y = 2.6;
-  win(towerWorker, 1.85, 7.05);
+  win(towerWorker, 1.85, 6.84);
 
   /* ---------- STAGE 3: red-primer piping, spool by spool ---------- */
   var pipeGroup = new THREE.Group(); scene.add(pipeGroup);
@@ -1139,8 +1314,8 @@
   /* capped ends at the riser junction, waiting for the shutdown tie-in */
   var capA = cyl(pipeGroup, 0.155, 0.07, 14.62, RACK_Y, -1.50, M.steelLight, "x");
   var capB = cyl(pipeGroup, 0.155, 0.07, 15.04, RACK_Y, -1.32, M.steelLight, "x");
-  register(capA, 2.72, new THREE.Vector3(0, 1.4, 0), 0.35);
-  register(capB, 2.78, new THREE.Vector3(0, 1.4, 0), 0.35);
+  register(capA, 2.72, 0.35);
+  register(capB, 2.78, 0.35);
   win(capA, 2.72, 6.42); win(capB, 2.78, 6.42);
   /* drops tight to the wall at the chiller south end only (capped) */
   var dropStub1 = tube(pipeGroup, [[2.1, RACK_Y, -1.32], [2.1, 1.55, -1.32], [2.1, 1.1, -1.05]], 0.115, M.redPipe);
@@ -1149,7 +1324,7 @@
   revealTube(dropStub2.mesh, 2.72, 0.18);
   /* NEW bright-blue CHWS/CHWR riser pair (red primer first):
      Per site photos (13.jpg / 14.jpg), rises straight up the building wall
-     behind the middle-south half of SMARDT CH-2 — between upper windows
+     behind the middle-south half of CH-2 — between upper windows
      x = -1.3 and x = +2.0 (one full window bay north of the pump bay) —
      and turns 90 deg into the building wall at upper level. */
   var RISER_X1 = 0.05, RISER_X2 = 0.43;
@@ -1164,17 +1339,17 @@
   revealTube(overhead.mesh, 2.62, 0.26);
   var overheadBranch = tube(pipeGroup, [[2.34, 2.86, 0.18], [3.45, 2.86, 0.05], [4.45, 2.82, -0.68], [4.45, RACK_Y, -1.32]], 0.145, M.redPipe);
   revealTube(overheadBranch.mesh, 2.7, 0.22);
-  var overheadPost = new THREE.Group(); overheadPost.position.set(2.05, 0, 0.72); scene.add(overheadPost);
+  var overheadPost = new THREE.Group(); overheadPost.position.set(2.32, 0, 0.72); scene.add(overheadPost);
   box(overheadPost, 0.15, 3.22, 0.15, 0, 1.61, 0, M.galv);
   box(overheadPost, 0.34, 0.05, 0.34, 0, 0.025, 0, M.galv);
   box(overheadPost, 0.14, 0.14, 0.85, 0.14, 3.02, -0.32, M.galv);
-  register(overheadPost, 1.86, new THREE.Vector3(0, -3.6, 0), 0.42);
+  register(overheadPost, 1.86, 0.42);
   /* flanged joints along the wall runs */
   [[-1.4, RACK_Y, -1.50], [0.4, RACK_Y, -1.50], [6.2, RACK_Y, -1.50], [11.0, RACK_Y, -1.50],
    [-1.4, RACK_Y, -1.32], [6.2, RACK_Y, -1.32], [11.0, RACK_Y, -1.32],
    [6.2, DC_Y, -1.14], [11.0, DC_Y, -0.96]].forEach(function (p2, i) {
     var f = cyl(pipeGroup, p2[1] === RACK_Y ? 0.175 : 0.13, 0.07, p2[0], p2[1], p2[2], M.redPipe, "x");
-    register(f, 2.56 + i * 0.04, new THREE.Vector3(0, 1.6, 0), 0.35);
+    register(f, 2.56 + i * 0.04, 0.35);
   });
   weldFlash(-1.4, RACK_Y + 0.1, -1.4, 2.52, 2.72);
   weldFlash(0.4, RACK_Y + 0.1, -1.4, 2.64, 2.84);
@@ -1185,7 +1360,7 @@
     cyl(g, 0.19, 0.3, 0, 0, 0, M.steelLight, "x");
     box(g, 0.3, 0.34, 0.3, 0, 0.36, 0, M.pumpBlue);
     cyl(g, 0.05, 0.16, 0, 0.16, 0, M.steel, "y");
-    register(g, at, new THREE.Vector3(0, 2.0, 0), 0.4);
+    register(g, at, 0.4);
     return g;
   }
   motorisedValve(14.05, RACK_Y, -1.50, 2.82);
@@ -1200,7 +1375,7 @@
     var rimT = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 10, 28), M.valveRed);
     rimT.rotation.x = Math.PI / 2; rimT.castShadow = true; wheel.add(rimT);
     for (var s = 0; s < 3; s++) { var sp = box(wheel, 0.32, 0.025, 0.04, 0, 0, 0, M.valveRed); sp.rotation.y = s * Math.PI / 3; }
-    if (at !== null) register(g, at, new THREE.Vector3(0, 1.9, 0), 0.4);
+    if (at !== null) register(g, at, 0.4);
     g.userData.wheel = wheel;
     return g;
   }
@@ -1212,7 +1387,7 @@
   var flowMeter = new THREE.Group(); flowMeter.position.set(7.0, RACK_Y, -1.32); pipeGroup.add(flowMeter);
   cyl(flowMeter, 0.145, 0.85, 0, 0, 0, M.steelLight, "x");
   box(flowMeter, 0.24, 0.3, 0.24, 0, 0.32, 0, M.pumpBlue);
-  register(flowMeter, 2.9, new THREE.Vector3(0, 2.0, 0), 0.4);
+  register(flowMeter, 2.9, 0.4);
   /* spool carried in by the pipe crew, then lifted onto the rack */
   var carrySpool = new THREE.Group(); scene.add(carrySpool);
   cyl(carrySpool, 0.13, 3.4, 0, 0, 0, M.redPipe, "x");
@@ -1220,28 +1395,47 @@
   cyl(carrySpool, 0.175, 0.07, 1.66, 0, 0, M.redPipe, "x");
   var carrier1 = worker(scene, 0, 0, 0, M.vestOrange, M.yellow, "forward");
   var carrier2 = worker(scene, 0, 0, 0, M.vestOrange, M.yellow, "forward");
+  var hoist = new THREE.Group(); scene.add(hoist);
+  box(hoist, 3.7, 0.12, 0.12, -1.05, 3.67, 0, M.galv);
+  [-2.85, 0.75].forEach(function (x) { box(hoist, 0.09, 3.52, 0.09, x, 1.91, 0, M.galv); });
+  cyl(hoist, 0.2, 0.16, -1.05, 3.44, 0, M.orange, "z");
+  var chain = cyl(hoist, 0.026, 1, -1.05, 2, 0, M.steel, "y");
   onUpdate(function (t, dt, elapsed) {
     var walk = easeIO(seg(t, 2.04, 2.34));
     var lift = easeIO(seg(t, 2.34, 2.58));
-    var show = t >= 2.0 && t < 3.0;
+    var show = t >= 2.0 && t < 2.73;
     carrySpool.visible = show;
     carrier1.visible = carrier2.visible = t >= 2.0 && t < 2.62;
-    if (!show) return;
-    var cx = lerp(-7.6, -1.05, walk);
-    var cy = lerp(1.45, RACK_Y, lift);
-    var cz = lerp(2.75, -1.50, lift);
+    var cx = lerp(-4.7, -1.05, walk);
+    var cy = lerp(1.24, RACK_Y, lift);
+    var cz = lerp(0.35, -1.5, seg(t, 2.58, 2.72));
+    hoist.visible = t >= 2 && t < 2.75;
+    chain.visible = t >= 2.34 && t < 2.59;
+    chain.scale.y = 3.4 - cy; chain.position.y = (3.4 + cy) / 2;
+    chain.position.z = 0.19;
     carrySpool.position.set(cx, cy, cz);
-    var bob = Math.abs(Math.sin(elapsed * 7)) * 0.05 * (walk > 0 && walk < 1 ? 1 : 0);
-    carrier1.position.set(cx - 1.35, bob, cz + 0.42 + lift * 0.55);
-    carrier2.position.set(cx + 1.35, bob, cz + 0.42 + lift * 0.55);
-    carrier1.rotation.y = carrier2.rotation.y = Math.PI / 2 - lift * 1.2;
+    carrier1.position.set(cx - 1.35, PLINTH_TOP, 0.85 + lift * 3);
+    carrier2.position.set(cx + 1.35, PLINTH_TOP, 0.85 + lift * 3);
+    carrier1.rotation.y = carrier2.rotation.y = Math.PI;
   });
   /* staged spare spools on the ground */
-  var spareSpools = new THREE.Group(); spareSpools.position.set(6.9, 0.16, 3.05); scene.add(spareSpools);
+  var spareSpools = new THREE.Group(); spareSpools.position.set(3, 0.33, 0.49); scene.add(spareSpools);
+  var welder = worker(scene, 1.36, 0, 1.55, M.vestOrange, M.yellow, "forward");
+  welder.rotation.y = Math.PI;
+  box(welder.userData.torso, 0.31, 0.34, 0.09, 0, 0.75, 0.15, M.bodyDark);
+  box(welder.userData.torso, 0.22, 0.08, 0.02, 0, 0.79, 0.2, winMat);
+  win(welder, 2, 2.99);
+  onUpdate(function (t) {
+    welder.scale.y = 1 - 0.35 * seg(t, 2.13, 2.24) * (1 - seg(t, 2.75, 2.86));
+    welder.userData.torso.rotation.x = 0.72;
+  });
+  weldFlash(1.4, 0.42, 0.61, 2.24, 2.74);
+  box(spareSpools, 0.45, 0.25, 0.32, 0.2, -0.04, 0.52, M.steel);
+  cyl(spareSpools, 0.09, 0.48, -0.58, -0.075, 0.54, M.redPipe, "x");
   cyl(spareSpools, 0.13, 3.2, 0, 0, -0.3, M.redPipe, "x");
   cyl(spareSpools, 0.13, 3.2, 0, 0, 0.05, M.redPipe, "x");
   cyl(spareSpools, 0.13, 3.2, 0, 0.24, -0.12, M.redPipe, "x");
-  win(spareSpools, 2.0, 3.4);
+  win(spareSpools, 2, 2.99);
 
   /* ---------- STAGE 4: CHWP-3,4 rolled in on neoprene pads ---------- */
   var pumpUnits = [];
@@ -1253,7 +1447,7 @@
     [[-0.26, -0.55], [0.26, -0.55], [-0.26, 0.55], [0.26, 0.55]].forEach(function (p) {
       box(frame, 0.22, 0.07, 0.22, p[0], 0.135, p[1], M.neoprene);
     });
-    register(frame, tIn - 0.06, new THREE.Vector3(0, 1.1, 0), 0.35);
+    register(frame, tIn - 0.06, 0.35);
     var g = new THREE.Group(); g.rotation.y = -Math.PI / 2; scene.add(g);  // axis E-W, motor west
     box(g, 1.25, 0.14, 0.62, 0, 0.07, 0, M.steel);                        // baseframe
     cyl(g, 0.28, 0.36, -0.4, 0.46, 0, M.pumpBlue, "x");                   // volute
@@ -1272,13 +1466,18 @@
       r.castShadow = false;
     });
     pumpUnits.push(g);
+    var pusher = worker(scene, cx, 0, 0, M.vestOrange, M.yellow, "forward");
+    pusher.rotation.y = Math.PI;
     onUpdate(function (t, dt, elapsed) {
       var roll = easeIO(seg(t, tIn, tIn + 0.4));
       var settle = ease(seg(t, tIn + 0.42, tIn + 0.55));
       g.visible = t >= tIn - 0.02;
       var run = seg(t, 9.85, 10.0);
       var vib = run > 0 ? Math.sin(elapsed * 55 + i * 2) * 0.004 * run : 0;
-      g.position.set(lerp(-7.8, cx, roll), PLINTH_TOP + 0.17 + (1 - settle) * 0.14 + vib, 0);
+      var z = (1 - roll) * 5.3;
+      g.position.set(cx, 0.14 + 0.32 * seg(roll, 0.65, 0.92) - settle * 0.14 + vib, z);
+      pusher.visible = g.visible && t < tIn + 0.75;
+      pusher.position.set(cx, z < 0.44 ? PLINTH_TOP : 0, z + 0.83 + 5 * seg(t, tIn + 0.55, tIn + 0.75));
       rollers.visible = settle < 0.9;
       rollers.children.forEach(function (r) { r.rotation.x = roll * 26; });
       wrap.material.opacity = 0.4 * (1 - seg(t, tIn + 0.55, tIn + 0.72));
@@ -1290,16 +1489,11 @@
     revealTube(discharge.mesh, 3.58 + i * 0.08, 0.22);
     revealTube(suction.mesh, 3.66 + i * 0.08, 0.22);
     var flange = cyl(pipeGroup, 0.16, 0.07, cx, 1.5, -0.4, M.steelLight, "y");
-    register(flange, 3.56 + i * 0.08, new THREE.Vector3(0, 1.2, 0), 0.3);
+    register(flange, 3.56 + i * 0.08, 0.3);
     var isoValve = gateValve(pipeGroup, cx, 1.82, -0.52, 3.72 + i * 0.08);
     isoValve.rotation.z = Math.PI / 2;
   });
-  var pumpCrew1 = worker(scene, 4.7, PLINTH_TOP, 1.35, M.vestOrange, M.yellow, "forward");
-  pumpCrew1.rotation.y = -2.2;
-  win(pumpCrew1, 3.05, 3.95);
-  var pumpCrew2 = worker(scene, 2.45, PLINTH_TOP, 1.25, M.hivis, M.yellow, "forward");
-  pumpCrew2.rotation.y = 0.9;
-  win(pumpCrew2, 3.15, 3.95);
+
 
   /* ---------- STAGE 5: pressure test gauge to 6 bar ---------- */
   function dialTexture(maxV, unit) {
@@ -1372,7 +1566,7 @@
     box(g, len, 0.16, 0.04, 0, 0.08, 0.2, M.orange);
     for (var i = 0; i < Math.floor(len / 0.55); i++)
       box(g, 0.07, 0.03, 0.38, -len / 2 + 0.3 + i * 0.55, 0.035, 0, M.orange);
-    register(g, at, new THREE.Vector3(0, 1.7, 0), 0.42);
+    register(g, at, 0.42);
     return g;
   }
   /* orange tray hugs the wall; short branch to the chiller north end */
@@ -1388,58 +1582,14 @@
     var drop = tube(elecGroup, [[cx, 3.35, -1.5], [cx, 2.2, -1.35], [cx, 1.15, -0.2], [cx, 0.95, 0.28]], 0.035, M.cableBlack);
     revealTube(drop.mesh, 5.5 + i * 0.08, 0.2);
   });
-  /* ---- indoor electrical room vignette (panels/VSD are NOT outdoors) ----
-     Cutaway shown only during the electrical and power-on stages. */
-  var panelLights = [];
-  var indoor = new THREE.Group(); indoor.position.set(-10.3, 0, 3.1); indoor.rotation.y = 0.62; scene.add(indoor);
-  box(indoor, 4.1, 0.14, 2.5, 0, 0.07, 0, std(0x9aa4a8, 0.9, 0));            // room floor
-  box(indoor, 4.1, 3.1, 0.14, 0, 1.62, -1.18, std(0xe3ded2, 0.92, 0));       // back wall
-  box(indoor, 0.14, 3.1, 2.5, -2.0, 1.62, 0, std(0xd8d2c4, 0.92, 0));        // side wall
-  box(indoor, 3.9, 0.16, 0.5, 0, 2.92, -0.82, M.orange);                     // orange cable ladder
-  box(indoor, 3.9, 0.3, 0.05, 0, 2.98, -0.6, M.orange);
-  function cabinet(x, w) {
-    var g = new THREE.Group(); g.position.set(x, 0.14, -0.82); indoor.add(g);
-    box(g, w || 0.95, 1.95, 0.42, 0, 0.98, 0, std(0xb9c2c8, 0.5, 0.3));
-    box(g, (w || 0.95) - 0.1, 0.06, 0.05, 0, 1.78, 0.22, M.bodyDark);
-    var scr = box(g, 0.34, 0.28, 0.03, 0, 1.38, 0.22,
-      new THREE.MeshStandardMaterial({ color: 0x0a2e33, emissive: 0x14a3b1, emissiveIntensity: 0.06, roughness: 0.3 }));
-    scr.castShadow = false;
-    panelLights.push(scr.material);
-    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) {
-      var lm = new THREE.MeshStandardMaterial({ color: 0x1c2228, emissive: [0x2fbf71, 0xb23a30, 0xf0c25c, 0x2fbf71][c], emissiveIntensity: 0.04, roughness: 0.4 });
-      var lamp = cyl(g, 0.035, 0.03, -0.27 + c * 0.18, 1.02 - r * 0.22, 0.22, lm, "z");
-      lamp.castShadow = false;
-      panelLights.push(lm);
-    }
-    return g;
-  }
-  cabinet(-1.35); cabinet(-0.28);
-  var vsd = new THREE.Group(); vsd.position.set(0.95, 1.55, -0.95); indoor.add(vsd);
-  box(vsd, 0.72, 1.05, 0.34, -0.42, 0.25, 0, M.bodyDark);                    // VSD drive
-  var vsdScr = box(vsd, 0.3, 0.2, 0.03, -0.42, 0.5, 0.19,
-    new THREE.MeshStandardMaterial({ color: 0x10181e, emissive: 0xf0c25c, emissiveIntensity: 0.05, roughness: 0.3 }));
-  panelLights.push(vsdScr.material);
-  box(vsd, 0.5, 0.62, 0.26, 0.42, 0.42, 0, M.pumpBlue);                      // BMS DDC
-  box(vsd, 0.5, 0.62, 0.26, 0.42, -0.32, 0, M.pumpBlue);
-  box(indoor, 1.7, 0.14, 0.5, 0.95, 0.85, -0.85, M.orange);
-  onUpdate(function (t) {
-    var p = Math.max(seg(t, 5.38, 5.62) * (1 - seg(t, 5.98, 6.12)),
-                     seg(t, 9.55, 9.72) * (1 - seg(t, 10.02, 10.2)));
-    indoor.visible = p > 0.01;
-    indoor.position.y = (1 - ease(p)) * -0.55;
-    var on = seg(t, 9.68, 9.85);
-    panelLights.forEach(function (m, i) {
-      m.emissiveIntensity = 0.05 + on * (i % 4 === 1 ? 0.25 : 1.9);
-    });
-  });
-  /* pump isolators on frames beside the pumps (outdoor, per photos) */
+  /* Outdoor pump isolators */
   [[2.42, -0.95], [4.62, -0.95]].forEach(function (p2, i) {
     var g = new THREE.Group(); g.position.set(p2[0], PLINTH_TOP, p2[1]); elecGroup.add(g);
     box(g, 0.08, 1.25, 0.08, -0.22, 0.62, 0, M.galv);
     box(g, 0.08, 1.25, 0.08, 0.22, 0.62, 0, M.galv);
     box(g, 0.55, 0.68, 0.3, 0, 1.55, 0, M.yellow);
     box(g, 0.13, 0.3, 0.09, 0, 1.55, 0.19, M.valveRed);
-    register(g, 5.66 + i * 0.07, new THREE.Vector3(0, 1.6, 0), 0.4);
+    register(g, 5.66 + i * 0.07, 0.4);
   });
   /* main power cables pulled to the empty chiller north end, coiled waiting */
   var mainCable = tube(elecGroup, [[-4.95, 3.35, -0.3], [-5.15, 2.6, -0.35], [-5.2, 1.5, -0.45], [-5.05, 0.6, -0.55]], 0.055, M.cableBlack);
@@ -1449,8 +1599,8 @@
     var loop = new THREE.Mesh(new THREE.TorusGeometry(0.3 - ci * 0.035, 0.045, 10, 32), M.cableBlack);
     loop.position.y = ci * 0.09; loop.rotation.x = Math.PI / 2; loop.castShadow = true; cableCoil.add(loop);
   }
-  register(cableCoil, 5.9, new THREE.Vector3(0, 1.3, 0), 0.35);
-  win(cableCoil, 5.9, 8.55);
+  register(cableCoil, 5.9, 0.35);
+  win(cableCoil, 5.9, 6.96);
   var elecWorker = worker(scene, -3.4, 0, -0.75, M.hivis, M.yellow, "up");
   elecWorker.rotation.y = 3.0;
   win(elecWorker, 5.15, 6.05);
@@ -1504,7 +1654,7 @@
   });
   var tieWorker = worker(scene, 15.35, 4.55, -0.95, M.vestOrange, M.yellow, "forward");
   tieWorker.rotation.y = 2.9;
-  win(tieWorker, 6.05, 7.0);
+  win(tieWorker, 6.05, 6.84);
   /* silver cladding on the long wall runs, blue on drops / risers */
   var insulGroup = new THREE.Group(); scene.add(insulGroup);
   var insA = tube(insulGroup, runA_pts.concat([[15.0, RACK_Y, -1.55]]), 0.168, M.silverClad);
@@ -1527,10 +1677,10 @@
   revealTube(insRiser2.mesh, 6.78, 0.24);
   [RISER_X1, RISER_X2].forEach(function (x, i) {
     var band = cyl(insulGroup, 0.195, 0.12, x, 5.2, -1.56, M.steelLight, "y");
-    register(band, 6.9 + i * 0.03, new THREE.Vector3(0, 0.9, 0), 0.28);
+    register(band, 6.9 + i * 0.03, 0.28);
     var lab = box(insulGroup, 0.14, 0.44, 0.03, x, 6.1, -1.36, M.pumpBlue);
     lab.castShadow = false;
-    register(lab, 6.92 + i * 0.03, new THREE.Vector3(0, 0.9, 0), 0.28);
+    register(lab, 6.92 + i * 0.03, 0.28);
   });
   var insOverhead = tube(insulGroup, [[2.02, 3.16, 0.56], [3.35, 3.16, 0.42], [4.1, 3.05, -0.55], [4.1, RACK_Y, -1.50]], 0.198, M.bluePipe);
   revealTube(insOverhead.mesh, 6.8, 0.24);
@@ -1539,7 +1689,7 @@
   /* cladding bands */
   [[-1.4, -1.50], [0.4, -1.50], [6.2, -1.50], [11.0, -1.50], [-1.4, -1.32], [6.2, -1.32], [11.0, -1.32]].forEach(function (p, i) {
     var b = cyl(insulGroup, 0.18, 0.08, p[0], RACK_Y, p[1], M.steelLight, "x");
-    register(b, 6.82 + i * 0.02, new THREE.Vector3(0, 0.9, 0), 0.28);
+    register(b, 6.82 + i * 0.02, 0.28);
   });
   /* flow arrows on the finished pipework */
   var flowArrows = new THREE.Group(); scene.add(flowArrows);
@@ -1550,7 +1700,7 @@
     head.rotation.z = p[2] > 0 ? -Math.PI / 2 : Math.PI / 2;
     head.position.x = p[2] * 0.26; g.add(head);
   });
-  register(flowArrows, 6.9, new THREE.Vector3(0, 0.8, 0), 0.3);
+  register(flowArrows, 6.9, 0.3);
 
   /* ---------- the CH-2 chiller (arrives LAST, stage 8) ----------
      Geometry per detail drawing 55-1791-GZG-05: 6,591 x 2,310 x 2,525 mm
@@ -1571,7 +1721,7 @@
   cyl(chiller, 0.055, 5.4, 0.1, 0.54, 0.76, M.copper, "x");
   cyl(chiller, 0.04, 5.4, 0.1, 0.72, 0.72, M.copper, "x");
   cyl(chiller, 0.055, 5.4, 0.1, 0.54, -0.76, M.copper, "x");
-  contactShadow(chiller, 7.2, 2.9, 0, 0.012, 0, 0.62);
+  var loadShadow = contactShadow(scene, 8.4, 3.5, 0, 0.02, 0, 0.7);
   /* compressors 1 and 2 mid-length (~40% / 60%), visible between the legs */
   [-0.66, 0.66].forEach(function (x) {
     cyl(chiller, 0.31, 0.95, x, 0.62, 0.42, M.fanBlack, "x");
@@ -1594,9 +1744,9 @@
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
-  var smardtTex = signTexture("SMARDT");
+  var unitTex = signTexture("SMARDT");
   /* five V-coil bays: dark coil fins inside the V, triangular side panel
-     with blue SMARDT lettering on BOTH long sides */
+     with blue lettering on BOTH long sides */
   var bayX = [-2.4, -1.2, 0, 1.2, 2.4];
   var triShape = new THREE.Shape();
   triShape.moveTo(-0.59, 2.25); triShape.lineTo(0.59, 2.25); triShape.lineTo(0, 1.06); triShape.closePath();
@@ -1612,7 +1762,7 @@
       plate.castShadow = true;
       chiller.add(plate);
       var logo = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.205),
-        new THREE.MeshStandardMaterial({ map: smardtTex, transparent: true, roughness: 0.5 }));
+        new THREE.MeshStandardMaterial({ map: unitTex, transparent: true, roughness: 0.5 }));
       logo.position.set(x, 1.86, side * 1.145);
       if (side < 0) logo.rotation.y = Math.PI;
       chiller.add(logo);
@@ -1697,7 +1847,7 @@
   /* transport/guiding base frame 7,251 long — ONLY for transportation:
      shown on lorry / crane / skate, removed once positioned */
   var transportFrame = new THREE.Group(); chiller.add(transportFrame);
-  var frameMat = std(0x8a6a2e, 0.55, 0.4);
+  var frameMat = std(0x91999e, 0.55, 0.4);
   frameMat.transparent = true;
   [-1.1, 1.1].forEach(function (z) { box(transportFrame, 7.25, 0.17, 0.16, 0, 0.05, z, frameMat); });
   [-3.56, -1.8, 0, 1.8, 3.56].forEach(function (x) { box(transportFrame, 0.16, 0.15, 2.36, x, 0.05, 0, frameMat); });
@@ -1712,61 +1862,107 @@
   [-4.35, -1.55, 1.25].forEach(function (x, i) {
     [-0.85, 0.85].forEach(function (z) {
       var pad = box(scene, 0.52, 0.06, 0.42, x, PLINTH_TOP + 0.03, z, M.neoprene);
-      register(pad, 7.04 + i * 0.03, new THREE.Vector3(0, 0.7, 0), 0.3);
+      register(pad, 7.04 + i * 0.03, 0.3);
     });
   });
 
-  /* tarp (green on the lorry, blue for the night skate, off at reveal) */
-  function tarpTexture() {
-    var c = document.createElement("canvas"); c.width = c.height = 128;
+  /* Green weather cover over blue protective film */
+  function creaseTexture(light) {   // irregular creases, no regular ribs
+    var c = document.createElement("canvas"); c.width = c.height = 512;
     var g = c.getContext("2d");
-    g.fillStyle = "#ffffff"; g.fillRect(0, 0, 128, 128);
-    g.fillStyle = "rgba(0,0,0,.13)";
-    for (var i = 0; i < 128; i += 32) g.fillRect(i, 0, 15, 128);
+    g.fillStyle = "#c4c4c4"; g.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 150; i++) {
+      var x = (i * 197) % 512, y = (i * 331) % 512, len = 40 + (i * 53) % 150, up = (i % 7 - 3) * 9;
+      g.strokeStyle = i % 2 ? "rgba(255,255,255," + light + ")" : "rgba(0,0,0,.2)";
+      g.lineWidth = 1 + i % 4;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + len / 2, y + up, x + len, y + up * 0.4); g.stroke();
+    }
     var t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 1.6);
-    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
-  var tarpMat = new THREE.MeshStandardMaterial({ map: tarpTexture(), color: 0x2e6b46, roughness: 0.85, transparent: true });
-  var tarp = new THREE.Group(); scene.add(tarp);
-  box(tarp, 7.55, 2.72, 2.62, 0, 1.36, 0, tarpMat);
-  box(tarp, 7.59, 0.1, 2.66, 0, 0.32, 0, tarpMat);
-  var TARP_GREEN = new THREE.Color(0x2e6b46), TARP_BLUE = new THREE.Color(0x2456a6);
+  function wrinkle(a, b) { return Math.sin(a * 2.9 + b * 1.7) * 0.5 + Math.sin(a * 6.1 - b * 3.3) * 0.3 + Math.sin(a * 1.3 + b * 7.7) * 0.2; }
+  var tarpMat = new THREE.MeshStandardMaterial({ map: creaseTexture(0.25), color: 0x1f9a5c, roughness: 0.7, side: THREE.DoubleSide });
+  var filmTex = creaseTexture(0.75);
+  var filmMat = new THREE.MeshStandardMaterial({ map: filmTex, bumpMap: filmTex, bumpScale: 1.5, color: 0x1b45d6, roughness: 0.22, metalness: 0.05, transparent: true });
+  var filmGeo = new THREE.BoxGeometry(6.78, 1.84, 2.45, 64, 16, 22);
+  (function () {   // stretch film: rounded edges, shallow wrinkles, uneven lower hem
+    var fp = filmGeo.attributes.position, R = 0.16;
+    for (var i = 0; i < fp.count; i++) {
+      var x = fp.getX(i), y = fp.getY(i), z = fp.getZ(i);
+      var cx = Math.max(-3.39 + R, Math.min(3.39 - R, x)), cy = Math.min(0.92 - R, y), cz = Math.max(-1.225 + R, Math.min(1.225 - R, z));
+      var n = new THREE.Vector3(x - cx, y - cy, z - cz);
+      var out = n.length() > 0 ? R + 0.022 * wrinkle(x * 1.6 + z, y * 2.4 + z * 1.8) : 0;
+      if (out) n.setLength(out);
+      var hem = y < -0.9 ? 0.09 * wrinkle(x * 1.4, z * 2) : 0;
+      fp.setXYZ(i, cx + n.x, cy + n.y + hem, cz + n.z);
+    }
+    filmGeo.computeVertexNormals();
+  })();
+  var film = new THREE.Mesh(filmGeo, filmMat);
+  film.position.y = 1.69; film.castShadow = film.receiveShadow = true; chiller.add(film);
 
-  /* chiller transport path: lorry -> crane lift -> set down -> skate in */
+  /* The green sheet slides over the load, down the near side and piles up. */
+  var TARP_NX = 44, TARP_NS = 72, TARP_L = 7.94;
+  var tarpGeo = new THREE.PlaneGeometry(1, 1, TARP_NX, TARP_NS);
+  var tarp = new THREE.Mesh(tarpGeo, tarpMat);
+  tarp.castShadow = tarp.receiveShadow = true; tarp.frustumCulled = false; scene.add(tarp);
+  var tarpEnds = [-3.76, 3.76].map(function (x) {
+    var end = box(scene, 0.04, 2.6, 2.66, x, 0, 9, tarpMat); end.userData.x = x; return end;
+  });
+  var tarpDone = -1;
+  function drapeTarp(off) {
+    if (Math.abs(off - tarpDone) < 0.0005) return;
+    tarpDone = off;
+    var tp = tarpGeo.attributes.position, i = 0;
+    for (var js = 0; js <= TARP_NS; js++) for (var ix = 0; ix <= TARP_NX; ix++, i++) {
+      var u = ix / TARP_NX - 0.5, d = js / TARP_NS * TARP_L + off * 13.4;
+      var w = wrinkle(u * 7, d * 1.1), x = u * 7.6, y, z;
+      if (d < 2.62) { z = -1.37 + w * 0.03; y = 1.3 + d * 1.035; }
+      else if (d < 5.32) { z = -1.35 + (d - 2.62); y = 4.01 + w * 0.03; }
+      else if (d < 9.2) { var f = (d - 5.32) / 3.88; z = 1.37 + f * 0.35 + w * 0.05; y = 4.01 - f * 3.95; }
+      else {
+        var g = d - 9.2, gather = Math.min(1, g / 2.5);
+        x *= 1 - 0.55 * gather;
+        z = 1.72 + Math.min(g, 0.5) + 0.62 * (1 - Math.cos(g * 1.5)) * gather + w * 0.16;
+        y = 0.05 + gather * (0.2 + 0.24 * (1 + wrinkle(u * 9, g * 2.1)) * (1 - 2.6 * u * u));
+      }
+      tp.setXYZ(i, x, y, z);
+    }
+    tp.needsUpdate = true; tarpGeo.computeVertexNormals();
+  }
+  drapeTarp(0);
+  function truckX(t) {
+    return 30 + 4 * (1 - easeIO(seg(t, 7, 7.06))) + 17 * easeIO(seg(t, 7.37, 7.59));
+  }
   function chillerPosAt(t) {
-    if (t < 7.32) {
-      var ax = lerp(17, 3.4, easeIO(seg(t, 7.02, 7.2)));
-      return new THREE.Vector3(ax, 1.28, 4.6);
-    }
-    if (t < 7.48) return new THREE.Vector3(3.4, lerp(1.28, 3.35, easeIO(seg(t, 7.32, 7.48))), 4.6);
-    if (t < 7.62) {
-      var p = easeIO(seg(t, 7.48, 7.62));
-      return new THREE.Vector3(lerp(3.4, 2.2, p), 3.35 + Math.sin(p * Math.PI) * 0.22, lerp(4.6, 2.7, p));
-    }
-    if (t < 7.76) return new THREE.Vector3(2.2, lerp(3.35, 0.34, easeIO(seg(t, 7.62, 7.74))), 2.7);
-    if (t < 7.89) {
-      var pw = easeIO(seg(t, 7.76, 7.89));
-      return new THREE.Vector3(lerp(2.2, CHX, pw), lerp(0.34, 0.3, pw), 2.7);
-    }
-    if (t < 8.0) {
-      var pn = easeIO(seg(t, 7.89, 7.99));
-      return new THREE.Vector3(CHX, lerp(0.3, CHILLER_FINAL_Y, pn) + Math.sin(pn * Math.PI) * 0.045, lerp(2.7, 0, pn));
-    }
-    return new THREE.Vector3(CHX, CHILLER_FINAL_Y, 0);
+    var transfer = easeIO(seg(t, 7.23, 7.38));
+    var skate = seg(t, 7.48, 7.8);
+    var across = easeIO(seg(t, 7.81, 7.98));
+    var x = lerp(truckX(t), 21.4, transfer);
+    var y = 1.29 + 1.75 * easeIO(seg(t, 7.16, 7.23)) - 2.79 * easeIO(seg(t, 7.38, 7.45));
+    var z = lerp(9, 7.4, transfer) * (1 - across);
+    y += 0.15 * seg(across, 0, 0.68) - 0.19 * easeIO(seg(t, 7.98, 8));
+    return new THREE.Vector3(lerp(x, CHX, skate * skate * (3 - 2 * skate)), y, z);
   }
   onUpdate(function (t) {
     var pos = chillerPosAt(t);
-    chiller.visible = t >= 7.0;
+    chiller.visible = loadShadow.visible = t >= 7;
     chiller.position.copy(pos);
-    /* tarp follows until the reveal, then lifts away */
-    var off = easeIO(seg(t, 8.06, 8.4));
-    tarp.visible = t >= 7.0 && t < 8.46;
-    tarp.position.set(pos.x - off * 1.7, pos.y + off * 2.7, pos.z + off * 0.7);
-    tarp.rotation.z = off * 0.16;
-    tarpMat.opacity = 1 - seg(t, 8.26, 8.45);
-    tarpMat.color.copy(TARP_GREEN).lerp(TARP_BLUE, seg(t, 7.64, 7.74));
+    loadShadow.position.set(pos.x, pos.z < 1.3 ? 0.16 : 0.022, pos.z);
+    loadShadow.material.opacity = 0.75 / (1 + pos.y);
+    var off = easeIO(seg(t, 7.06, 7.16));
+    tarp.visible = t >= 7 && t < 8;
+    if (tarp.visible) drapeTarp(off);
+    tarp.position.set(t < 7.3 ? truckX(t) : 30, 0, 9);
+    var fall = seg(off, 0, 0.22);
+    tarpEnds.forEach(function (end) {
+      end.visible = tarp.visible && fall < 1;
+      end.scale.y = Math.max(0.01, 1 - fall);
+      end.position.set(truckX(t) + end.userData.x, 1.3 + 1.3 * (1 - fall), 9);
+    });
+    filmMat.opacity = 1 - seg(t, 8.05, 8.35);
+    film.visible = filmMat.opacity > 0;
   });
 
   /* lorry */
@@ -1797,16 +1993,15 @@
   box(lorry, 0.1, 0.22, 0.5, 4.42, 0.95, 0.85, M.valveRed);
   contactShadow(lorry, 11.2, 3.0, -0.6, 0.015, 0, 0.55);
   onUpdate(function (t) {
-    lorry.visible = t >= 7.0 && t < 7.96;
-    var arrive = easeIO(seg(t, 7.02, 7.2));
-    var leave = easeIO(seg(t, 7.76, 7.95));
-    var lx = lerp(17, 3.4, arrive) - leave * 21;
-    lorry.position.set(lx, 0, 4.6);
+    lorry.visible = t >= 7 && t < 7.59;
+    var lx = truckX(t);
+    lorry.rotation.y = Math.PI;
+    lorry.position.set(lx, 0, 9);
     var rot = -lx / 0.48;
     for (var wi = 0; wi < lorryWheels.length; wi++) lorryWheels[wi].rotation.z = rot;
   });
 
-  /* mobile crane */
+  /* Truck-mounted folding loader crane */
   var crane = new THREE.Group(); scene.add(crane);
   box(crane, 7.0, 0.55, 2.5, 0, 0.85, 0, M.crane);
   box(crane, 1.8, 1.5, 2.35, -2.9, 1.55, 0, std(0xe8ecee, 0.4, 0.3));
@@ -1836,53 +2031,52 @@
   box(craneUpper, 1.7, 1.15, 1.5, -0.55, 0.95, 0, M.crane);
   box(craneUpper, 0.9, 1.0, 0.85, 0.35, 0.9, 0.72, M.bodyDark);             // operator cab
   var boomGroup = new THREE.Group(); boomGroup.position.set(0.45, 1.15, 0); craneUpper.add(boomGroup);
-  box(boomGroup, 4.2, 0.5, 0.44, 2.1, 0, 0, M.crane);
-  box(boomGroup, 3.4, 0.4, 0.36, 5.4, 0, 0, M.crane);
-  box(boomGroup, 2.6, 0.3, 0.28, 7.9, 0, 0, M.crane);
+  var craneRed = std(0xb41917, 0.46, 0.35);
+  var upperArm = box(boomGroup, 1, 0.48, 0.42, 0, 0, 0, craneRed);
+  var jib = box(boomGroup, 1, 0.34, 0.32, 0, 0, 0, craneRed);
+  var knuckle = cyl(boomGroup, 0.34, 0.56, 0, 0, 0, craneRed, "z");
+  var rope = cyl(scene, 0.024, 1, 0, 0, 0, M.steel, "y");
   var hookBlock = box(scene, 0.34, 0.55, 0.24, 0, -10, 0, M.bodyDark);
   /* 2 spreader bars (per detail drawing lifting diagram), slings from
      hook to bar ends, then down to all 8 base-rail lifting lugs */
-  var spreaderBars = [box(scene, 4.9, 0.15, 0.15, 0, -10, 0, M.crane),
-                      box(scene, 4.9, 0.15, 0.15, 0, -10, 0, M.crane)];
+  var spreaderBars = [-1, 1].map(function () { return box(scene, 4.9, 0.18, 0.17, 0, 0, 0, M.yellow); });
   var slingMat = new THREE.LineBasicMaterial({ color: 0xf0c25c });
   var slingGeo = new THREE.BufferGeometry();
-  var slingPos = new Float32Array(13 * 2 * 3);
+  var slingPos = new Float32Array(12 * 2 * 3);
   slingGeo.setAttribute("position", new THREE.BufferAttribute(slingPos, 3));
   var slings = new THREE.LineSegments(slingGeo, slingMat);
   slings.frustumCulled = false;
   scene.add(slings);
   onUpdate(function (t) {
-    crane.visible = t >= 7.0 && t < 7.96;
-    var arrive = easeIO(seg(t, 7.0, 7.14));
-    var leave = easeIO(seg(t, 7.8, 7.95));
-    var carrierX = lerp(17.5, 11.0, arrive) + leave * 9;
-    crane.position.set(carrierX, 0, 4.6);
-    var cRot = -carrierX / 0.48;
-    for (var cwi = 0; cwi < craneWheels.length; cwi++) craneWheels[cwi].rotation.z = cRot;
-    craneBeaconMat.emissiveIntensity = 0.8 + 2.4 * (0.5 + 0.5 * Math.sin(performance.now() * 0.008));
-    var pos = chillerPosAt(t);
-    /* hook: descends to the load, carries it, then rises clear */
-    var hookPos;
-    if (t < 7.32) hookPos = new THREE.Vector3(3.4, lerp(6.6, 4.83, easeIO(seg(t, 7.16, 7.32))), 4.6);
-    else if (t < 7.74) hookPos = new THREE.Vector3(pos.x + 0.2, pos.y + 3.55, pos.z);
-    else hookPos = new THREE.Vector3(lerp(2.4, 5.6, easeIO(seg(t, 7.74, 7.9))),
-                                     lerp(3.89, 7.2, easeIO(seg(t, 7.74, 7.9))), lerp(2.7, 4.4, easeIO(seg(t, 7.74, 7.9))));
-    hookBlock.visible = crane.visible;
+    crane.visible = t >= 7 && t < 8;
+    crane.position.set(27, 0, 4.65);
+    craneBeaconMat.emissiveIntensity = 1.8 + Math.sin(performance.now() * 0.008);
+    var pos = chillerPosAt(Math.max(7.06, Math.min(t, 7.45)));
+    var retract = easeIO(seg(t, 7.46, 7.58));
+    var hookPos = new THREE.Vector3(lerp(pos.x + 0.2, 26, retract),
+      pos.y + 4.15 + 1.6 * (1 - seg(t, 7.08, 7.16)) + 2 * seg(t, 7.45, 7.49),
+      lerp(pos.z, 5.4, retract));
+    rope.visible = hookBlock.visible = crane.visible;
     hookBlock.position.copy(hookPos);
-    var pivot = new THREE.Vector3(carrierX - 2.0 + 0.45, 1.35 + 1.15, 4.6);
-    var dx = hookPos.x - pivot.x, dz = hookPos.z - pivot.z;
-    var dist = Math.max(Math.hypot(dx, dz), 0.6);
+    var dx = hookPos.x - 25, dz = hookPos.z - 4.65;
     craneUpper.rotation.y = -Math.atan2(dz, dx);
-    var elev = Math.acos(Math.min(dist / 9.2, 1));
-    boomGroup.rotation.z = Math.max(elev, 0.42);
-    var tip = new THREE.Vector3(
-      pivot.x + Math.cos(boomGroup.rotation.z) * 9.2 * (dx / dist),
-      pivot.y + Math.sin(boomGroup.rotation.z) * 9.2,
-      pivot.z + Math.cos(boomGroup.rotation.z) * 9.2 * (dz / dist));
-    slings.visible = crane.visible && t >= 7.24 && t < 7.78;
+    var reach = Math.hypot(dx, dz) - 0.45;
+    var elbow = Math.min(1.6, reach * 0.45);
+    var height = Math.sqrt(6.8 * 6.8 - elbow * elbow);
+    upperArm.scale.x = 6.8;
+    upperArm.position.set(elbow / 2, height / 2, 0);
+    upperArm.rotation.z = Math.atan2(height, elbow);
+    knuckle.position.set(elbow, height, 0);
+    jib.scale.x = Math.hypot(reach - elbow, 0.65);
+    jib.position.set((reach + elbow) / 2, height - 0.325, 0);
+    jib.rotation.z = Math.atan2(-0.65, reach - elbow);
+    var tip = new THREE.Vector3(hookPos.x, height + 1.85, hookPos.z);
+    rope.position.lerpVectors(tip, hookPos, 0.5);
+    rope.scale.y = tip.y - hookPos.y;
+    slings.visible = t >= 7.15 && t < 7.46;
     spreaderBars.forEach(function (bar, bi) {
       bar.visible = slings.visible;
-      if (bar.visible) bar.position.set(pos.x + 0.2, pos.y + 3.02, pos.z + (bi ? 1.06 : -1.06));
+      if (bar.visible) bar.position.set(pos.x + 0.2, pos.y + 3.02, pos.z + (bi ? 1.29 : -1.29));
     });
     if (slings.visible) {
       var n = 0;
@@ -1892,16 +2086,16 @@
       }
       /* hook down to the four spreader-bar ends */
       [-2.25, 2.25].forEach(function (dx) {
-        [-1.06, 1.06].forEach(function (dz) {
+        [-1.29, 1.29].forEach(function (dz) {
           line(hookPos.x, hookPos.y - 0.28, hookPos.z, pos.x + 0.2 + dx, pos.y + 3.1, pos.z + dz);
         });
       });
       /* bars down to all 8 lifting lugs (4 per side), unit kept level */
       lugLocal.forEach(function (lug) {
-        line(pos.x + lug[0], pos.y + 3.02, pos.z + lug[1],
-             pos.x + lug[0], pos.y + 0.5, pos.z + lug[1]);
+        line(pos.x + lug[0], pos.y + 3.02, pos.z + Math.sign(lug[1]) * 1.29,
+             pos.x + lug[0], pos.y + 0.5, pos.z + Math.sign(lug[1]) * 1.24);
       });
-      line(tip.x, tip.y, tip.z, hookPos.x, hookPos.y + 0.28, hookPos.z);
+
       slingGeo.attributes.position.needsUpdate = true;
     }
   });
@@ -1909,33 +2103,36 @@
   /* rollers + steel plates for the skate */
   var skateRollers = new THREE.Group(); scene.add(skateRollers);
   [[-2.6, -0.85], [2.6, -0.85], [-2.6, 0.85], [2.6, 0.85]].forEach(function (p) {
-    cyl(skateRollers, 0.13, 0.55, p[0], 0, p[1], M.steelLight, "z");
+    var skate = new THREE.Group(); skate.position.set(p[0], 0, p[1]); skateRollers.add(skate); skate.userData.rail = p[1];
+    box(skate, 0.48, 0.1, 0.42, 0, 0.18, 0, M.valveRed);
+    [-0.14, 0.14].forEach(function (x) { cyl(skate, 0.075, 0.38, x, 0.075, 0, M.steelLight, "z"); });
   });
-  var plates = [];
-  [[2.2, 2.7, 0], [1.26, 2.7, 0], [0.32, 2.7, 0], [-0.62, 2.7, 0], [CHX, 2.7, 0],
-   [CHX, 1.85, 1], [CHX, 0.95, 1], [CHX, 0.1, 1]].forEach(function (p, i) {
-    var g = new THREE.Group(); g.position.set(p[0], 0.03, p[1]); scene.add(g);
-    if (p[2]) box(g, 0.55, 0.05, 1.7, 0, 0, 0, M.steel);
-    else box(g, 1.7, 0.05, 0.55, 0, 0, 0, M.steel);
-    box(g, 0.5, 0.09, 0.5, 0, -0.02, 0, M.wood);
-    plates.push({ g: g, dist: i < 5 ? (2.2 - p[0]) : 3.75 + (2.7 - p[1]), z: p[1] });
+  var plates = new THREE.Group(); scene.add(plates);
+  [-2.6, 2.6].forEach(function (dx) {
+    for (var i = 0; i < 5; i++) {
+      var plate = box(plates, 1.9, 0.04, 1.23, CHX + dx, 0.153 - i * 0.033, 1.9 + i * 1.24, M.steelLight);
+      plate.rotation.x = 0.027;
+      box(plates, 1.85, 0.16 - i * 0.033, 0.22, CHX + dx, 0.056 - i * 0.0165, plate.position.z, M.wood);
+    }
   });
   onUpdate(function (t) {
-    var pos = chillerPosAt(t);
-    skateRollers.visible = t >= 7.6 && t < 8.14;
-    skateRollers.position.set(pos.x, pos.y - 0.15, pos.z);
-    skateRollers.rotation.y = seg(t, 7.89, 7.96) * Math.PI / 2;
-    var travelled = easeIO(seg(t, 7.76, 7.89)) * 3.75 + easeIO(seg(t, 7.89, 7.99)) * 2.7;
-    plates.forEach(function (pl) {
-      pl.g.visible = t >= 7.52 && t < 8.26 && pl.dist < travelled + 2.6;
-      pl.g.position.z = pl.z + seg(t, 8.06, 8.24) * 2.4;
+    plates.visible = t >= 7 && t < 8.25;
+    var pos = chillerPosAt(Math.max(7.45, Math.min(7.98, t)));
+    skateRollers.visible = t >= 7 && t < 8.17;
+    skateRollers.position.set(pos.x, pos.y - 0.24, pos.z);
+    skateRollers.children.forEach(function (s) {
+      s.rotation.y = seg(t, 7.8, 7.81) * Math.PI / 2;
+      var pull = seg(t, 7.96, 7.98);
+      s.position.z = s.userData.rail + 2.45 * pull + 4 * seg(t, 8, 8.17);
+      s.position.y = -0.15 * pull;
     });
   });
   /* skating crew + lifting supervisor */
   var skateCrew = [];
-  [[3.65, -0.75], [3.65, 0.75], [0.4, 1.62], [-1.6, 1.62]].forEach(function (off) {
+  [[3.77, -0.65], [3.77, 0.65], [2, 1.75], [-2, 1.75]].forEach(function (off) {
     var w = worker(scene, 0, 0, 0, M.hivis, M.yellow, "forward");
-    skateCrew.push({ w: w, off: off });
+    var tag = cyl(scene, 0.022, 1, 0, 0, 0, M.valveRed, "y");
+    skateCrew.push({ w: w, off: off, tag: tag });
   });
   var supervisor = worker(scene, 0, 0, 0, M.vestRed, std(0xf2f2f2, 0.6, 0), "forward");
   var wand = cyl(supervisor, 0.028, 0.42, 0.3, 1.32, 0.42, new THREE.MeshStandardMaterial({
@@ -1943,32 +2140,40 @@
   wand.rotation.x = 0.7; wand.castShadow = false;
   onUpdate(function (t, dt, elapsed) {
     var pos = chillerPosAt(t);
-    var show = t >= 7.66 && t < 8.04;
-    var groundY = pos.z > 1.35 ? 0 : PLINTH_TOP;
+    var turn = easeIO(seg(t, 7.76, 7.81));
     skateCrew.forEach(function (c, i) {
-      c.w.visible = show;
-      if (!show) return;
-      var moving = (t > 7.75 && t < 7.99) ? 1 : 0;
-      var bob = Math.abs(Math.sin(elapsed * 5.2 + i * 1.7)) * 0.035 * moving;
-      c.w.position.set(pos.x + c.off[0], groundY + bob, pos.z + c.off[1]);
-      c.w.rotation.y = c.off[1] > 1.4 ? Math.PI : -Math.PI / 2;
-      if (c.w.userData && c.w.userData.legs) {
-        var stride = Math.sin(elapsed * 5.2 + i * 1.7) * 0.42 * moving;
-        c.w.userData.legs[0].rotation.x = stride;
-        c.w.userData.legs[1].rotation.x = -stride;
+      c.w.visible = t >= (i < 2 ? 7.45 : 7.09) && t < 8.08;
+      c.tag.visible = i >= 2 && t >= 7.15 && t < 7.46;
+      if (!c.w.visible) return;
+      var lead = 1 - easeIO(seg(t, 7.38, 7.48));
+      var x = c.off[0], z = c.off[1];
+      if (i < 2) {
+        z += ((i ? 2.37 : 2.99) - z) * seg(turn, 0, 0.36);
+        z = lerp(z, 1.75, seg(turn, 0.82, 1));
+        x = lerp(x, i ? 0.7 : -0.65, seg(turn, 0.36, 0.82));
+      } else {
+        x *= 1 + lead * 1.15;
+        z += lead * 0.65;
+      }
+      c.w.position.set(pos.x + x, 0, pos.z + z + 5 * seg(t, 8, 8.08));
+      c.w.rotation.y = i < 2 ? -Math.PI / 2 * (1 + turn) : Math.PI;
+      if (c.tag.visible) {
+        var hand = c.w.position.clone().add(new THREE.Vector3(0, 1.15, -0.45));
+        var lug = pos.clone().add(new THREE.Vector3(i === 2 ? 2.3 : -1.9, 0.5, 1.19));
+        c.tag.position.lerpVectors(hand, lug, 0.5);
+        c.tag.scale.y = hand.distanceTo(lug);
+        c.tag.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lug.sub(hand).normalize());
       }
     });
-    supervisor.visible = show;
-    if (show) {
-      supervisor.position.set(pos.x - 4.35, groundY, pos.z + 1.75);
-      supervisor.rotation.y = Math.PI / 2.4;
-    }
+    supervisor.visible = t >= 7 && t < 8.1;
+    supervisor.position.set(pos.x - 3.3, 0, pos.z + 2.5 + 4 * seg(t, 8, 8.1));
+    supervisor.rotation.y = 2.2;
   });
 
   /* floodlights + day/night lighting */
   var floodHeads = [];
   var floodSpots = [];
-  [[-4.9, 3.1], [3.9, 3.55]].forEach(function (p) {
+  [[-6.8, 3.1], [5.7, 4.1], [24, 14]].forEach(function (p) {
     var g = new THREE.Group(); g.position.set(p[0], 0, p[1]); scene.add(g);
     cyl(g, 0.035, 2.5, 0, 1.25, 0, M.steel, "y");
     [[-0.55, 0.3], [0.55, 0.3], [0, -0.6]].forEach(function (leg) {
@@ -1983,10 +2188,10 @@
     spot.position.set(p[0], 2.62, p[1]);
     scene.add(spot); scene.add(spot.target);
     floodSpots.push(spot);
-    win(g, 7.42, 8.34);
+    win(g, 7, 8.34);
   });
   onUpdate(function (t) {
-    var nf = seg(t, 7.04, 7.4) * (1 - seg(t, 8.02, 8.42));   // night factor
+    var nf = seg(t, 7, 7.11) * (1 - seg(t, 8.02, 8.42));   // night factor
     sun.intensity = lerp(2.45, 0.28, nf);
     hemi.intensity = lerp(0.85, 0.32, nf);
     rim.intensity = lerp(0.65, 0.25, nf);
@@ -1996,7 +2201,7 @@
     scene.fog.color.copy(scene.background);
     var pos = chillerPosAt(t);
     floodSpots.forEach(function (s) {
-      s.intensity = nf * 520;
+      s.intensity = nf * Math.min(850, 7 * Math.pow(s.position.distanceTo(pos), 1.5));
       s.target.position.copy(pos);
     });
     floodHeads.forEach(function (m) { m.emissiveIntensity = 0.05 + nf * 3.2; });
@@ -2100,17 +2305,17 @@
   });
   tube(refCyls, [[0, 1.72, 0.1], [0.5, 1.5, -0.7], [0.85, 1.1, -1.5]], 0.028, M.cableBlack);
   propMove(refCyls, 2.2, 9.52, 9.64, 9.94, 10.08, 2.6);
-  /* LEW mega test at the indoor panel (vignette) */
-  var lewKit = new THREE.Group(); lewKit.position.set(-8.9, 0, 4.6); lewKit.rotation.y = 0.62; scene.add(lewKit);
+  /* LEW insulation test at the cabinet end */
+  var lewKit = new THREE.Group(); lewKit.position.set(-5.7, 0, 0); lewKit.rotation.y = -Math.PI / 2; scene.add(lewKit);
   box(lewKit, 0.46, 0.34, 0.3, 0, 0.2, 0, std(0x1f7a7a, 0.5, 0.3));
   var lewScr = box(lewKit, 0.3, 0.18, 0.03, 0, 0.28, 0.16,
     new THREE.MeshStandardMaterial({ color: 0x0a2e33, emissive: 0x7fe3f2, emissiveIntensity: 1.4, roughness: 0.3 }));
   lewScr.castShadow = false;
   tube(lewKit, [[0.15, 0.35, -0.1], [0.3, 0.9, -0.55], [0.25, 1.5, -0.85]], 0.02, M.valveRed);
   tube(lewKit, [[-0.15, 0.35, -0.1], [-0.35, 0.85, -0.55], [-0.3, 1.45, -0.85]], 0.02, M.cableBlack);
-  propMove(lewKit, 4.6, 9.62, 9.72, 9.9, 10.0, 1.9);
-  var lewWorker = worker(scene, -8.35, 0, 4.35, M.hivis, std(0xf2f2f2, 0.6, 0), "forward");
-  lewWorker.rotation.y = 3.1;
+  propMove(lewKit, 0, 9.62, 9.72, 9.9, 10.0, 1.9);
+  var lewWorker = worker(scene, -5.85, 0, 0.55, M.hivis, M.yellow, "forward");
+  lewWorker.rotation.y = 2;
   win(lewWorker, 9.62, 9.98);
   /* fans spin up, panel live, at power turn-on */
   var fanSpeed = 0;
@@ -2221,7 +2426,7 @@
       cyl(g, 0.035, FH, -len / 2 + len * i / (posts - 1), FH / 2, 0, M.steelLight, "y");
     box(g, len, 0.045, 0.045, 0, FH - 0.03, 0, M.steelLight);
     box(g, len, 0.04, 0.04, 0, 0.06, 0, M.steelLight);
-    register(g, at, new THREE.Vector3(0, -FH - 0.25, 0), 0.38);
+    register(g, at, 0.38);
     return g;
   }
   fenceRun(FX0, FZ, FX1, FZ, 10.06);              // west line, protruding past old fence
@@ -2255,7 +2460,7 @@
   });
   /* noise-barrier sheeting on part of the fence (Oct) */
   var noiseSheet = box(scene, 3.0, 1.55, 0.04, -3.3, 0.95, FZ - 0.04, std(0x8b98a0, 0.85, 0.05));
-  register(noiseSheet, 10.82, new THREE.Vector3(0, -1.9, 0), 0.3);
+  register(noiseSheet, 10.82, 0.3);
   var fenceCrew = worker(scene, 5.1, 0, 3.45, M.vestOrange, M.yellow, "forward");
   fenceCrew.rotation.y = 3.0;
   win(fenceCrew, 10.05, 10.8);
@@ -2274,6 +2479,8 @@
     g.strokeStyle = "rgba(87,199,212,.8)"; g.lineWidth = 3; g.stroke();
     g.fillStyle = "#eaf6f8"; g.font = "700 42px 'Segoe UI', system-ui, sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
+    var fit = Math.min(1, 460 / g.measureText(text).width);
+    g.font = "700 " + Math.floor(42 * fit) + "px 'Segoe UI', system-ui, sans-serif";
     g.fillText(text, 256, 58);
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
@@ -2285,7 +2492,7 @@
     return { sprite: sp, at: at, until: until || 99 };
   }
   var labels = [
-    makeLabel("Existing CH-1", 8.9, 3.35, 0.2, 0),
+    makeLabel("Existing CH-1", 8.9, 4.15, 0.2, 0),
     makeLabel("Existing CHWP-1,2 · DCP-1,2", 13.7, 2.0, 0.4, 0, 0, 1.05),
     makeLabel("Existing risers (pale blue)", 15.6, 6.9, -1.2, 0, 0, 1.1),
     makeLabel("New risers to building", 0.24, 8.45, -1.05, 6.95, 0, 1.05),
@@ -2294,8 +2501,8 @@
     makeLabel("CHWS/CHWR + DCS/DCR wall headers", 6.5, 4.05, -1.2, 2.95, 0, 1.2),
     makeLabel("CHWP-3,4 · 332 kg ea", 3.5, 2.1, 1.1, 3.85, 0, 1.1),
     makeLabel("6 bar — held, no leak", 4.85, 2.55, 2.6, 4.55, 5.1, 1.1),
-    makeLabel("Indoor electrical room — VSD · panels", -10.3, 3.9, 3.1, 5.5, 6.1, 1.25),
-    makeLabel("Indoor electrical room — power on", -10.3, 3.9, 3.1, 9.62, 10.15, 1.25),
+    makeLabel("Pump isolators", 3.4, 2.35, 0.3, 5.5, 6.1, 1),
+    makeLabel("CH-2 · LEW test", -5.1, 3, 0, 9.62, 10.15, 1),
     makeLabel("Tie-in to existing risers", 15.6, 4.9, -1.1, 6.35, 7.05, 1.15),
     makeLabel("Neoprene pads", 1.5, 0.62, 1.8, 7.7, 8.6, 0.85),
     makeLabel("CH-2 · 5,591 kg", -1.55, 3.75, 0.4, 8.42, 0, 1.15),
@@ -2310,8 +2517,14 @@
   });
 
   /* ---------- timeline state + UI ---------- */
-  var _qsStage = parseFloat(new URLSearchParams(window.location.search).get("stage"));
-  var t = (!isNaN(_qsStage) && _qsStage >= 0 && _qsStage <= N_STAGES) ? _qsStage : N_STAGES, playing = false, targetT = null;
+  var query = new URLSearchParams(location.search);
+  var _qsStage = parseFloat(query.get("t") || query.get("stage"));
+  var home = query.get("home") === "1", autoplay = query.get("autoplay") === "1";
+  document.body.classList.toggle("home", home);
+  if (home) labelsOn = false;
+  var exact = Number.isFinite(_qsStage) && _qsStage >= 0 && _qsStage <= N_STAGES;
+  var t = exact ? _qsStage : autoplay && !reduced ? 0 : N_STAGES, playing = false, targetT = null;
+  if (exact || home) rotateOn = false;
   var playBtn = document.getElementById("playBtn");
   var scrub = document.getElementById("scrub");
   var pct = document.getElementById("pct");
@@ -2400,10 +2613,7 @@
     if (t >= N_STAGES - 0.001) t = 0;
     targetT = null;
     if (camFollow) {
-      var sv0 = STAGE_VIEWS[Math.min(N_STAGES - 1, Math.floor(t))];
-      camDesiredPos.set(sv0.pos[0], sv0.pos[1], sv0.pos[2]);
-      camDesiredTarget.set(sv0.target[0], sv0.target[1], sv0.target[2]);
-      camAnimating = true;
+      aimAtStage(Math.min(N_STAGES - 1, Math.floor(t)));
     }
     setPlaying(true);
   });
@@ -2416,11 +2626,7 @@
     setPlaying(false);
     targetT = i === N_STAGES - 1 ? N_STAGES : i + 0.98;
     if (camFollow) {
-      var sv = STAGE_VIEWS[i];
-      var zScale = (window.innerWidth / window.innerHeight < 0.85) ? 1.18 : 1.0;
-      camDesiredPos.set(sv.pos[0] * zScale, sv.pos[1] * zScale, sv.pos[2] * zScale);
-      camDesiredTarget.set(sv.target[0], sv.target[1], sv.target[2]);
-      camAnimating = true;
+      aimAtStage(i);
     }
   }
 
@@ -2436,9 +2642,9 @@
     { pos: [8.8, 6.2, 10.6], target: [1.6, 2.2, -1.1] },      // 3: Piping installation
     { pos: [9.8, 4.6, 8.6], target: [3.5, 1.0, -0.2] },       // 4: CHWP-3,4 pumps rolled in
     { pos: [10.4, 4.4, 8.4], target: [4.6, 1.4, 1.4] },       // 5: 6 bar pressure test gauge
-    { pos: [-5.8, 5.4, 12.6], target: [-6.8, 1.9, 1.0] },     // 6: Electrical, VSD & indoor panels
+    { pos: [0, 4.6, 9], target: [3, 1.5, -0.55] },
     { pos: [21.6, 6.6, 8.4], target: [14.4, 2.9, -1.2] },     // 7: Shutdown tie-in & freezing
-    { pos: [14.2, 8.8, 17.6], target: [2.4, 1.8, 2.0] },      // 8: Night lorry, crane & skate
+    { pos: [22, 10.7, 25], target: [29, 3.4, 8] },      // 8: Night lorry, crane & skate
     { pos: [6.8, 5.4, 9.6], target: [-0.8, 1.5, 0.0] },       // 9: Tarp reveal & connection
     { pos: [7.6, 4.8, 9.4], target: [0.4, 1.3, 0.8] },        // 10: T&C, vacuum & R1234ze
     { pos: [16.4, 9.6, 18.4], target: [2.2, 1.1, -0.6] }      // 11: Completed fenced plant
@@ -2452,10 +2658,7 @@
     camFollow = !camFollow;
     camBtn.setAttribute("aria-pressed", String(camFollow));
     if (camFollow) {
-      var v = STAGE_VIEWS[Math.min(N_STAGES - 1, Math.max(0, shownStage))];
-      camDesiredPos.set(v.pos[0], v.pos[1], v.pos[2]);
-      camDesiredTarget.set(v.target[0], v.target[1], v.target[2]);
-      camAnimating = true;
+      aimAtStage(shownStage);
     } else {
       camAnimating = false;
     }
@@ -2495,13 +2698,9 @@
       var nowLi = listItems[idx];
       if (nowLi && stageList.scrollHeight > stageList.clientHeight)
         stageList.scrollTop = Math.max(0, nowLi.offsetTop - stageList.clientHeight / 2);
-      renderPhotos(idx);
-      if (camFollow && (playing || targetT !== null)) {
-        var sv = STAGE_VIEWS[idx];
-        var zScale = (window.innerWidth / window.innerHeight < 0.85) ? 1.18 : 1.0;
-        camDesiredPos.set(sv.pos[0] * zScale, sv.pos[1] * zScale, sv.pos[2] * zScale);
-        camDesiredTarget.set(sv.target[0], sv.target[1], sv.target[2]);
-        camAnimating = true;
+      if (!home) renderPhotos(idx);
+      if (camFollow && (playing || targetT !== null || idx === 8)) {
+        aimAtStage(idx);
       }
     }
     pct.textContent = Math.round(t / N_STAGES * 100) + "%";
@@ -2511,8 +2710,36 @@
   /* ---------- per-frame ---------- */
   var lastNow = performance.now();
   var elapsed = 0;
+  function aimAtStage(index) {
+    if (index === 7 && t >= 7 && t < 8) return followLoad();
+    var view = STAGE_VIEWS[index];
+    camDesiredTarget.fromArray(view.target);
+    camDesiredPos.fromArray(view.pos).sub(camDesiredTarget)
+      .multiplyScalar(Math.max(1, 0.95 / camera.aspect)).add(camDesiredTarget);
+    camAnimating = true;
+  }
+  function followLoad() {
+    var load = chillerPosAt(t);
+    var lift = 1 - easeIO(seg(t, 7.38, 7.53));
+    var distance = Math.max(1, 1.04 / camera.aspect);
+    camDesiredTarget.set(load.x - lift, 1.45 + lift * 1.95, load.z - lift);
+    camDesiredPos.set(-5 - lift * 3, 4.7 + lift * 2.6, 11 + lift * 5)
+      .multiplyScalar(distance).add(camDesiredTarget);
+    camAnimating = true;
+  }
+  var inView = false, raf = 0;
+  function resume() {
+    cancelAnimationFrame(raf);
+    lastNow = performance.now();
+    if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange", resume);
+  new IntersectionObserver(function (entries) {
+    inView = entries[0].isIntersecting;
+    resume();
+  }).observe(container);
   function frame() {
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
     try {
       var nowMs = performance.now();
       var dt = Math.min((nowMs - lastNow) / 1000, 0.05);
@@ -2522,7 +2749,10 @@
       if (playing) {
         var speed = STAGE_SPEED[Math.min(N_STAGES - 1, Math.floor(t))];
         t += dt * speed;
-        if (t >= N_STAGES) { t = N_STAGES; setPlaying(false); }
+        if (t >= N_STAGES) {
+          if (autoplay && !reduced) t = 0;
+          else { t = N_STAGES; setPlaying(false); }
+        }
       } else if (targetT !== null) {
         var diff = targetT - t;
         var step = Math.sign(diff) * Math.min(Math.abs(diff), dt * 3.2);
@@ -2535,16 +2765,22 @@
         var p = clamp01((t - it.at) / it.dur);
         it.obj.visible = p > 0.001;
         if (it.obj.visible) {
-          var e = ease(p);
-          it.obj.position.set(
-            it.base.x + it.offset.x * (1 - e),
-            it.base.y + it.offset.y * (1 - e),
-            it.base.z + it.offset.z * (1 - e)
-          );
+          it.obj.scale.x = Math.max(0.001, easeIO(p));
         }
       }
       for (var u = 0; u < updaters.length; u++) updaters[u](t, dt, elapsed);
-
+      allWorkers.forEach(function (w) {
+        if (!w.visible) return;
+        var u = w.userData;
+        if (!u.last) u.last = w.position.clone();
+        var step = u.last.distanceTo(w.position);
+        u.last.copy(w.position);
+        u.travel = (u.travel || 0) + step;
+        var stride = step > 0.00001 ? Math.sin(u.travel * 5) * 0.48 : 0;
+        u.legs[0].rotation.x = stride; u.legs[1].rotation.x = -stride;
+        u.arms[0].rotation.z = stride * 0.35; u.arms[1].rotation.z = -stride * 0.35;
+      });
+      if (camFollow && t >= 7 && t < 8) followLoad();
       if (camAnimating) {
         var damp = 1 - Math.exp(-dt * 2.8);
         camera.position.lerp(camDesiredPos, damp);
@@ -2562,11 +2798,23 @@
     }
   }
   updateStageUI();
-  setPlaying(false);
-  frame();
+  function framePortrait() {
+    camera.clearViewOffset();
+    if (!home && camera.aspect < 0.75) {
+      var w = window.innerWidth, h = window.innerHeight;
+      camera.setViewOffset(w, h, 0, h * (document.body.classList.contains("embed") ? 0.24 : 0.16), w, h);
+    }
+  }
+  framePortrait();
+  if (exact || autoplay) {
+    aimAtStage(shownStage);
+    camera.position.copy(camDesiredPos); controls.target.copy(camDesiredTarget);
+  }
+  setPlaying(autoplay && !reduced);
 
   window.addEventListener("resize", function () {
     camera.aspect = window.innerWidth / window.innerHeight;
+    framePortrait();
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });

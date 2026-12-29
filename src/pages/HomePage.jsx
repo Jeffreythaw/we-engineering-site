@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { AirVent, ArrowRight, ArrowUpRight, PaintRoller, Zap } from "lucide-react";
+import ProjectAnimationEmbed from "../components/ProjectAnimationEmbed";
 import SEO from "../components/SEO";
 import Footer from "../components/Footer";
 import { COMPANY } from "../data/company";
@@ -14,7 +15,9 @@ const workheadIcons = {
 };
 
 const HomePage = () => {
-  const previewProjects = publishableProjects().slice(0, 3);
+  const projects = publishableProjects();
+  const previewProjects = projects.slice(0, 3);
+  const featured = projects.find((project) => project.animation);
 
   return (
     <div className="w-full bg-bg">
@@ -179,6 +182,13 @@ const HomePage = () => {
               <ArrowRight size={16} />
             </Link>
           </div>
+          {featured && (
+            <ProjectAnimationEmbed
+              mode="home"
+              animation={featured.animation}
+              projectName={featured.name}
+            />
+          )}
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {previewProjects.map((project) => (
               <article key={project.key} className="we-card we-card-interactive overflow-hidden">
