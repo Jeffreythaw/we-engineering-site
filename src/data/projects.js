@@ -13,6 +13,17 @@
  */
 
 /**
+ * @typedef {Object} ProjectAnimation
+ * @property {string} label
+ * @property {string} title
+ * @property {string} subtitle
+ * @property {string} src
+ * @property {string} embedSrc
+ * @property {string} fullScreenPath
+ * @property {number} stagesCount
+ */
+
+/**
  * @typedef {Object} VerifiedProject
  * @property {string} key
  * @property {string} name
@@ -24,6 +35,7 @@
  * @property {string[]} tags
  * @property {string[]} scopeBullets
  * @property {string[]} photoFiles
+ * @property {ProjectAnimation} [animation]
  * @property {boolean} verifiedWeContract
  * @property {string} verificationNote
  */
@@ -52,6 +64,10 @@ export const VERIFIED_PROJECTS = [
     photoFiles: [
       "13.jpg",
       "14.jpg",
+      "15.jpg",
+      "16.jpg",
+      "18.jpg",
+      "19.jpg",
       "01.jpg",
       "02.jpg",
       "03.jpg",
@@ -64,9 +80,19 @@ export const VERIFIED_PROJECTS = [
       "10.jpg",
       "11.jpg",
       "12.jpg",
+      "17.jpg",
     ],
+    animation: {
+      label: "3D Construction Animation",
+      title: "SMARDT Chiller 3D Construction Animation",
+      subtitle: "Interactive 11-stage installation sequence with paired site photos",
+      src: "/animations/woodlands-spectrum-01-18/index.html",
+      embedSrc: "/animations/woodlands-spectrum-01-18/index.html?embed=1",
+      fullScreenPath: "/projects/woodlands-spectrum-01-18/3d",
+      stagesCount: 11,
+    },
     verifiedWeContract: true,
-    verificationNote: "WE site delivery with published project photos in /public/projects.",
+    verificationNote: "WE site delivery with published project photos and 3D construction walkthrough in /public.",
   },
   {
     key: "tai-seng-exchange",
@@ -134,6 +160,9 @@ export const VERIFIED_PROJECTS = [
 /** Only projects that pass the WE-contract gate ship to the UI. */
 export const publishableProjects = () =>
   VERIFIED_PROJECTS.filter((project) => project.verifiedWeContract === true);
+
+export const getPublishableProjectByKey = (key) =>
+  publishableProjects().find((project) => project.key === key) || null;
 
 export const makeProjectPhotos = (folder, files) =>
   files.map((fileName, index) => ({

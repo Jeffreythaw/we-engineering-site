@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Box, Images } from "lucide-react";
 import SEO from "../components/SEO";
 import Footer from "../components/Footer";
+import ProjectAnimationEmbed from "../components/ProjectAnimationEmbed";
 import {
   makeProjectPhotos,
   publishableProjects,
@@ -29,11 +30,15 @@ const ProjectsViewer = () => {
   );
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [hasImageError, setHasImageError] = useState(false);
+  const [viewMode, setViewMode] = useState(
+    projectCases[0]?.animation ? "animation" : "photos"
+  );
 
   useEffect(() => {
     setActivePhotoIndex(0);
     setHasImageError(false);
-  }, [activeProject?.key]);
+    setViewMode(activeProject?.animation ? "animation" : "photos");
+  }, [activeProject?.key, activeProject?.animation]);
 
   useEffect(() => {
     setHasImageError(false);
@@ -61,14 +66,15 @@ const ProjectsViewer = () => {
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
-            Project photos
+            Project showcase
           </p>
           <h2 className="mt-2 text-section-sm font-semibold text-ink md:text-section">
-            Site delivery records
+            3D walkthroughs &amp; site delivery records
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted">
-            Photos from confirmed WE Engineering contracts. Client branding is
-            omitted unless cleared for publication.
+            Interactive construction animations and site photos from confirmed WE
+            Engineering contracts. Client branding is omitted unless cleared for
+            publication.
           </p>
         </div>
 
@@ -93,17 +99,85 @@ const ProjectsViewer = () => {
             key={project.key}
             type="button"
             onClick={() => setActiveProjectKey(project.key)}
-            className={`min-h-touch rounded-button border px-4 py-2 text-sm font-medium transition ${
+            className={`inline-flex min-h-touch items-center gap-2 rounded-button border px-4 py-2 text-sm font-medium transition ${
               activeProject.key === project.key
                 ? "border-primary bg-primary text-on-primary"
                 : "border-border bg-surface text-muted hover:border-accent hover:text-primary"
             }`}
           >
-            {project.name}
+            <span>{project.name}</span>
+            {project.animation && (
+              <span
+                className={`rounded px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider ${
+                  activeProject.key === project.key
+                    ? "bg-white/20 text-on-primary"
+                    : "bg-info-bg text-primary"
+                }`}
+              >
+                3D
+              </span>
+            )}
           </button>
         ))}
       </div>
 
+      {activeProject.animation && (
+        <div
+          className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4"
+          role="tablist"
+          aria-label={`${activeProject.name} view mode`}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "animation"}
+            onClick={() => setViewMode("animation")}
+            className={`inline-flex min-h-touch items-center gap-2 rounded-button border px-4 py-2 text-sm font-semibold transition ${
+              viewMode === "animation"
+                ? "border-accent bg-accent text-on-primary"
+                : "border-border bg-bg-alt text-muted hover:border-accent hover:text-ink"
+            }`}
+          >
+            <Box size={16} aria-hidden="true" />
+            <span>{activeProject.animation.label}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "photos"}
+            onClick={() => setViewMode("photos")}
+            className={`inline-flex min-h-touch items-center gap-2 rounded-button border px-4 py-2 text-sm font-semibold transition ${
+              viewMode === "photos"
+                ? "border-accent bg-accent text-on-primary"
+                : "border-border bg-bg-alt text-muted hover:border-accent hover:text-ink"
+            }`}
+          >
+            <Images size={16} aria-hidden="true" />
+            <span>Site Photos ({activeProject.photos.length})</span>
+          </button>
+        </div>
+      )}
+
+      {activeProject.animation && viewMode === "animation" ? (
+        <div className="mt-6 space-y-5">
+          <ProjectAnimationEmbed
+            animation={activeProject.animation}
+            projectName={activeProject.name}
+            mode="embedded"
+          />
+
+          <div className="rounded-card border border-border bg-bg-alt p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+              Scope
+            </p>
+            <ul className="mt-4 grid gap-2 text-sm leading-6 text-muted md:grid-cols-2">
+              {activeProject.scopeBullets.map((item) => (
+                <li key={item}>• {item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="overflow-hidden rounded-card border border-border bg-bg-alt">
           <div className="relative aspect-[4/5] overflow-hidden bg-bg-alt sm:aspect-[16/10]">
@@ -222,6 +296,7 @@ const ProjectsViewer = () => {
           </div>
         </div>
       </div>
+      )}
     </section>
   );
 };
@@ -264,8 +339,19 @@ const ProjectsPage = () => {
       <main className="we-container pb-14">
         <section className="grid gap-4 md:grid-cols-3">
           {projects.map((project) => (
-            <article key={project.key} className="we-card p-5">
-              <h2 className="text-card font-semibold text-ink">{project.name}</h2>
+            <article key={project.key} className="we-card flex flex-col p-5">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="text-card font-semibold text-ink">{project.name}</h2>
+                {project.animation && (
+                  <Link
+                    to={project.animation.fullScreenPath}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-button border border-accent/40 bg-info-bg px-2.5 py-1 text-xs font-semibold text-accent transition hover:bg-accent hover:text-on-primary dark:text-sky-300"
+                  >
+                    <Box size={13} aria-hidden="true" />
+                    <span>3D</span>
+                  </Link>
+                )}
+              </div>
               <p className="mt-1 text-sm text-muted">{project.location}</p>
               <p className="mt-3 text-sm leading-7 text-muted">{project.scope}</p>
               <div className="mt-4 flex flex-wrap gap-2">
